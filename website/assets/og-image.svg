@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source for og-image.png (social preview). Rendered by website/build-assets.sh. -->
+  <defs>
+    <radialGradient id="a" cx="0.15" cy="0.1" r="0.7"><stop offset="0" stop-color="#4F7BFF"/><stop offset="1" stop-color="#4F7BFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="0.9" cy="0.4" r="0.6"><stop offset="0" stop-color="#38D6C4" stop-opacity="0.9"/><stop offset="1" stop-color="#38D6C4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="c" cx="0.5" cy="1.1" r="0.6"><stop offset="0" stop-color="#9B7BFF" stop-opacity="0.8"/><stop offset="1" stop-color="#9B7BFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B2A5A"/><stop offset="1" stop-color="#0E1B33"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#a)"/>
+  <rect width="1200" height="630" fill="url(#b)"/>
+  <rect width="1200" height="630" fill="url(#c)"/>
+  <rect x="80" y="125" width="1040" height="380" rx="44" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+  <image href="connectos-logo.svg" x="130" y="185" width="260" height="260"/>
+  <text x="440" y="300" font-family="Inter, DejaVu Sans, sans-serif" font-size="96" font-weight="800" fill="#FFFFFF" letter-spacing="-3">ConnectOS</text>
+  <text x="444" y="370" font-family="Inter, DejaVu Sans, sans-serif" font-size="34" fill="#FFFFFF" fill-opacity="0.85">An independent Linux distribution,</text>
+  <text x="444" y="418" font-family="Inter, DejaVu Sans, sans-serif" font-size="34" fill="#FFFFFF" fill-opacity="0.85">built from source. KDE · GNOME · Glass</text>
+</svg>

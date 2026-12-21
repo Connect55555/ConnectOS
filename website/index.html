@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConnectOS: an independent Linux distribution built from source</title>
+<meta name="description" content="ConnectOS is an independent x86_64 Linux distribution built from source with Linux From Scratch, with KDE Plasma and GNOME editions and the ConnectOS Glass design language. Currently in pre-alpha development.">
+<meta name="keywords" content="ConnectOS, Linux, distribution, Linux From Scratch, KDE Plasma, GNOME, glass design, open source">
+<meta name="author" content="ConnectOS project">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1219" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://connect55555.github.io/ConnectOS/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ConnectOS">
+<meta property="og:title" content="ConnectOS: an independent Linux distribution">
+<meta property="og:description" content="Built from source. Two editions, KDE Plasma and GNOME. One glass design language. In development.">
+<meta property="og:url" content="https://connect55555.github.io/ConnectOS/">
+<meta property="og:image" content="https://connect55555.github.io/ConnectOS/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ConnectOS","operatingSystem":"Linux","applicationCategory":"OperatingSystem","softwareVersion":"0.1.0 (pre-alpha, in development)","license":"https://www.gnu.org/licenses/gpl-3.0.html","codeRepository":"https://github.com/Connect55555/ConnectOS","url":"https://connect55555.github.io/ConnectOS/"}
+</script>
+<script>
+  /* apply the saved theme before paint to avoid a flash */
+  (function () {
+    document.documentElement.classList.add("js");
+    try { var t = localStorage.getItem("connectos-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+</div>
+
+<header class="nav-wrap">
+  <nav class="nav glass" aria-label="Main">
+    <a class="brand" href="#top" aria-label="ConnectOS home">
+      <img src="assets/connectos-logo.svg" alt="" width="30" height="30">
+      <span>ConnectOS</span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+    <ul id="nav-links" class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#editions">Editions</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#progress">Progress</a></li>
+      <li><a href="#download">Download</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+      </button>
+      <a class="btn btn-small btn-glass" href="https://github.com/Connect55555/ConnectOS" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="gh"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-copy reveal">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> In development · version 0.1.0 “Aurora”</p>
+    <h1>An operating system,<br><span class="grad">built from the ground up.</span></h1>
+    <p class="lede">ConnectOS is an independent Linux distribution compiled from source, not a remix of another one. Two desktop editions, KDE Plasma and GNOME, share one core system and one design language: <strong>ConnectOS Glass</strong>.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#progress">See development progress</a>
+      <a class="btn btn-glass" href="https://github.com/Connect55555/ConnectOS" rel="noopener">View source on GitHub</a>
+    </div>
+    <p class="note">No release yet. Downloads appear here once tested ISO images exist.</p>
+  </div>
+
+  <div class="hero-visual reveal" aria-label="Design concept of the ConnectOS Glass desktop (illustration, not a screenshot)">
+    <div class="concept">
+      <div class="c-topbar glass-strong"><span class="dot"></span><span class="c-clock">Mon 09:41</span><span class="c-pills"><i></i><i></i><i></i></span></div>
+      <div class="c-window glass-strong">
+        <div class="c-titlebar"><span></span><span></span><span></span></div>
+        <div class="c-body">
+          <div class="c-side"><i></i><i></i><i></i><i></i></div>
+          <div class="c-main">
+            <img src="assets/connectos-logo.svg" alt="" width="64" height="64">
+            <b>ConnectOS</b>
+            <small>0.1.0 · Aurora</small>
+          </div>
+        </div>
+      </div>
+      <div class="c-card glass-strong"><b>Glass mode</b><div class="seg"><span>Clear</span><span class="on">Frosted</span><span>Solid</span></div></div>
+      <div class="c-dock glass-strong"><i></i><i></i><i class="hl"></i><i></i><i></i></div>
+    </div>
+    <p class="caption">Design concept. Real screenshots will replace this once the desktop runs.</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="section-head reveal">
+    <p class="kicker">About</p>
+    <h2>Independent by construction</h2>
+    <p>ConnectOS starts from source code, not from another distribution's packages. Every component is compiled by the project's own staged build system, following the <a href="https://www.linuxfromscratch.org/" rel="noopener">Linux From Scratch</a> and Beyond Linux From Scratch books, and every place ConnectOS differs from the books is written down.</p>
+  </div>
+  <div class="grid-3">
+    <article class="card glass reveal">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 17l8 4 8-4"/></svg></div>
+      <h3>One core, two desktops</h3>
+      <p>The base system, kernel, boot process and services are shared. The KDE and GNOME editions are layers on top of that common core.</p>
+    </article>
+    <article class="card glass reveal">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6M10 4v5L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5-10V4"/></svg></div>
+      <h3>Reproducible and honest</h3>
+      <p>The build is staged and resumable, keeps logs and reports for every step, and stops on any failure. It never reports success for a build that failed.</p>
+    </article>
+    <article class="card glass reveal">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9M12 3a9 9 0 0 1 9 9M12 3v9h9"/></svg></div>
+      <h3>Open source</h3>
+      <p>The build system and configuration are GPL-3.0. The original artwork is CC BY-SA 4.0. Everything is public on GitHub.</p>
+    </article>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-head reveal">
+    <p class="kicker">Features</p>
+    <h2>What ConnectOS is made of</h2>
+    <p>Each item is labelled with where it stands today. The labels match the <a href="#progress">progress tracker</a>.</p>
+  </div>
+  <div class="features">
+    <article class="feature glass reveal"><span class="tag t-done">Built</span><h3>Own toolchain</h3><p>GCC, binutils and glibc compiled for ConnectOS, then used to build everything else.</p></article>
+    <article class="feature glass reveal"><span class="tag t-progress">Building</span><h3>systemd core</h3><p>systemd for services, logging and networking (systemd-networkd and resolved), on Linux From Scratch 13.1.</p></article>
+    <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>BIOS and UEFI boot</h3><p>GRUB for legacy BIOS and UEFI, a ConnectOS initramfs and a hybrid ISO that boots from DVD or USB.</p></article>
+    <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>Live environment</h3><p>Boots a read-only squashfs image with a writable layer in memory, so you can try it without installing.</p></article>
+    <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>cpkg packages</h3><p>A small ConnectOS package tool that tracks what each package installed and can cleanly remove it.</p></article>
+    <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>ConnectOS Glass</h3><p>Clear, Frosted and Solid surfaces, light and dark, with text contrast checked against WCAG 4.5:1.</p></article>
+    <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>Wallpaper-aware accent</h3><p>A small service that picks an accent colour from the wallpaper, keeping it readable.</p></article>
+    <article class="feature glass reveal"><span class="tag t-planned">Planned</span><h3>Graphical installer</h3><p>Calamares with ConnectOS branding for partitioning, users and bootloader setup.</p></article>
+    <article class="feature glass reveal"><span class="tag t-planned">Planned</span><h3>Networking and audio</h3><p>NetworkManager on the desktops and PipeWire for sound, built in the desktop stage.</p></article>
+  </div>
+</section>
+
+<!-- EDITIONS -->
+<section class="section" id="editions">
+  <div class="section-head reveal">
+    <p class="kicker">Editions</p>
+    <h2>Choose your desktop</h2>
+    <p>Both editions will ship the same core system, branding and design language. Neither has been built yet.</p>
+  </div>
+  <div class="editions">
+    <article class="edition glass reveal" id="kde">
+      <div class="ed-art ed-kde" aria-hidden="true">
+        <div class="mini-panel glass-strong"><i></i><i></i><i></i><i></i><span></span></div>
+      </div>
+      <div class="ed-body">
+        <span class="tag t-planned">Planned</span>
+        <h3>ConnectOS KDE</h3>
+        <p class="ed-sub">KDE Plasma 6.7</p>
+        <p>A floating glass panel with launcher, task manager and system tray; glass window decorations; and ConnectOS themes for notifications, quick settings, widgets and System Settings.</p>
+        <ul class="ticks">
+          <li>Plasma desktop theme in three glass modes</li>
+          <li>ConnectOS window decorations and colour schemes</li>
+          <li>ConnectOS login screen and splash</li>
+        </ul>
+      </div>
+    </article>
+    <article class="edition glass reveal" id="gnome">
+      <div class="ed-art ed-gnome" aria-hidden="true">
+        <div class="mini-top glass-strong"></div>
+        <div class="mini-dock glass-strong"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="ed-body">
+        <span class="tag t-planned">Planned</span>
+        <h3>ConnectOS GNOME</h3>
+        <p class="ed-sub">GNOME 50</p>
+        <p>A GNOME Shell extension adds glass to the top bar, overview, dock, notifications and quick settings, with live background blur for each glass mode.</p>
+        <ul class="ticks">
+          <li>ConnectOS Glass Shell extension and dock</li>
+          <li>ConnectOS defaults for Settings and the desktop</li>
+          <li>Same wallpapers, sounds and accent colours as KDE</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="section" id="gallery">
+  <div class="section-head reveal">
+    <p class="kicker">Gallery</p>
+    <h2>Screenshots</h2>
+    <p>Screenshots will be taken from real builds running in QEMU. Until then these spaces stay empty, because no image here shows a system that doesn't exist yet.</p>
+  </div>
+  <div class="gallery">
+    <figure class="shot glass reveal"><div class="ph ph-1"><span>Screenshot pending</span></div><figcaption>KDE Plasma desktop</figcaption></figure>
+    <figure class="shot glass reveal"><div class="ph ph-2"><span>Screenshot pending</span></div><figcaption>GNOME overview</figcaption></figure>
+    <figure class="shot glass reveal"><div class="ph ph-3"><span>Screenshot pending</span></div><figcaption>Glass modes: Clear, Frosted, Solid</figcaption></figure>
+    <figure class="shot glass reveal"><div class="ph ph-4"><span>Screenshot pending</span></div><figcaption>Installer</figcaption></figure>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section class="section" id="progress">
+  <div class="section-head reveal">
+    <p class="kicker">Development progress</p>
+    <h2>Where ConnectOS stands</h2>
+    <p id="status-phase">Pre-alpha.</p>
+  </div>
+  <div class="progress-wrap glass reveal">
+    <div class="meter">
+      <div class="meter-top"><span>Overall</span><span id="meter-label"></span></div>
+      <div class="bar"><span id="meter-fill"></span></div>
+      <div class="legend">
+        <span><i class="lg done"></i>Done</span>
+        <span><i class="lg progress"></i>In progress</span>
+        <span><i class="lg written"></i>Written, not yet run</span>
+        <span><i class="lg planned"></i>Planned</span>
+      </div>
+    </div>
+    <ol class="timeline" id="timeline">
+      <li><noscript>The progress list needs JavaScript. See documentation/ROADMAP.md in the repository.</noscript></li>
+    </ol>
+    <p class="updated">Last updated <time id="status-updated"></time>. The full log is in <a href="https://github.com/Connect55555/ConnectOS/blob/main/documentation/ROADMAP.md" rel="noopener">ROADMAP.md</a>.</p>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="section" id="download">
+  <div class="section-head reveal">
+    <p class="kicker">Installation and download</p>
+    <h2>Get ConnectOS</h2>
+  </div>
+  <div class="notice glass reveal" role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+    <div>
+      <b>No downloads are available yet.</b>
+      <p>ConnectOS hasn't produced an ISO image yet. Tested images will be published on <a href="https://github.com/Connect55555/ConnectOS/releases" rel="noopener">GitHub Releases</a> with SHA-256 checksums, and will appear below.</p>
+    </div>
+  </div>
+  <div class="downloads" id="downloads"></div>
+
+  <div class="install glass reveal">
+    <h3>Installing, once a release exists</h3>
+    <ol class="steps">
+      <li><b>Download</b> the ISO for your edition and <code>checksums.txt</code> from the release page.</li>
+      <li><b>Verify</b> it: <code>sha256sum -c checksums.txt</code></li>
+      <li><b>Write</b> it to a USB drive (any tool that writes raw images, e.g. <code>dd</code>), or boot it in a virtual machine.</li>
+      <li><b>Boot</b> the live session. ConnectOS boots with UEFI and legacy BIOS. Secure Boot must be off: images will not be signed at first.</li>
+      <li><b>Install</b> with the ConnectOS installer from the live desktop.</li>
+    </ol>
+    <p class="muted">Planned system requirements: 64-bit x86 (x86_64) CPU, 4 GB RAM, 32 GB disk. Testing will be done in QEMU/KVM first; real hardware hasn't been tested.</p>
+  </div>
+
+  <div class="build-src glass reveal">
+    <div>
+      <h3>Build it yourself</h3>
+      <p>The build system works today. You can follow along or build the core system from source on Linux (or WSL2), as described in <a href="https://github.com/Connect55555/ConnectOS/blob/main/documentation/BUILDING.md" rel="noopener">BUILDING.md</a>.</p>
+    </div>
+<pre><code>git clone https://github.com/Connect55555/ConnectOS.git
+cd ConnectOS
+sudo scripts/setup-host.sh
+sudo scripts/connectos-build.sh all</code></pre>
+  </div>
+</section>
+
+<!-- GITHUB -->
+<section class="section" id="github">
+  <div class="gh-card glass-strong reveal">
+    <img src="assets/connectos-logo.svg" alt="" width="72" height="72">
+    <div>
+      <h2>Developed in the open</h2>
+      <p>Source code, build scripts, design tokens, artwork and documentation are all on GitHub.</p>
+    </div>
+    <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS" rel="noopener">Connect55555/ConnectOS</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="foot-inner">
+    <div class="brand"><img src="assets/connectos-logo.svg" alt="" width="24" height="24"><span>ConnectOS</span></div>
+    <p>Build system and configuration under GPL-3.0. Artwork under CC BY-SA 4.0. ConnectOS isn't affiliated with KDE, GNOME, the Linux From Scratch project or Apple. Linux® is a registered trademark of Linus Torvalds.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/Connect55555/ConnectOS" rel="noopener">GitHub</a>
+      <a href="https://github.com/Connect55555/ConnectOS/tree/main/documentation" rel="noopener">Documentation</a>
+      <a href="https://github.com/Connect55555/ConnectOS/blob/main/LICENSE" rel="noopener">License</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/status.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
