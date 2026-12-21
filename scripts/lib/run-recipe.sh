@@ -1,0 +1,47 @@
+#!/bin/bash
+# Executes ONE ConnectOS recipe in the current environment (host as the lfs
+# user, or inside the chroot). Used by connectos-build.sh; never sourced by it.
+#
+#   run-recipe.sh RECIPE SOURCES_DIR
+#
+# Follows the LFS "general compilation instructions": unpack the package's
+# tarball in the sources directory, cd into it, run the commands, and remove
+# the extracted tree afterwards. Any failing command aborts with non-zero exit.
+
+set -o errexit -o nounset -o pipefail
+shopt -s extglob
+
+recipe="$1"
+srcdir="$2"
+
+connectos_run_tests() { [ "${CONNECTOS_RUN_TESTS:-0}" = 1 ]; }
+connectos_warn()      { echo "connectos: WARNING: $*" >&2; }
+
+tarball="$(sed -n 's/^# TARBALL=//p' "$recipe" | head -n1)"
+cd "$srcdir"
+
+pkgdir=""
+if [ -n "$tarball" ]; then
+    if [ ! -f "$tarball" ]; then
+        echo "connectos: ERROR: source tarball $tarball not found in $srcdir" >&2
+        exit 2
+    fi
+    pkgdir="$( (tar -tf "$tarball" || true) | head -n1 | cut -d/ -f1)"
+    rm -rf -- "$pkgdir"
+    tar -xf "$tarball"
+    cd "$pkgdir"
+fi
+
+echo "connectos: recipe $(basename "$recipe") start $(date -u +%FT%TZ) in $PWD"
+# shellcheck disable=SC1090
+# The book is written for an interactive shell: no nounset, no pipefail.
+# errexit stays on so that any failing command stops the build.
+set +o nounset +o pipefail
+source "$recipe"
+set -o nounset -o pipefail
+echo "connectos: recipe $(basename "$recipe") done  $(date -u +%FT%TZ)"
+
+if [ -n "$pkgdir" ]; then
+    cd "$srcdir"
+    rm -rf -- "$pkgdir"
+fi
