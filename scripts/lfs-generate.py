@@ -48,7 +48,7 @@ TEST_RE = re.compile(
     r"chown -R tester|\bctest\b|test_summary|testsuite|ulimit -s|"
     r"TESTSUITEFLAGS|\btest -C\b|run-tests|-k check|\.sum\b|"
     r"make -C tests|tests/run|unittest|\bpytest\b|make test|Timed out|"
-    r"-U tester|groupdel dummy)"
+    r"-U tester|groupdel dummy|grep '\^FAIL:'|grep -E? ?'?\^?FAIL)"
 )
 
 # Sections whose main `make` must run serially (see rule in main()).

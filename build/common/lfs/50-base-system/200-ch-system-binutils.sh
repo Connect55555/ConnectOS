@@ -24,10 +24,10 @@ make tooldir=/usr
 if connectos_run_tests; then
 ( set +e
 make -k check
-) || connectos_warn "test step reported failures (see log)"
-fi
 
 grep '^FAIL:' $(find -name '*.log')
+) || connectos_warn "test step reported failures (see log)"
+fi
 
 make -j1 tooldir=/usr install
 
