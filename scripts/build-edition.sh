@@ -1,0 +1,83 @@
+#!/bin/bash
+# Build an edition root file system on top of the finished common OS.
+#
+#   scripts/build-edition.sh kde|gnome      (normally via: connectos-build.sh edition <ed>)
+#
+# Steps (each resumable, markers in $WORK/state/edition-<ed>/):
+#   1. rootfs     copy the common OS root ($LFS) to $WORK/editions/<ed>/rootfs
+#   2. foundation BLFS desktop foundation recipes   build/common/blfs/foundation/*.sh
+#   3. extras     ConnectOS packages not in BLFS    build/common/extras/*.sh
+#   4. desktop    edition recipes                   build/<ed>/*.sh
+#   5. branding   ConnectOS Glass + branding assets (branding/build-branding.sh)
+#   6. config     edition defaults from config/<ed>
+# Only when all steps succeed is the edition marked complete; make-iso.sh
+# refuses to produce ConnectOS-<ED>.iso otherwise.
+set -o errexit -o nounset -o pipefail
+PROJECT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+source "$PROJECT/config/common/build.conf"
+source "$PROJECT/scripts/lib/common.sh"
+need_root
+
+ED="${1:?usage: build-edition.sh kde|gnome}"
+case "$ED" in kde|gnome) ;; *) die "unknown edition $ED";; esac
+[ -f "$STATEDIR/boot.done" ] || die "the common OS is not complete (run: connectos-build.sh upto boot)"
+
+EROOT="$WORK/editions/$ED/rootfs"
+EST="$WORK/state/edition-$ED"
+mkdir -p "$EST" "$LOGDIR"
+done_step() { [ -f "$EST/$1.done" ]; }
+mark()      { touch "$EST/$1.done"; ok "[$ED] $1 done"; }
+
+if ! done_step rootfs; then
+  info "[$ED] creating edition root from the common OS"
+  rm -rf "$EROOT"; mkdir -p "$EROOT"
+  # reflink where the file system supports it, plain copy otherwise
+  cp -a --reflink=auto "$LFS/." "$EROOT/"
+  mark rootfs
+fi
+
+run_layer() {   # run_layer STEP RECIPE-DIR(relative to build/)
+  local step="$1" dir="$2"
+  done_step "$step" && return 0
+  if ! compgen -G "$PROJECT/build/$dir/*.sh" >/dev/null; then
+    die "[$ED] step '$step': no recipes in build/$dir yet. The BLFS desktop layer is the next development stage (see documentation/ROADMAP.md); the build order is in build/common/blfs/plan/."
+  fi
+  # Reuse the orchestrator's recipe runner against the edition root.
+  LFS="$EROOT" STATEDIR="$EST" LOGDIR="$LOGDIR/edition-$ED" \
+    bash "$PROJECT/scripts/connectos-build.sh" run-dir "$step" "$dir"
+  mark "$step"
+}
+
+run_layer foundation common/blfs/foundation
+run_layer extras     common/extras
+run_layer desktop    "$ED"
+
+if ! done_step branding; then
+  info "[$ED] installing ConnectOS branding"
+  bash "$PROJECT/branding/build-branding.sh" "$WORK/branding-root"
+  rsync -a "$WORK/branding-root/" "$EROOT/"
+  mark branding
+fi
+
+if ! done_step config; then
+  info "[$ED] applying edition configuration"
+  case "$ED" in
+    kde)
+      install -d "$EROOT/etc/xdg"
+      install -m644 "$PROJECT/config/kde/xdg/"* "$EROOT/etc/xdg/"
+      install -d "$EROOT/etc/sddm.conf.d"
+      printf '[Theme]\nCurrent=connectos\n\n[General]\nDisplayServer=wayland\n' \
+        > "$EROOT/etc/sddm.conf.d/10-connectos.conf"
+      chroot "$EROOT" systemctl enable sddm.service ;;
+    gnome)
+      install -m644 "$PROJECT/config/gnome/glib-2.0/schemas/"*.override "$EROOT/usr/share/glib-2.0/schemas/"
+      install -m644 "$PROJECT/config/gnome/extensions/connectos-glass@connectos.org/schemas/"*.xml \
+        "$EROOT/usr/share/glib-2.0/schemas/"
+      chroot "$EROOT" glib-compile-schemas /usr/share/glib-2.0/schemas
+      chroot "$EROOT" systemctl enable gdm.service ;;
+  esac
+  mark config
+fi
+
+touch "$EST/complete"
+ok "[$ED] edition root complete: $EROOT"
