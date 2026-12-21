@@ -2,6 +2,7 @@
 # Source: LFS 13.1-systemd, section ch-tools-glibc
 # Title:  5.5. Glibc-2.44
 # TARBALL=glibc-2.44.tar.xz
+# DEVIATION: main build runs with make -j1 (glibc parallel link race)
 # DEVIATION: install steps run with make -j1 (parallel install race)
 
 case $(uname -m) in
@@ -29,7 +30,7 @@ echo "rootsbindir=/usr/sbin" > configparms
       libc_cv_slibdir=/usr/lib           \
       --enable-kernel=5.10
 
-make
+make -j1
 
 make -j1 DESTDIR=$LFS install
 

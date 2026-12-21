@@ -51,6 +51,9 @@ TEST_RE = re.compile(
     r"-U tester|groupdel dummy)"
 )
 
+# Sections whose main `make` must run serially (see rule in main()).
+SERIAL_BUILD = {"ch-tools-glibc", "ch-system-glibc"}
+
 # Sections whose lines mention 'tester' but are not tests (they create/remove the user).
 NO_TEST_GATE = {"ch-tools-createfiles", "ch-system-cleanup"}
 
@@ -154,6 +157,13 @@ def main():
                 if k in block:
                     block = block.replace(k, v)
                     dropped.append(f"placeholder {k} set to {v}")
+            # glibc links helper programs (pldd, resolv tests) before libc.so
+            # exists when built with -j12; reproduced twice, passes with -j1.
+            if sid in SERIAL_BUILD:
+                new = re.sub(r"(?m)^(\s*)make\s*$", r"\1make -j1", block)
+                if new != block:
+                    block = new
+                    dropped.append("main build runs with make -j1 (glibc parallel link race)")
             # Serialise install steps: parallel 'make install' races (seen in
             # GCC pass 1: libiberty deletes pic/libiberty.a while libcc1 links).
             new = re.sub(r"(?m)^(\s*)make(\s+(?:\S+\s+)*?install\b)", r"\1make -j1\2", block)

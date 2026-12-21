@@ -2,6 +2,7 @@
 # Source: LFS 13.1-systemd, section ch-system-glibc
 # Title:  8.5. Glibc-2.44
 # TARBALL=glibc-2.44.tar.xz
+# DEVIATION: main build runs with make -j1 (glibc parallel link race)
 # DEVIATION: block 'systemctl disable --now nscd' - only for upgrades of an existing system
 # DEVIATION: install steps run with make -j1 (parallel install race)
 # DEVIATION: block 'make localedata/install-locales' - alternative to the explicit locale list above
@@ -22,7 +23,7 @@ cd       build
              --enable-stack-protector=strong \
              --enable-kernel=5.10
 
-make
+make -j1
 
 if connectos_run_tests; then
 ( set +e
