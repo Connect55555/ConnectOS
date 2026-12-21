@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""connectos-appearance - switch the ConnectOS Glass appearance mode.
+
+    connectos-appearance                 show the current mode
+    connectos-appearance clear|frosted|solid
+    connectos-appearance --list
+
+Works on both editions by writing the desktop's own settings:
+  KDE Plasma  Plasma theme ConnectOS-Glass-<Mode>, KWin blur strength, then
+              asks KWin to reconfigure (takes effect immediately).
+  GNOME       org.gnome.shell.extensions.connectos-glass appearance-mode
+              (the ConnectOS Glass extension re-styles live).
+The mode table is generated from the design tokens:
+/usr/share/connectos/glass-modes.json
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+MODES_FILE = "/usr/share/connectos/glass-modes.json"
+GNOME_SCHEMA = "org.gnome.shell.extensions.connectos-glass"
+
+
+def desktop():
+    d = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+    if "kde" in d:
+        return "kde"
+    if "gnome" in d:
+        return "gnome"
+    return None
+
+
+def run(*cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"{' '.join(cmd)} failed: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def kde_tool(name):
+    for n in (name + "6", name):
+        if shutil.which(n):
+            return n
+    raise RuntimeError(f"{name} not found")
+
+
+def current(modes):
+    de = desktop()
+    if de == "gnome":
+        return run("gsettings", "get", GNOME_SCHEMA, "appearance-mode").strip("'")
+    if de == "kde":
+        theme = run(kde_tool("kreadconfig"), "--file", "plasmarc", "--group", "Theme", "--key", "name")
+        for m, v in modes.items():
+            if not m.startswith("_") and v["plasma_theme"] == theme:
+                return m
+        return "unknown"
+    return "unknown (no supported desktop session)"
+
+
+def apply(mode, modes):
+    v = modes[mode]
+    de = desktop()
+    if de == "gnome":
+        run("gsettings", "set", GNOME_SCHEMA, "appearance-mode", mode)
+    elif de == "kde":
+        kw = kde_tool("kwriteconfig")
+        on = "true" if v["kwin_blur_strength"] > 0 else "false"
+        run(kw, "--file", "kwinrc", "--group", "Plugins", "--key", "blurEnabled", on)
+        run(kw, "--file", "kwinrc", "--group", "Plugins", "--key", "contrastEnabled", on)
+        run(kw, "--file", "kwinrc", "--group", "Effect-blur", "--key", "BlurStrength",
+            str(max(1, v["kwin_blur_strength"])))
+        run(kw, "--file", "kwinrc", "--group", "Effect-blur", "--key", "NoiseStrength",
+            str(v["kwin_noise_strength"]))
+        run("plasma-apply-desktoptheme", v["plasma_theme"])
+        for q in ("qdbus6", "qdbus"):
+            if shutil.which(q):
+                subprocess.run([q, "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
+                break
+    else:
+        raise RuntimeError("run this inside a KDE Plasma or GNOME session")
+    print(f"ConnectOS Glass: {v['label']}")
+
+
+def main():
+    modes = json.load(open(MODES_FILE))
+    names = [m for m in modes if not m.startswith("_")]
+    args = sys.argv[1:]
+    try:
+        if not args:
+            print(current(modes))
+        elif args[0] == "--list":
+            for m in names:
+                print(f"{m:8s} {modes[m]['label']}: {modes[m]['description']}")
+        elif args[0] in names:
+            apply(args[0], modes)
+        else:
+            print(__doc__.strip().splitlines()[0])
+            print("usage: connectos-appearance [clear|frosted|solid|--list]")
+            return 2
+    except RuntimeError as e:
+        print(f"connectos-appearance: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

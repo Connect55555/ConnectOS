@@ -1,0 +1,10 @@
+{
+  "uuid": "connectos-glass@connectos.org",
+  "name": "ConnectOS Glass",
+  "description": "The ConnectOS Glass design: background-aware blur on the top bar, overview, dock, notifications and quick settings, with Clear, Frosted and Solid appearance modes.",
+  "shell-version": ["48", "49", "50", "51"],
+  "session-modes": ["user", "unlock-dialog"],
+  "settings-schema": "org.gnome.shell.extensions.connectos-glass",
+  "url": "",
+  "version": 1
+}

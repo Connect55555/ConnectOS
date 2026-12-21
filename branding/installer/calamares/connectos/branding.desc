@@ -1,0 +1,40 @@
+---
+componentName: connectos
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: qml
+navigation: widget
+
+strings:
+    productName:         ConnectOS
+    shortProductName:    ConnectOS
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION@"
+    versionedName:       "ConnectOS @VERSION@"
+    shortVersionedName:  "ConnectOS @VERSION@"
+    bootloaderEntryName: ConnectOS
+    productUrl:          "@HOME_URL@"
+    supportUrl:          "@HOME_URL@"
+    knownIssuesUrl:      "@HOME_URL@"
+    releaseNotesUrl:     "@HOME_URL@"
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+    SidebarBackground:        "#14181F"
+    SidebarText:              "#EEF2F8"
+    SidebarTextCurrent:       "#FFFFFF"
+    SidebarBackgroundCurrent: "#3D8BFF"
+
+uploadServer:
+    type: "none"

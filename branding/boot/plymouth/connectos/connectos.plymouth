@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=ConnectOS
+Description=ConnectOS Glass boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/connectos
+ScriptFile=/usr/share/plymouth/themes/connectos/connectos.script

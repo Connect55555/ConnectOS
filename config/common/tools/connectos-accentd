@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""connectos-accentd - wallpaper-aware accent colour for the GNOME edition.
+
+Watches the desktop background and sets org.gnome.desktop.interface
+accent-color to the libadwaita accent nearest to the wallpaper's dominant,
+saturated hue. (KDE Plasma has this built in: AccentColorFromWallpaper.)
+
+Runs as a user service (connectos-accentd.service). `--once` computes and exits.
+"""
+import colorsys
+import sys
+
+import gi
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gio, GLib, GdkPixbuf  # noqa: E402
+
+# libadwaita accent names and their reference hues (degrees)
+ACCENTS = [("red", 2), ("orange", 30), ("yellow", 48), ("green", 140),
+           ("teal", 180), ("blue", 214), ("purple", 270), ("pink", 330)]
+
+
+def dominant_hue(path):
+    pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 96, 54, False)
+    px = pb.get_pixels()
+    n, stride = pb.get_n_channels(), pb.get_rowstride()
+    bins = [0.0] * 36
+    for y in range(pb.get_height()):
+        for x in range(pb.get_width()):
+            i = y * stride + x * n
+            r, g, b = px[i] / 255, px[i + 1] / 255, px[i + 2] / 255
+            h, l, s = colorsys.rgb_to_hls(r, g, b)
+            if s < 0.25 or l < 0.12 or l > 0.92:
+                continue        # ignore greys, near-black and near-white
+            bins[int(h * 36) % 36] += s * (1 - abs(l - 0.5))
+    if max(bins) == 0:
+        return None
+    return bins.index(max(bins)) * 10 + 5
+
+
+def nearest_accent(hue):
+    if hue is None:
+        return "slate"
+    return min(ACCENTS, key=lambda a: min(abs(a[1] - hue), 360 - abs(a[1] - hue)))[0]
+
+
+class Daemon:
+    def __init__(self):
+        self.bg = Gio.Settings.new("org.gnome.desktop.background")
+        self.iface = Gio.Settings.new("org.gnome.desktop.interface")
+
+    def current_path(self):
+        dark = self.iface.get_string("color-scheme") == "prefer-dark"
+        uri = self.bg.get_string("picture-uri-dark" if dark else "picture-uri")
+        return Gio.File.new_for_uri(uri).get_path() if uri else None
+
+    def update(self, *_):
+        path = self.current_path()
+        if not path:
+            return
+        try:
+            accent = nearest_accent(dominant_hue(path))
+        except GLib.Error as e:
+            print(f"connectos-accentd: cannot read {path}: {e.message}", file=sys.stderr)
+            return
+        if self.iface.get_string("accent-color") != accent:
+            self.iface.set_string("accent-color", accent)
+            print(f"connectos-accentd: {path} -> {accent}")
+
+    def run(self):
+        for key in ("picture-uri", "picture-uri-dark"):
+            self.bg.connect(f"changed::{key}", self.update)
+        self.iface.connect("changed::color-scheme", self.update)
+        self.update()
+        GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    d = Daemon()
+    if "--once" in sys.argv:
+        d.update()
+    else:
+        d.run()

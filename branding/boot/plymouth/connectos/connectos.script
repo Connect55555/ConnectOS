@@ -1,0 +1,87 @@
+# ConnectOS Plymouth splash: logo on the night wallpaper, a glass progress pill
+# that fills with the accent gradient, and a password prompt in a glass card.
+
+Window.SetBackgroundTopColor(0.03, 0.05, 0.09);
+Window.SetBackgroundBottomColor(0.05, 0.08, 0.16);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+
+bg_img = Image("background.png");
+bg = Sprite(bg_img.Scale(W, H));
+bg.SetZ(-100);
+
+logo_img = Image("logo.png");
+logo = Sprite(logo_img);
+logo.SetX(W / 2 - logo_img.GetWidth() / 2);
+logo.SetY(H / 2 - logo_img.GetHeight() / 2 - 40);
+logo.SetZ(10);
+
+track_img = Image("progress-track.png");
+fill_img  = Image("progress-fill.png");
+track = Sprite(track_img);
+track.SetX(W / 2 - track_img.GetWidth() / 2);
+track.SetY(H / 2 + logo_img.GetHeight() / 2 + 20);
+track.SetZ(10);
+fill = Sprite();
+fill.SetX(track.GetX());
+fill.SetY(track.GetY());
+fill.SetZ(11);
+
+fun progress_cb(duration, progress) {
+  w = Math.Int(fill_img.GetWidth() * progress);
+  if (w < 1) w = 1;
+  fill.SetImage(fill_img.Crop(0, 0, w, fill_img.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progress_cb);
+
+# breathing logo while waiting
+t = 0;
+fun refresh_cb() {
+  t++;
+  logo.SetOpacity(0.82 + 0.18 * Math.Sin(t / 25));
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+# --- password prompt (encrypted disks) ---
+card_img = Image("prompt-card.png");
+bullet_img = Image("bullet.png");
+card = Sprite(); prompt = Sprite(); bullets = [];
+
+fun display_password_cb(text, count) {
+  card.SetImage(card_img);
+  card.SetX(W / 2 - card_img.GetWidth() / 2);
+  card.SetY(H * 0.68);
+  card.SetZ(20);
+  card.SetOpacity(1);
+  prompt.SetImage(Image.Text(text, 0.93, 0.95, 0.97, 1, "Inter 12"));
+  prompt.SetX(W / 2 - prompt.GetImage().GetWidth() / 2);
+  prompt.SetY(card.GetY() + 18);
+  prompt.SetZ(21);
+  prompt.SetOpacity(1);
+  for (i = 0; i < 32; i++) { if (bullets[i]) bullets[i].SetOpacity(0); }
+  n = count; if (n > 32) n = 32;
+  for (i = 0; i < n; i++) {
+    bullets[i] = Sprite(bullet_img);
+    bullets[i].SetX(W / 2 - (n * 16) / 2 + i * 16);
+    bullets[i].SetY(card.GetY() + 56);
+    bullets[i].SetZ(22);
+    bullets[i].SetOpacity(1);
+  }
+}
+fun display_normal_cb() {
+  card.SetOpacity(0); prompt.SetOpacity(0);
+  for (i = 0; i < 32; i++) { if (bullets[i]) bullets[i].SetOpacity(0); }
+}
+Plymouth.SetDisplayPasswordFunction(display_password_cb);
+Plymouth.SetDisplayNormalFunction(display_normal_cb);
+
+# --- messages ---
+msg = Sprite();
+fun message_cb(text) {
+  msg.SetImage(Image.Text(text, 0.64, 0.68, 0.74, 1, "Inter 11"));
+  msg.SetX(W / 2 - msg.GetImage().GetWidth() / 2);
+  msg.SetY(H - 60);
+  msg.SetZ(10);
+}
+Plymouth.SetMessageFunction(message_cb);

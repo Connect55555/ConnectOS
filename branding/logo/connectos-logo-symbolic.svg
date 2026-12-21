@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- ConnectOS symbolic logo (monochrome, follows the icon colour). CC BY-SA 4.0 -->
+  <path d="M11 5.2 A4 4 0 1 0 11 10.8" fill="none" stroke="#2e3436" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="11" cy="5.2" r="1.6" fill="#2e3436"/>
+  <circle cx="11" cy="10.8" r="1.6" fill="#2e3436"/>
+</svg>

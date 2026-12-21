@@ -1,0 +1,61 @@
+// ConnectOS installer slideshow (Calamares slideshow API 2).
+import QtQuick
+import calamares.slideshow 1.0
+
+Presentation {
+    id: presentation
+
+    function nextSlide() { presentation.goToNextSlide() }
+
+    Timer {
+        id: advance
+        interval: 9000
+        running: presentation.activatedInCalamares
+        repeat: true
+        onTriggered: nextSlide()
+    }
+
+    component GlassSlide: Slide {
+        property string heading
+        property string body
+        property string art: "wallpaper.png"
+        Image { anchors.fill: parent; source: art; fillMode: Image.PreserveAspectCrop }
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width * 0.72; height: col.implicitHeight + 60
+            radius: 22
+            color: Qt.rgba(0.086, 0.106, 0.141, 0.66)
+            border.color: Qt.rgba(1, 1, 1, 0.14)
+            Column {
+                id: col
+                anchors.centerIn: parent
+                width: parent.width - 60
+                spacing: 12
+                Text { text: heading; color: "#EEF2F8"; font.pixelSize: 26; font.weight: Font.DemiBold
+                       font.family: "Inter"; width: parent.width; wrapMode: Text.WordWrap }
+                Text { text: body; color: "#C9D3E3"; font.pixelSize: 15; font.family: "Inter"
+                       width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.25 }
+            }
+        }
+    }
+
+    GlassSlide {
+        heading: "Welcome to ConnectOS"
+        body: "An independent Linux system built from source, with one design language across KDE Plasma and GNOME."
+    }
+    GlassSlide {
+        heading: "ConnectOS Glass"
+        body: "Translucent, background-aware surfaces. Choose Clear, Frosted or Solid at any time with connectos-appearance — Solid keeps everything opaque for readability and speed."
+    }
+    GlassSlide {
+        heading: "Your accent, from your wallpaper"
+        body: "Accent colours follow the wallpaper you pick, in light and dark mode."
+    }
+    GlassSlide {
+        heading: "Almost there"
+        body: "ConnectOS is being copied to your disk. When it finishes, restart and sign in with the account you just created."
+    }
+
+    function onActivate() { presentation.currentSlide = 0 }
+    function onLeave() { }
+}
