@@ -48,7 +48,7 @@ TEST_RE = re.compile(
     r"chown -R tester|\bctest\b|test_summary|testsuite|ulimit -s|"
     r"TESTSUITEFLAGS|\btest -C\b|run-tests|-k check|\.sum\b|"
     r"make -C tests|tests/run|unittest|\bpytest\b|make test|Timed out|"
-    r"-U tester|groupdel dummy|grep '\^FAIL:'|grep -E? ?'?\^?FAIL)"
+    r"-U tester|groupdel dummy|grep '\^FAIL:'|grep -E? ?'?\^?FAIL|grep -c \^PASS)"
 )
 
 # Sections whose main `make` must run serially (see rule in main()).
@@ -80,7 +80,10 @@ DROP_BLOCKS = {
 # Commands that must never run unattended; replaced by ConnectOS stages.
 DROP_RE = re.compile(
     r"^(exec /usr/bin/bash --login|exec /bin/bash --login|passwd root|logout|exit|"
-    r"su - lfs|chroot \"\$LFS\".*)$"
+    r"su - lfs|chroot \"\$LFS\".*|"
+    # the book's illustrative commands that end in a literal "...",
+    # e.g. GMP's 'ABI=32 ./configure ...' note for 32-bit hosts
+    r".*\s\.\.\.)$"
 )
 
 

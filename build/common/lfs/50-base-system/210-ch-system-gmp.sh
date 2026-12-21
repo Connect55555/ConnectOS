@@ -2,9 +2,8 @@
 # Source: LFS 13.1-systemd, section ch-system-gmp
 # Title:  8.23. GMP-6.3.0
 # TARBALL=gmp-6.3.0.tar.xz
+# DEVIATION: ABI=32 ./configure ...
 # DEVIATION: install steps run with make -j1 (parallel install race)
-
-ABI=32 ./configure ...
 
 sed -i '/long long t1;/,+1s/()/(...)/' configure
 
@@ -19,10 +18,10 @@ make html
 if connectos_run_tests; then
 ( set +e
 make check
-) || connectos_warn "test step reported failures (see log)"
-fi
 
 cat $(find -name '*.log') | grep -c ^PASS
+) || connectos_warn "test step reported failures (see log)"
+fi
 
 make -j1 install
 make -j1 install-html
