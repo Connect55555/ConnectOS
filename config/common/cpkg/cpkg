@@ -1,0 +1,76 @@
+#!/bin/bash
+# cpkg - the ConnectOS package tool (see documentation/ARCHITECTURE.md, D7)
+#
+#   cpkg build NAME VERSION DESTDIR [-o DIR]   pack a DESTDIR install into NAME-VERSION.cpkg.tar.zst
+#   cpkg install FILE.cpkg.tar.zst [--root R]  install (refuses to overwrite files owned by others)
+#   cpkg remove NAME [--root R]                remove a package's files
+#   cpkg list [--root R]                        installed packages
+#   cpkg files NAME [--root R]                  files of a package
+#   cpkg owns PATH [--root R]                   which package owns PATH
+#   cpkg info FILE.cpkg.tar.zst                 show package metadata
+set -o errexit -o nounset -o pipefail
+shopt -s nullglob
+
+ROOT=/
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in --root) ROOT="$2"; shift 2 ;; *) args+=("$1"); shift ;; esac
+done
+set -- "${args[@]+"${args[@]}"}"
+DB="$ROOT/var/lib/cpkg"
+die() { echo "cpkg: $*" >&2; exit 1; }
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  build)
+    name="${1:?name}"; ver="${2:?version}"; dest="${3:?destdir}"; outdir="."
+    [ "${4:-}" = -o ] && outdir="${5:?dir}"
+    [ -d "$dest" ] || die "no such DESTDIR: $dest"
+    cat > "$dest/.PKGINFO" <<EOF
+name = $name
+version = $ver
+arch = x86_64
+builddate = $(date -u +%s)
+size = $(du -sb "$dest" | cut -f1)
+EOF
+    out="$outdir/$name-$ver.cpkg.tar.zst"
+    (cd "$dest" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort \
+       | tar --numeric-owner --owner=0 --group=0 --mtime=@0 --no-recursion -cf - -T -) \
+       | zstd -19 -T0 -q -o "$out" -f
+    rm -f "$dest/.PKGINFO"
+    echo "$out" ;;
+  info)
+    zstd -dc "${1:?file}" | tar -xOf - ./.PKGINFO 2>/dev/null || zstd -dc "$1" | tar -xOf - .PKGINFO ;;
+  install)
+    f="${1:?file}"
+    info="$(zstd -dc "$f" | tar -xOf - .PKGINFO 2>/dev/null || zstd -dc "$f" | tar -xOf - ./.PKGINFO)"
+    name="$(sed -n 's/^name = //p' <<<"$info")"; ver="$(sed -n 's/^version = //p' <<<"$info")"
+    [ -n "$name" ] || die "$f: missing .PKGINFO"
+    mkdir -p "$DB"
+    list="$(zstd -dc "$f" | tar -tf - | sed 's|^\./||' | grep -v '^\.PKGINFO$' | grep -v '/$' || true)"
+    # conflict check: a file owned by another package
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      owner="$(grep -lxF "/$p" "$DB"/*/files 2>/dev/null | head -n1 || true)"
+      if [ -n "$owner" ] && [ "$(basename "$(dirname "$owner")")" != "$name" ]; then
+        die "conflict: /$p is owned by $(basename "$(dirname "$owner")")"
+      fi
+    done <<<"$list"
+    zstd -dc "$f" | tar --exclude=.PKGINFO --exclude=./.PKGINFO -xpf - -C "$ROOT" --keep-directory-symlink
+    mkdir -p "$DB/$name"
+    sed 's|^|/|' <<<"$list" > "$DB/$name/files"
+    printf '%s\n' "$info" > "$DB/$name/info"
+    echo "cpkg: installed $name $ver" ;;
+  remove)
+    name="${1:?name}"; [ -d "$DB/$name" ] || die "$name is not installed"
+    tac "$DB/$name/files" | while IFS= read -r p; do rm -f -- "$ROOT$p"; done
+    rm -rf -- "${DB:?}/$name"
+    echo "cpkg: removed $name" ;;
+  list)
+    for d in "$DB"/*/; do [ -f "$d/info" ] && echo "$(basename "$d") $(sed -n 's/^version = //p' "$d/info")"; done ;;
+  files) cat "$DB/${1:?name}/files" ;;
+  owns)
+    p="$(readlink -m "${1:?path}")"
+    grep -lxF "$p" "$DB"/*/files 2>/dev/null | xargs -r -n1 dirname | xargs -r -n1 basename || true ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
+esac

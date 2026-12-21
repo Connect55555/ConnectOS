@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Write a directory tree as a reproducible 'newc' cpio archive (initramfs format).
+
+    connectos-cpio DIR > archive.cpio
+
+All entries get uid/gid 0 and mtime 0 and are emitted in sorted order, so
+the same tree always yields the same bytes. Hard links are stored as separate
+files. Used by connectos-mkinitramfs (cpio itself is not part of LFS).
+"""
+import os
+import stat
+import sys
+
+
+def pad4(n):
+    return (4 - n % 4) % 4
+
+
+def entry(out, ino, name, mode, data=b"", rdev=(0, 0)):
+    nb = name.encode() + b"\0"
+    hdr = "070701" + "".join(f"{v:08X}" for v in (
+        ino, mode, 0, 0, 1, 0, len(data), 0, 0, rdev[0], rdev[1], len(nb), 0))
+    out.write(hdr.encode() + nb + b"\0" * pad4(110 + len(nb)))
+    out.write(data + b"\0" * pad4(len(data)))
+
+
+def main():
+    root = sys.argv[1]
+    out = sys.stdout.buffer
+    paths = []
+    for dp, dns, fns in os.walk(root):
+        for n in dns + fns:
+            paths.append(os.path.relpath(os.path.join(dp, n), root))
+    ino = 1
+    for rel in sorted(paths):
+        full = os.path.join(root, rel)
+        st = os.lstat(full)
+        m = st.st_mode
+        if stat.S_ISLNK(m):
+            entry(out, ino, rel, m, os.readlink(full).encode())
+        elif stat.S_ISREG(m):
+            with open(full, "rb") as f:
+                entry(out, ino, rel, m, f.read())
+        elif stat.S_ISDIR(m):
+            entry(out, ino, rel, m)
+        elif stat.S_ISCHR(m) or stat.S_ISBLK(m):
+            entry(out, ino, rel, m, rdev=(os.major(st.st_rdev), os.minor(st.st_rdev)))
+        else:
+            continue
+        ino += 1
+    entry(out, 0, "TRAILER!!!", 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,124 @@
+#!/bin/bash
+# ConnectOS initramfs /init
+#
+# Boots either
+#   * the live medium:     connectos.live=<ISO-LABEL>   (squashfs + overlayfs)
+#   * an installed system: root=UUID=...|LABEL=...|/dev/...
+# Kernel command line options:
+#   connectos.live=LABEL   live medium volume label
+#   connectos.toram        copy the live squashfs to RAM (medium can be removed)
+#   root= rootfstype= rootflags= ro rw init=
+#   rd.break               drop to a shell before switch_root
+#   rd.timeout=N           seconds to wait for the root device (default 30)
+
+PATH=/usr/bin:/usr/sbin
+export PATH
+
+msg()   { [ -n "$QUIET" ] || echo "connectos-init: $*"; }
+fatal() {
+  echo
+  echo "connectos-init: FATAL: $*"
+  echo "connectos-init: dropping to an emergency shell. Type 'exit' to retry boot."
+  echo
+  setsid -c /usr/bin/bash -i || /usr/bin/bash -i
+}
+
+mkdir -p /proc /sys /dev /run /tmp /.root
+mount -n -t proc     proc     /proc
+mount -n -t sysfs    sysfs    /sys
+mount -n -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts && mount -n -t devpts devpts /dev/pts
+mount -n -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+
+ROOT= ; ROOTFSTYPE=auto ; ROOTFLAGS= ; RO=ro ; INIT=/usr/lib/systemd/systemd
+LIVE= ; TORAM= ; BREAK= ; QUIET= ; TIMEOUT=30
+for p in $(cat /proc/cmdline); do
+  case "$p" in
+    root=*)            ROOT="${p#root=}" ;;
+    rootfstype=*)      ROOTFSTYPE="${p#rootfstype=}" ;;
+    rootflags=*)       ROOTFLAGS="${p#rootflags=}" ;;
+    ro)                RO=ro ;;
+    rw)                RO=rw ;;
+    init=*)            INIT="${p#init=}" ;;
+    connectos.live=*)  LIVE="${p#connectos.live=}" ;;
+    connectos.toram)   TORAM=1 ;;
+    rd.break)          BREAK=1 ;;
+    rd.timeout=*)      TIMEOUT="${p#rd.timeout=}" ;;
+    quiet)             QUIET=1 ;;
+  esac
+done
+
+# Device discovery: udev loads storage/input/display drivers as hardware appears.
+/usr/lib/systemd/systemd-udevd --daemon --resolve-names=never
+udevadm trigger --action=add --type=subsystems
+udevadm trigger --action=add --type=devices
+udevadm settle --timeout=15
+
+find_by_label() {   # find_by_label LABEL -> device path
+  local d
+  d="$(blkid -L "$1" 2>/dev/null)" && [ -b "$d" ] && { echo "$d"; return 0; }
+  for d in /dev/sr* /dev/sd* /dev/vd* /dev/nvme*n* /dev/mmcblk*; do
+    [ -b "$d" ] || continue
+    [ "$(blkid -s LABEL -o value "$d" 2>/dev/null)" = "$1" ] && { echo "$d"; return 0; }
+  done
+  return 1
+}
+
+resolve_root() {    # resolve_root SPEC -> device path
+  case "$1" in
+    UUID=*|LABEL=*|PARTUUID=*|PARTLABEL=*) blkid -l -o device -t "$1" 2>/dev/null ;;
+    /dev/*) [ -b "$1" ] && echo "$1" ;;
+  esac
+}
+
+wait_for() {        # wait_for FUNCTION ARG -> device path
+  local i dev
+  for i in $(seq 1 $((TIMEOUT * 2))); do
+    dev="$("$1" "$2")" && [ -n "$dev" ] && { echo "$dev"; return 0; }
+    [ "$i" = 6 ] && msg "waiting for $2 ..." >&2
+    udevadm settle --timeout=1 2>/dev/null
+    sleep 0.5
+  done
+  return 1
+}
+
+while :; do
+  if [ -n "$LIVE" ]; then
+    msg "looking for live medium '$LIVE'"
+    dev="$(wait_for find_by_label "$LIVE")" || { fatal "live medium '$LIVE' not found"; continue; }
+    mkdir -p /run/connectos/medium /run/connectos/squash /run/connectos/rw
+    mount -n -o ro "$dev" /run/connectos/medium || { fatal "cannot mount $dev"; continue; }
+    sfs=/run/connectos/medium/LiveOS/rootfs.sfs
+    [ -f "$sfs" ] || { fatal "$sfs missing on $dev"; continue; }
+    if [ -n "$TORAM" ]; then
+      msg "copying live system to RAM"
+      mkdir -p /run/connectos/ram
+      mount -n -t tmpfs -o size=90% tmpfs /run/connectos/ram
+      cp "$sfs" /run/connectos/ram/rootfs.sfs && sfs=/run/connectos/ram/rootfs.sfs
+      umount /run/connectos/medium
+    fi
+    mount -n -t squashfs -o ro,loop "$sfs" /run/connectos/squash || { fatal "cannot mount squashfs"; continue; }
+    mount -n -t tmpfs -o mode=0755,size=75% tmpfs /run/connectos/rw
+    mkdir -p /run/connectos/rw/upper /run/connectos/rw/work
+    mount -n -t overlay overlay \
+      -o lowerdir=/run/connectos/squash,upperdir=/run/connectos/rw/upper,workdir=/run/connectos/rw/work \
+      /.root || { fatal "cannot create overlay root"; continue; }
+    echo "connectos-live" > /run/connectos/mode
+  else
+    [ -n "$ROOT" ] || { fatal "no root= and no connectos.live= on the kernel command line"; continue; }
+    msg "waiting for root device $ROOT"
+    dev="$(wait_for resolve_root "$ROOT")" || { fatal "root device $ROOT not found"; continue; }
+    mount -n -t "$ROOTFSTYPE" -o "$RO${ROOTFLAGS:+,$ROOTFLAGS}" "$dev" /.root \
+      || { fatal "cannot mount $dev on /.root"; continue; }
+  fi
+  [ -x "/.root$INIT" ] || [ -L "/.root$INIT" ] || { fatal "$INIT not found in the root file system"; umount /.root; continue; }
+  break
+done
+
+[ -n "$BREAK" ] && { echo "rd.break: root is mounted on /.root; exit to continue"; bash -i; }
+
+udevadm control --exit
+udevadm info --cleanup-db
+
+for m in dev run proc sys; do mount -n --move "/$m" "/.root/$m"; done
+exec switch_root /.root "$INIT" "$@"

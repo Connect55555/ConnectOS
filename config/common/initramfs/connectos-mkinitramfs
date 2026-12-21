@@ -1,0 +1,83 @@
+#!/bin/bash
+# connectos-mkinitramfs - build the ConnectOS initramfs from the running system
+# (or from a root given with --root). Modelled on BLFS "mkinitramfs", extended
+# for live boot (squashfs + overlayfs) and udev-driven module loading.
+#
+#   connectos-mkinitramfs [--root DIR] [--kver VERSION] [-o OUTPUT]
+set -o errexit -o nounset -o pipefail
+
+ROOT=/
+KVER=""
+OUT=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) ROOT="$2"; shift 2 ;;
+    --kver) KVER="$2"; shift 2 ;;
+    -o)     OUT="$2"; shift 2 ;;
+    *) echo "usage: $0 [--root DIR] [--kver VER] [-o FILE]" >&2; exit 2 ;;
+  esac
+done
+[ -n "$KVER" ] || KVER="$(cat "$ROOT/boot/connectos-kernel-release")"
+[ -n "$OUT" ]  || OUT="$ROOT/boot/initramfs-$KVER.img"
+[ -d "$ROOT/usr/lib/modules/$KVER" ] || { echo "no modules for $KVER" >&2; exit 1; }
+
+W="$(mktemp -d)"
+trap 'rm -rf "$W"' EXIT
+
+mkdir -p "$W"/{dev,proc,sys,run,tmp,etc,.root,usr/{bin,lib,sbin}} "$W/usr/lib/udev/rules.d"
+ln -s usr/bin "$W/bin"; ln -s usr/sbin "$W/sbin"; ln -s usr/lib "$W/lib"; ln -s usr/lib "$W/lib64"
+touch "$W/etc/fstab"   # silences mount warnings
+cp -a "$ROOT/etc/ld.so.conf" "$W/etc/" 2>/dev/null || true
+
+BINS="bash sh cat ls mkdir mknod mount umount sleep seq cp ln rm setsid udevadm
+      blkid losetup switch_root modprobe insmod lsmod kmod echo readlink find"
+in_root() { if [ "$ROOT" = / ]; then "$@"; else chroot "$ROOT" "$@"; fi; }
+copy_with_libs() {   # copy_with_libs FILE (absolute path inside $ROOT)
+  local f="$1" real lib
+  real="$(in_root /usr/bin/readlink -f "$f")"
+  mkdir -p "$W$(dirname "$f")"
+  # store the resolved binary under the requested name (no dangling links)
+  [ -e "$W$f" ] || cp -L "$ROOT$real" "$W$f"
+  for lib in $(in_root /usr/bin/ldd "$real" 2>/dev/null | grep -oE '/[^ ]+' || true); do
+    [ -e "$W$lib" ] && continue
+    mkdir -p "$W$(dirname "$lib")"
+    cp -L "$ROOT$lib" "$W$lib"
+  done
+}
+for b in $BINS; do
+  p=""
+  for d in /usr/bin /usr/sbin; do [ -e "$ROOT$d/$b" ] && { p="$d/$b"; break; }; done
+  [ -n "$p" ] || { echo "connectos-mkinitramfs: required tool '$b' not found" >&2; exit 1; }
+  copy_with_libs "$p"
+done
+copy_with_libs /usr/lib/systemd/systemd-udevd
+# udev helpers and the rules that create /dev/disk/by-label and load drivers
+for h in ata_id cdrom_id scsi_id; do
+  [ -e "$ROOT/usr/lib/udev/$h" ] && copy_with_libs "/usr/lib/udev/$h"
+done
+for r in 50-udev-default 60-block 60-cdrom_id 60-persistent-storage 64-btrfs 80-drivers 99-systemd; do
+  [ -e "$ROOT/usr/lib/udev/rules.d/$r.rules" ] && cp "$ROOT/usr/lib/udev/rules.d/$r.rules" "$W/usr/lib/udev/rules.d/"
+done
+# remove the systemd-only rule that would try to start units
+rm -f "$W/usr/lib/udev/rules.d/99-systemd.rules"
+
+# Kernel modules: storage, USB, input, virtio, file systems for root/live
+M="$ROOT/usr/lib/modules/$KVER"
+mkdir -p "$W/usr/lib/modules/$KVER"
+cp "$M"/modules.{order,builtin,builtin.modinfo} "$W/usr/lib/modules/$KVER/" 2>/dev/null || true
+for sub in drivers/ata drivers/nvme drivers/scsi drivers/block drivers/cdrom drivers/md \
+           drivers/usb drivers/hid drivers/input drivers/virtio drivers/mmc drivers/hv \
+           fs/squashfs fs/overlayfs fs/isofs fs/ext4 fs/btrfs fs/xfs fs/fat fs/exfat \
+           fs/nls lib crypto; do
+  [ -d "$M/kernel/$sub" ] || continue
+  mkdir -p "$W/usr/lib/modules/$KVER/kernel/$sub"
+  cp -a "$M/kernel/$sub/." "$W/usr/lib/modules/$KVER/kernel/$sub/"
+done
+depmod -b "$W" "$KVER"
+
+install -m 0755 "$ROOT/usr/lib/connectos/initramfs/init" "$W/init"
+
+mkdir -p "$(dirname "$OUT")"
+python3 -I "$ROOT/usr/lib/connectos/initramfs/connectos-cpio" "$W" | zstd -19 -T0 -q > "$OUT.tmp"
+mv "$OUT.tmp" "$OUT"
+echo "connectos-mkinitramfs: wrote $OUT ($(du -h "$OUT" | cut -f1))"
