@@ -1,0 +1,56 @@
+gcr4	Gcr-4.4.0.1	https://download.gnome.org/sources/gcr/4.4/gcr-4.4.0.1.tar.xz
+librest	librest-0.10.2	https://download.gnome.org/sources/librest/0.10/librest-0.10.2.tar.xz
+gnome-online-accounts	gnome-online-accounts-3.58.1	https://download.gnome.org/sources/gnome-online-accounts/3.58/gnome-online-accounts-3.58.1.tar.xz
+geocode-glib	geocode-glib-3.26.4	https://download.gnome.org/sources/geocode-glib/3.26/geocode-glib-3.26.4.tar.xz
+gweather-locations	gweather-locations-2026.2	https://download.gnome.org/sources/gweather-locations/2026/gweather-locations-2026.2.tar.xz
+libgweather	libgweather-4.6.0	https://download.gnome.org/sources/libgweather/4.6/libgweather-4.6.0.tar.xz
+ruby	Ruby-4.0.6	https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.6.tar.xz
+unifdef	unifdef-2.12	https://dotat.at/prog/unifdef/unifdef-2.12.tar.gz
+enchant	enchant-2.8.19	https://github.com/rrthomas/enchant/releases/download/v2.8.19/enchant-2.8.19.tar.gz
+xdg-dbus-proxy	xdg-dbus-proxy-0.1.8	https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.8/xdg-dbus-proxy-0.1.8.tar.xz
+webkitgtk	WebKitGTK-2.52.5	https://webkitgtk.org/releases/webkitgtk-2.52.5.tar.xz
+evolution-data-server	evolution-data-server-3.60.2	https://download.gnome.org/sources/evolution-data-server/3.60/evolution-data-server-3.60.2.tar.xz
+spidermonkey	SpiderMonkey from firefox-140.14.0	https://archive.mozilla.org/pub/firefox/releases/140.14.0esr/source/firefox-140.14.0esr.source.tar.xz
+valgrind	Valgrind-3.27.1	https://sourceware.org/pub/valgrind/valgrind-3.27.1.tar.bz2
+gjs	Gjs-1.88.1	https://download.gnome.org/sources/gjs/1.88/gjs-1.88.1.tar.xz
+libhandy1	libhandy-1.8.3	https://download.gnome.org/sources/libhandy/1.8/libhandy-1.8.3.tar.xz
+dconf	DConf-0.49.0 / DConf-Editor-49.0	https://download.gnome.org/sources/dconf/0.49/dconf-0.49.0.tar.xz
+ibus	ibus-1.5.34	https://github.com/ibus/ibus/archive/1.5.34/ibus-1.5.34.tar.gz
+geoclue2	GeoClue-2.8.2	https://gitlab.freedesktop.org/geoclue/geoclue/-/archive/2.8.2/geoclue-2.8.2.tar.bz2
+gnome-settings-daemon	gnome-settings-daemon-50.1	https://download.gnome.org/sources/gnome-settings-daemon/50/gnome-settings-daemon-50.1.tar.xz
+libei	libei-1.6.0	https://gitlab.freedesktop.org/libinput/libei/-/archive/1.6.0/libei-1.6.0.tar.bz2
+mutter	Mutter-50.4	https://download.gnome.org/sources/mutter/50/mutter-50.4.tar.xz
+gnome-session	gnome-session-50.1	https://download.gnome.org/sources/gnome-session/50/gnome-session-50.1.tar.xz
+gdm	GDM-50.2	https://download.gnome.org/sources/gdm/50/gdm-50.2.tar.xz
+gnome-autoar	gnome-autoar-0.4.5	https://download.gnome.org/sources/gnome-autoar/0.4/gnome-autoar-0.4.5.tar.xz
+gsound	GSound-1.0.3	https://download.gnome.org/sources/gsound/1.0/gsound-1.0.3.tar.xz
+gnome-bluetooth	gnome-bluetooth-47.2	https://download.gnome.org/sources/gnome-bluetooth/47/gnome-bluetooth-47.2.tar.xz
+gnome-menus	gnome-menus-3.38.1	https://download.gnome.org/sources/gnome-menus/3.38/gnome-menus-3.38.1.tar.xz
+gnome-shell	gnome-shell-50.4	https://download.gnome.org/sources/gnome-shell/50/gnome-shell-50.4.tar.xz
+blueprint-compiler	blueprint-compiler-0.22.2	https://download.gnome.org/sources/blueprint-compiler/0.22/blueprint-compiler-0.22.2.tar.xz
+colord-gtk	colord-gtk-0.3.1	https://www.freedesktop.org/software/colord/releases/colord-gtk-0.3.1.tar.xz
+libgtop	libgtop-2.41.3	https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.3.tar.xz
+mitkrb	MIT Kerberos V5-1.22.2	https://kerberos.org/dist/krb5/1.22/krb5-1.22.2.tar.gz
+perl-parse-yapp	Parse::Yapp-1.21	https://www.cpan.org/authors/id/W/WB/WBRASWELL/Parse-Yapp-1.21.tar.gz
+rpcsvc-proto	rpcsvc-proto-1.4.4	https://github.com/thkukuk/rpcsvc-proto/releases/download/v1.4.4/rpcsvc-proto-1.4.4.tar.xz
+jansson	Jansson-2.15.1	https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.bz2
+samba	Samba-4.24.6	https://download.samba.org/pub/samba/stable/samba-4.24.6.tar.gz
+tecla	Tecla-50.0	https://download.gnome.org/sources/tecla/50/tecla-50.0.tar.xz
+gnome-control-center	gnome-control-center-50.4	https://download.gnome.org/sources/gnome-control-center/50/gnome-control-center-50.4.tar.xz
+gexiv2	gexiv2-0.16.2	https://download.gnome.org/sources/gexiv2/0.16/gexiv2-0.16.2.tar.xz
+glycin-gtk4	libglycin-gtk4 from glycin-2.1.5	https://download.gnome.org/sources/glycin/2.1/glycin-2.1.5.tar.xz
+libportal	libportal-0.9.1	https://github.com/flatpak/libportal/releases/download/0.9.1/libportal-0.9.1.tar.xz
+tinysparql	tinysparql-3.11.1	https://download.gnome.org/sources/tinysparql/3.11/tinysparql-3.11.1.tar.xz
+libcloudproviders	libcloudproviders-0.3.6	https://download.gnome.org/sources/libcloudproviders/0.3/libcloudproviders-0.3.6.tar.xz
+exempi	Exempi-2.6.6	https://libopenraw.freedesktop.org/download/exempi-2.6.6.tar.xz
+libgxps	libgxps-0.3.2	https://download.gnome.org/sources/libgxps/0.3/libgxps-0.3.2.tar.xz
+localsearch	localsearch-3.11.1	https://download.gnome.org/sources/localsearch/3.11/localsearch-3.11.1.tar.xz
+libcdio	libcdio-2.1.0	https://ftpmirror.gnu.org/libcdio/libcdio-2.1.0.tar.bz2
+gvfs	Gvfs-1.60.2	https://download.gnome.org/sources/gvfs/1.60/gvfs-1.60.2.tar.xz
+nautilus	Nautilus-50.2.2	https://download.gnome.org/sources/nautilus/50/nautilus-50.2.2.tar.xz
+epiphany	Epiphany-50.6	https://download.gnome.org/sources/epiphany/50/epiphany-50.6.tar.xz
+gnome-tweaks	gnome-tweaks-49.0	https://download.gnome.org/sources/gnome-tweaks/49/gnome-tweaks-49.0.tar.xz
+loupe	Loupe-49.2	https://download.gnome.org/sources/loupe/49/loupe-49.2.tar.xz
+evince	Evince-48.4	https://download.gnome.org/sources/evince/48/evince-48.4.tar.xz
+file-roller	File-Roller-44.7	https://download.gnome.org/sources/file-roller/44/file-roller-44.7.tar.xz
+gnome-shell-extensions	gnome-shell-extensions-50.3	https://download.gnome.org/sources/gnome-shell-extensions/50/gnome-shell-extensions-50.3.tar.xz
