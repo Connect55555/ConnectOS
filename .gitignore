@@ -1,0 +1,25 @@
+# Build outputs: ISOs are published through GitHub Releases, never committed
+/out/*.iso
+/out/*.img
+/out/checksums.txt
+/out/build-reports/*
+!/out/build-reports/.gitkeep
+
+# Downloaded sources (fetched by `connectos-build.sh sources`; lists are kept)
+/sources/**/*.tar*
+/sources/**/*.patch
+/sources/**/*.html
+
+# Local tooling and editors
+/.claude/settings.local.json
+__pycache__/
+*.pyc
+*.swp
+*~
+.vscode/
+.idea/
+
+# Secrets never belong here
+.env
+*.pem
+*.key
