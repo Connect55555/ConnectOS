@@ -1,0 +1,43 @@
+# Testing ConnectOS
+
+## Levels
+
+| level | tool | needs |
+|---|---|---|
+| Source lint | `tests/lint.sh`: bash syntax of all scripts and generated recipes, Python compile, JSON/XML/SVG well-formedness, shellcheck (errors) | nothing built |
+| Design tokens | `branding/glass/generate.py`: WCAG contrast of text on every surface/mode/scheme against white, grey and black backdrops | nothing built |
+| ISO structure | `tests/verify-iso.sh`: volume label, BIOS + UEFI El Torito entries, EFI System partition, kernel/initrd/squashfs present, squashfs readable, os-release is ConnectOS | an ISO |
+| Boot and system | `tests/qemu-test.py` via `tests/run-tests.sh <ed>`: boots in QEMU (KVM when available) with SeaBIOS **and** OVMF (UEFI), logs in on the serial console, runs functional checks, takes a screenshot | an ISO, QEMU, OVMF |
+
+## Functional checks (qemu-test.py)
+
+Base system (every edition):
+* boots to a shell, with the boot time recorded
+* `/etc/os-release` is ConnectOS; the kernel is the ConnectOS kernel; systemd is PID 1
+* `systemctl is-system-running` is `running` or `degraded`, and there are no failed units
+* the live root is an overlayfs (squashfs + tmpfs)
+* networking: a global IPv4 address, a default route, DNS resolution (QEMU user networking)
+* `systemd-timesyncd` active; no emergency/alert journal entries
+* framebuffer resolution reported
+* firmware: UEFI runs check `/sys/firmware/efi` and efivarfs; BIOS runs check their absence
+
+Desktop editions add: display manager active, Plasma shell or GNOME Shell
+running, KWin blur effect loaded or the Glass extension ACTIVE, PipeWire
+running, NetworkManager active.
+
+## What QEMU cannot prove
+
+These need real hardware or manual testing, and must not be claimed from a
+QEMU run:
+* GPU drivers other than virtio-gpu/virgl: Intel, AMD and NVIDIA (nouveau)
+  modules are built but not tested
+* Wi-Fi and Bluetooth: drivers are built, and firmware depends on the
+  linux-firmware package (foundation layer)
+* Audio output quality: QEMU's `intel-hda` with a `none` backend proves the
+  driver and PipeWire start, not that sound is audible
+* Suspend/resume, battery, backlight, touchpads, HiDPI panels and Secure Boot
+  (ConnectOS images are **not** signed, so Secure Boot must be disabled)
+
+Test results are written to `out/build-reports/test-<edition>-<firmware>.txt`,
+with the full serial log alongside. `documentation/ROADMAP.md` records which
+results exist for which build.
