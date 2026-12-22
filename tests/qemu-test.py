@@ -46,8 +46,14 @@ BASE_CHECKS = [
     ("time sync service active", "systemctl is-active systemd-timesyncd", r"^active$"),
     ("journal has no emergency/alert messages", "journalctl -b -p 0..1 --no-pager -q | wc -l", r"^0$"),
     ("memory: free reports RAM", "free -m | awk '/Mem:/{print $2}'", r"^[0-9]{3,}"),
-    ("console display resolution (framebuffer)", "cat /sys/class/graphics/fb0/virtual_size 2>/dev/null || echo none",
-     r"^\d+,\d+$"),
+    # DRM/KMS: a connected display with a mode. (The legacy /sys/class/graphics/fb0
+    # only exists with CONFIG_FB_DEVICE, which desktops do not need.)
+    ("display: DRM connector has a mode",
+     "for c in /sys/class/drm/card*-*; do [ \"$(cat $c/status 2>/dev/null)\" = connected ] && head -n1 $c/modes; done | head -n1; true",
+     r"^\d+x\d+"),
+    ("display: graphical console active",
+     "journalctl -k -b --no-pager | grep -c 'switching to colour frame buffer device'",
+     r"^[1-9]"),
 ]
 UEFI_CHECKS = [
     ("booted via UEFI", "test -d /sys/firmware/efi && echo uefi || echo bios", r"^uefi$"),
@@ -152,6 +158,9 @@ def main():
     ap.add_argument("--report", default=None)
     ap.add_argument("--screenshot", default=None)
     ap.add_argument("--memory", default="4096")
+    ap.add_argument("--exec", action="append", default=[], metavar="CMD",
+                    help="diagnostic: run CMD in the booted system and print its output "
+                         "(repeatable); skips the normal checks")
     a = ap.parse_args()
 
     if not shutil.which("qemu-system-x86_64"):
@@ -192,6 +201,10 @@ def main():
         if booted:
             ser.send(f"export PS1='{PROMPT}'; export TERM=dumb; stty -echo 2>/dev/null\n")
             ser.wait_for(re.escape(PROMPT), 10)
+            if a.exec:
+                for c in a.exec:
+                    print(f"$ {c}\n{ser.run(c, timeout=60)}\n", flush=True)
+                return 0
             checks = list(BASE_CHECKS) + (UEFI_CHECKS if a.firmware == "uefi" else BIOS_CHECKS)
             if a.edition in DESKTOP_CHECKS:
                 checks += DESKTOP_CHECKS[a.edition]
