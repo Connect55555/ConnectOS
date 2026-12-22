@@ -4,6 +4,7 @@
 # TARBALL=gdm-50.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/gdm/50/gdm-50.2.tar.xz
 # MD5=b6cc3ad55bf918bc3c32e647ce35a531 gdm-50.2.tar.xz
+# DEVIATION: left out block 'su gdm -s /bin/bash                                         ': the book turns off sleep on AC power; ConnectOS sets its own power defaults
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -24,9 +25,3 @@ ninja install
 ln -s /dev/null /etc/udev/rules.d/61-gdm.rules
 
 systemctl enable gdm
-
-su gdm -s /bin/bash                                                \
-       -c "dbus-run-session                                        \
-             gsettings set org.gnome.settings-daemon.plugins.power \
-                           sleep-inactive-ac-type                  \
-                           nothing"

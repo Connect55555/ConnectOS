@@ -146,8 +146,8 @@
 # MD5=8163ee41e712b70f72a52f6547975e35 kmime-6.29.0.tar.xz
 # WORKDIR=/sources/build-kf6-frameworks
 # DEVIATION: group tarballs are fetched beforehand and copied from /sources
-# DEVIATION: left out interactive line 'bash -e'
-# DEVIATION: left out interactive line 'exit'
+# DEVIATION: left out line 'bash -e' (interactive, host-specific or needs a running system)
+# DEVIATION: left out line 'exit' (interactive, host-specific or needs a running system)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 

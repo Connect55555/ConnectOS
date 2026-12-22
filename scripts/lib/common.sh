@@ -24,6 +24,13 @@ mount_vkfs() {
   mountpoint -q "$r/proc"    || mount -t proc proc "$r/proc"
   mountpoint -q "$r/sys"     || mount -t sysfs sysfs "$r/sys"
   mountpoint -q "$r/run"     || mount -t tmpfs tmpfs "$r/run"
+  # /etc/resolv.conf in ConnectOS points at systemd-resolved's stub in /run.
+  # During the build /run is this tmpfs, so give it the host's resolver
+  # settings (needed by cargo and other build-time downloads). Nothing here
+  # reaches the image.
+  install -d "$r/run/systemd/resolve"
+  [ -s "$r/run/systemd/resolve/stub-resolv.conf" ] || \
+    cat /etc/resolv.conf >"$r/run/systemd/resolve/stub-resolv.conf"
   if [ -h "$r/dev/shm" ]; then
     install -d -m 1777 "$r$(realpath /dev/shm)"
   else

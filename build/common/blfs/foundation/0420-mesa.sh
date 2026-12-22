@@ -5,10 +5,9 @@
 # SOURCE=https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz
 # MD5=1a3ea044abc823e2db8c6041e5adcc4f mesa-26.1.7.tar.xz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/mesa-add_xdemos-5.patch
+# DEVIATION: left out line 'lspci | grep VGA' (interactive, host-specific or needs a running system)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
-
-lspci | grep VGA
 
 patch -Np1 -i ../mesa-add_xdemos-5.patch
 

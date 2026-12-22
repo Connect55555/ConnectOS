@@ -5,11 +5,11 @@ in dependency order. Source: BLFS 13.1-systemd.
 
 | layer | packages |
 |---|---|
-| foundation | 257 |
+| foundation | 259 |
 | kde | 95 |
 | gnome | 70 |
 
-KDE edition total: 352 packages; GNOME edition total: 327 packages.
+KDE edition total: 354 packages; GNOME edition total: 329 packages.
 
 Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g
 
@@ -28,34 +28,38 @@ Target or dependency ids not found in the book (fix the target list):
 
 Dependency cycles in kde (broken at the closing edge):
 - systemd -> linux-pam -> systemd
+- glib2 -> desktop-file-utils -> glib2
+- cups -> cups-filters -> libcupsfilters -> cups
+- linux-pam -> shadow -> linux-pam
+- phonon -> phonon-backend-vlc -> phonon
 - vala -> graphviz -> gegl -> babl -> librsvg -> vala
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- graphviz -> gegl -> graphviz
+- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
 - glib2 -> shared-mime-info -> glib2
 - xorg7-lib -> dbus -> xorg7-lib
-- gtk3 -> adwaita-icon-theme -> gtk3
 - librsvg -> gdk-pixbuf -> glycin -> librsvg
+- mesa -> vulkan-loader -> mesa
 - linux-pam -> libpwquality -> linux-pam
+- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- gtk3 -> adwaita-icon-theme -> gtk3
+- mesa -> libva -> mesa
 - gcr -> libsecret -> gnome-keyring -> gcr
-- phonon -> phonon-backend-vlc -> phonon
-- cups -> cups-filters -> libcupsfilters -> cups
-- glib2 -> desktop-file-utils -> glib2
-- graphviz -> gegl -> graphviz
-- linux-pam -> shadow -> linux-pam
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
 
 Dependency cycles in gnome (broken at the closing edge):
 - systemd -> linux-pam -> systemd
-- vala -> graphviz -> gegl -> babl -> librsvg -> vala
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
-- glib2 -> shared-mime-info -> glib2
-- gnome-shell -> gdm -> gnome-shell
-- xorg7-lib -> dbus -> xorg7-lib
-- gtk3 -> adwaita-icon-theme -> gtk3
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- linux-pam -> libpwquality -> linux-pam
-- gcr -> libsecret -> gnome-keyring -> gcr
-- cups -> cups-filters -> libcupsfilters -> cups
 - glib2 -> desktop-file-utils -> glib2
-- graphviz -> gegl -> graphviz
+- cups -> cups-filters -> libcupsfilters -> cups
 - linux-pam -> shadow -> linux-pam
+- gnome-shell -> gdm -> gnome-shell
+- vala -> graphviz -> gegl -> babl -> librsvg -> vala
+- graphviz -> gegl -> graphviz
 - vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
+- glib2 -> shared-mime-info -> glib2
+- xorg7-lib -> dbus -> xorg7-lib
+- librsvg -> gdk-pixbuf -> glycin -> librsvg
+- mesa -> vulkan-loader -> mesa
+- linux-pam -> libpwquality -> linux-pam
+- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- gtk3 -> adwaita-icon-theme -> gtk3
+- mesa -> libva -> mesa
+- gcr -> libsecret -> gnome-keyring -> gcr

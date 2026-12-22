@@ -5,6 +5,8 @@
 # SOURCE=https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz
 # MD5=fcb40191baba83c1f237d79f85835283 openldap-2.7.0.tgz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/openldap-2.7.0-consolidated-1.patch
+# DEVIATION: left out line 'systemctl start slapd' (interactive, host-specific or needs a running system)
+# DEVIATION: left out line 'ldapsearch -x -b '' -s base '(objectclass=*)' namingContexts' (interactive, host-specific or needs a running system)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -69,7 +71,3 @@ cp      -vfr      doc/{drafts,rfc,guide} \
                   /usr/share/doc/openldap-2.7.0
 
 make install-slapd
-
-systemctl start slapd
-
-ldapsearch -x -b '' -s base '(objectclass=*)' namingContexts

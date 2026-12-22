@@ -15,4 +15,8 @@ export KF6_PREFIX=/usr
 export LANG=${LANG:-en_US.UTF-8}
 export SHELL=/bin/bash
 # Rust (installed by the "rust" recipe into /opt/rustc, linked to /usr)
-case ":$PATH:" in *:/opt/rustc/bin:*) ;; *) [ -d /opt/rustc/bin ] && export PATH="$PATH:/opt/rustc/bin" ;; esac
+# (an 'if', not '&&': this file is sourced under errexit and must return 0)
+if [ -d /opt/rustc/bin ] && [[ ":$PATH:" != *:/opt/rustc/bin:* ]]; then
+  export PATH="$PATH:/opt/rustc/bin"
+fi
+true

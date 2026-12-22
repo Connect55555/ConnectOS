@@ -56,7 +56,14 @@ TEST_RE = re.compile(
 )
 
 # Lines that never run unattended.
-DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$")
+DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
+                          # commands that only show the reader their own hardware
+                          r"|^\s*(lspci|lsusb|lsmod|glxinfo|eglinfo|vulkaninfo)\b[^&\\]*$"
+                          # starting/stopping a live service: there is no running
+                          # service manager in the build chroot (enable is kept)
+                          r"|^\s*systemctl (start|stop|restart|reload|status)\b[^&\\]*$"
+                          # querying a server the previous line would have started
+                          r"|^\s*ldapsearch -x\b[^&\\]*$")
 
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
@@ -64,6 +71,8 @@ DROP_BLOCK_RES = [
     (re.compile(r"wget http://www\.cacert\.org"), "optional CAcert roots (not shipped by ConnectOS)"),
     (re.compile(r"\bkadmin(\.local)?\b|\bkdb5_util\b|\bkinit\b"), "Kerberos server/realm setup for a site"),
     (re.compile(r"^\s*(ldd|readelf -d)\s+<", re.M), "illustration of how to inspect a binary"),
+    (re.compile(r"^su gdm -s /bin/bash[\s\S]*sleep-inactive-ac-type", re.M),
+     "the book turns off sleep on AC power; ConnectOS sets its own power defaults"),
     (re.compile(r"usermod -a -G \w+ <username>"), "adds the reader's own account to a group; "
                                                     "ConnectOS's installer creates users"),
 ]
@@ -204,7 +213,8 @@ def write_recipe(path, s, overrides):
         kept = []
         for line in text.split("\n"):
             if DROP_LINE_RE.match(line):
-                deviations.append(f"left out interactive line '{line.strip()}'")
+                deviations.append(f"left out line '{line.strip()}' (interactive, host-specific "
+                                  "or needs a running system)")
                 continue
             # required single-file downloads (e.g. cargo-c's Cargo.lock)
             m = re.match(r"\s*(?:curl -fLO|wget)\s+(https?://\S+?)(\s*&&)?\s*$", line)

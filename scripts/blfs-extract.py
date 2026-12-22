@@ -33,6 +33,9 @@ class BLFSParser(HTMLParser):
         self.pre_buf = []
         self.dep = None            # 'required' | 'recommended' | 'optional'
         self.dep_depth = 0
+        self.dep_after = None      # kind of an empty dependency <p> just closed
+        self.dep_div = 0           # depth inside the list that follows it
+        self.dep_start = 0         # dependency count when the <p> opened
         self.paren = 0
         self.h_tag = "h2"
         self.li_text = None
@@ -53,7 +56,17 @@ class BLFSParser(HTMLParser):
         elif tag == "pre" and self.pre:
             self.pre_depth += 1
         elif tag == "p" and cls in ("required", "recommended", "optional") and self.cur is not None:
-            self.dep, self.dep_depth, self.paren = cls, 1, 0
+            self.dep, self.dep_depth, self.paren, self.dep_after = cls, 1, 0, None
+            self.dep_start = len(self.cur["deps"][cls])
+        elif tag == "div" and self.dep_div:
+            self.dep_div += 1
+        elif tag == "div" and self.dep_after and cls == "itemizedlist":
+            # Mesa and others: an empty <p class="recommended"> followed by a
+            # bulleted list, one dependency (and a remark) per item.
+            self.dep, self.dep_div, self.paren = self.dep_after, 1, 0
+            self.dep_after = None
+        elif tag in ("h4", "h5", "pre") or (tag == "div" and self.dep_after):
+            self.dep_after = None
         elif tag == "p" and self.dep:
             self.dep_depth += 1
         elif tag == "a" and self.dep and cls == "xref" and a.get("href", "").startswith("#"):
@@ -63,6 +76,8 @@ class BLFSParser(HTMLParser):
                 self.cur["deps"][self.dep].append(a["href"][1:])
         elif tag == "li" and self.cur is not None:
             self.li_text, self.li_links = [], []
+            if self.dep_div:
+                self.paren = 0     # each list item starts a new dependency
         elif tag == "a" and self.li_text is not None and cls == "ulink":
             self.li_links.append(a.get("href", "").strip())
 
@@ -87,9 +102,15 @@ class BLFSParser(HTMLParser):
             if self.pre_depth == 0:
                 self.cur["blocks"].append({"as": self.pre, "text": "".join(self.pre_buf).strip("\n")})
                 self.pre = None
-        elif tag == "p" and self.dep:
+        elif tag == "div" and self.dep_div:
+            self.dep_div -= 1
+            if self.dep_div == 0:
+                self.dep = None
+        elif tag == "p" and self.dep and not self.dep_div:
             self.dep_depth -= 1
             if self.dep_depth == 0:
+                if len(self.cur["deps"][self.dep]) == self.dep_start:
+                    self.dep_after = self.dep      # empty: a list may follow
                 self.dep = None
         elif tag == "li" and self.li_text is not None:
             text = " ".join("".join(self.li_text).split())

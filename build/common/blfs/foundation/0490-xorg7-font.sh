@@ -22,8 +22,8 @@
 # MD5=3b47fed2c032af3a32aad9acc1d25150 font-xfree86-type1-1.0.5.tar.xz
 # WORKDIR=/sources/build-xorg7-font
 # DEVIATION: group tarballs are fetched beforehand and copied from /sources
-# DEVIATION: left out interactive line 'bash -e'
-# DEVIATION: left out interactive line 'exit'
+# DEVIATION: left out line 'bash -e' (interactive, host-specific or needs a running system)
+# DEVIATION: left out line 'exit' (interactive, host-specific or needs a running system)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 

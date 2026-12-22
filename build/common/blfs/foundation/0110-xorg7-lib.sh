@@ -68,8 +68,8 @@
 # MD5=53b72ce969745f8d3e41175d6549ce0b libXpresent-1.0.2.tar.xz
 # WORKDIR=/sources/build-xorg7-lib
 # DEVIATION: group tarballs are fetched beforehand and copied from /sources
-# DEVIATION: left out interactive line 'bash -e'
-# DEVIATION: left out interactive line 'exit'
+# DEVIATION: left out line 'bash -e' (interactive, host-specific or needs a running system)
+# DEVIATION: left out line 'exit' (interactive, host-specific or needs a running system)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
