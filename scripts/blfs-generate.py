@@ -69,6 +69,7 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
 DROP_BLOCK_RES = [
     (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
     (re.compile(r"wget http://www\.cacert\.org"), "optional CAcert roots (not shipped by ConnectOS)"),
+    (re.compile(r"Makebelieve_CA_Root"), "example of distrusting a made-up certificate authority"),
     (re.compile(r"\bkadmin(\.local)?\b|\bkdb5_util\b|\bkinit\b"), "Kerberos server/realm setup for a site"),
     (re.compile(r"^\s*(ldd|readelf -d)\s+<", re.M), "illustration of how to inspect a binary"),
     (re.compile(r"^su gdm -s /bin/bash[\s\S]*sleep-inactive-ac-type", re.M),

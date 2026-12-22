@@ -62,6 +62,13 @@ SKIP_EDGES = {
 }
 
 
+# Run-time dependencies that a package already needs while it is installed,
+# so they must be built first.
+EXTRA_EDGES = {
+    ("make-ca", "p11-kit"): "make-ca runs p11-kit's 'trust' tool when it installs the certificates",
+}
+
+
 def closure(targets, secs, missing):
     seen, order, cycles = set(), [], []
     state = {}
@@ -78,7 +85,8 @@ def closure(targets, secs, missing):
             return
         state[sid] = "active"
         d = secs[sid]["deps"]
-        for dep in [x for x in d["required"] + d["recommended"] if (sid, x) not in SKIP_EDGES]:
+        extra = [b for (a, b) in EXTRA_EDGES if a == sid]
+        for dep in [x for x in d["required"] + d["recommended"] + extra if (sid, x) not in SKIP_EDGES]:
             visit(dep, path + [sid])
         state[sid] = "done"
         if sid not in seen:

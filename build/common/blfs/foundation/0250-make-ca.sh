@@ -4,6 +4,7 @@
 # TARBALL=make-ca-1.16.1.tar.gz
 # SOURCE=https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz
 # DEVIATION: left out block 'wget http://www.cacert.org/certs/root.crt &&': optional CAcert roots (not shipped by ConnectOS)
+# DEVIATION: left out block 'openssl x509 -in /etc/ssl/certs/Makebelieve_CA_Root.pem \': example of distrusting a made-up certificate authority
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,13 +16,3 @@ install -vdm755 /etc/ssl/local
 /usr/sbin/make-ca -g
 
 systemctl enable update-pki.timer
-
-openssl x509 -in /etc/ssl/certs/Makebelieve_CA_Root.pem \
-             -text \
-             -fingerprint \
-             -setalias "Disabled Makebelieve CA Root" \
-             -addreject serverAuth \
-             -addreject emailProtection \
-             -addreject codeSigning \
-       > /etc/ssl/local/Disabled_Makebelieve_CA_Root.pem &&
-/usr/sbin/make-ca -r

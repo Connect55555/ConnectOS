@@ -27,39 +27,41 @@ Target or dependency ids not found in the book (fix the target list):
 - `polkit-agent`
 
 Dependency cycles in kde (broken at the closing edge):
-- systemd -> linux-pam -> systemd
-- glib2 -> desktop-file-utils -> glib2
-- cups -> cups-filters -> libcupsfilters -> cups
 - linux-pam -> shadow -> linux-pam
-- phonon -> phonon-backend-vlc -> phonon
+- glib2 -> shared-mime-info -> glib2
+- make-ca -> p11-kit -> make-ca
+- systemd -> linux-pam -> systemd
+- librsvg -> gdk-pixbuf -> glycin -> librsvg
+- cups -> cups-filters -> libcupsfilters -> cups
+- mesa -> vulkan-loader -> mesa
 - vala -> graphviz -> gegl -> babl -> librsvg -> vala
 - graphviz -> gegl -> graphviz
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
-- glib2 -> shared-mime-info -> glib2
-- xorg7-lib -> dbus -> xorg7-lib
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- mesa -> vulkan-loader -> mesa
-- linux-pam -> libpwquality -> linux-pam
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
 - gtk3 -> adwaita-icon-theme -> gtk3
-- mesa -> libva -> mesa
+- cups -> cups-filters -> libcupsfilters -> gs -> cups
 - gcr -> libsecret -> gnome-keyring -> gcr
+- mesa -> libva -> mesa
+- linux-pam -> libpwquality -> linux-pam
+- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
+- glib2 -> desktop-file-utils -> glib2
+- phonon -> phonon-backend-vlc -> phonon
+- xorg7-lib -> dbus -> xorg7-lib
 
 Dependency cycles in gnome (broken at the closing edge):
-- systemd -> linux-pam -> systemd
-- glib2 -> desktop-file-utils -> glib2
-- cups -> cups-filters -> libcupsfilters -> cups
 - linux-pam -> shadow -> linux-pam
-- gnome-shell -> gdm -> gnome-shell
+- glib2 -> shared-mime-info -> glib2
+- make-ca -> p11-kit -> make-ca
+- systemd -> linux-pam -> systemd
+- librsvg -> gdk-pixbuf -> glycin -> librsvg
+- cups -> cups-filters -> libcupsfilters -> cups
+- mesa -> vulkan-loader -> mesa
 - vala -> graphviz -> gegl -> babl -> librsvg -> vala
 - graphviz -> gegl -> graphviz
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
-- glib2 -> shared-mime-info -> glib2
-- xorg7-lib -> dbus -> xorg7-lib
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- mesa -> vulkan-loader -> mesa
-- linux-pam -> libpwquality -> linux-pam
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
 - gtk3 -> adwaita-icon-theme -> gtk3
-- mesa -> libva -> mesa
+- cups -> cups-filters -> libcupsfilters -> gs -> cups
 - gcr -> libsecret -> gnome-keyring -> gcr
+- mesa -> libva -> mesa
+- linux-pam -> libpwquality -> linux-pam
+- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
+- gnome-shell -> gdm -> gnome-shell
+- glib2 -> desktop-file-utils -> glib2
+- xorg7-lib -> dbus -> xorg7-lib

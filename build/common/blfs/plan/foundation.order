@@ -22,6 +22,8 @@ libpsl	libpsl-0.23.3	https://github.com/rockdaboot/libpsl/releases/download/0.23
 icu	icu-78.3	https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz
 libxml2	libxml2-2.15.3	https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz
 nghttp2	nghttp2-1.70.0	https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz
+libtasn1	libtasn1-4.21.0	https://ftpmirror.gnu.org/libtasn1/libtasn1-4.21.0.tar.gz
+p11-kit	p11-kit-0.26.5	https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.xz
 make-ca	make-ca-1.16.1	https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz
 curl	cURL-8.21.0	https://curl.se/download/curl-8.21.0.tar.xz
 libarchive	libarchive-3.8.9	https://github.com/libarchive/libarchive/releases/download/v3.8.9/libarchive-3.8.9.tar.xz
@@ -149,8 +151,6 @@ adwaita-icon-theme	adwaita-icon-theme-50.0	https://download.gnome.org/sources/ad
 gtk3	GTK-3.24.52	https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz
 libgpg-error	libgpg-error-1.61	https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2
 libgcrypt	libgcrypt-1.12.2	https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.2.tar.bz2
-libtasn1	libtasn1-4.21.0	https://ftpmirror.gnu.org/libtasn1/libtasn1-4.21.0.tar.gz
-p11-kit	p11-kit-0.26.5	https://github.com/p11-glue/p11-kit/releases/download/0.26.5/p11-kit-0.26.5.tar.xz
 libassuan	libassuan-3.0.2	https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2
 libksba	libksba-1.8.0	https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.0.tar.bz2
 npth	npth-1.8	https://www.gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2
