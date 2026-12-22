@@ -5,6 +5,7 @@
 # SOURCE=https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz
 # MD5=b7b0123654f86ebf630a5cbedaafdece libxml2-2.15.3.tar.xz
 # SOURCE=https://www.w3.org/XML/Test/xmlts20130923.tar.gz
+# DEVIATION: left out block 'sed -e "/^dir_doc/s/\$/ + '-' + meson.project_version()/" \': optional documentation build (needs doc tools ConnectOS does not ship)
 # DEVIATION: left out line 'systemctl stop httpd.service' (interactive, host-specific or needs a running system)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
@@ -19,11 +20,6 @@ meson setup ..            \
       --buildtype=release \
       -D history=enabled  \
       -D icu=enabled      &&
-ninja
-
-sed -e "/^dir_doc/s/\$/ + '-' + meson.project_version()/" \
-    -i ../meson.build                                     &&
-meson configure -D docs=enabled                           &&
 ninja
 
 tar xf ../../xmlts20130923.tar.gz -C ..

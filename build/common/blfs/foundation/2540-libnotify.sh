@@ -4,6 +4,7 @@
 # TARBALL=libnotify-0.8.8.tar.xz
 # SOURCE=https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz
 # MD5=35bef24dc1e9a336394556d09345e078 libnotify-0.8.8.tar.xz
+# DEVIATION: left out block 'sed "/docs_dir =/s@\$@ / 'libnotify'@" \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,11 +16,6 @@ meson setup --prefix=/usr       \
             -D gtk_doc=false    \
             -D man=false        \
             ..                  &&
-ninja
-
-sed "/docs_dir =/s@\$@ / 'libnotify'@" \
-    -i ../docs/reference/meson.build   &&
-meson configure -D gtk_doc=true        &&
 ninja
 
 ninja install &&

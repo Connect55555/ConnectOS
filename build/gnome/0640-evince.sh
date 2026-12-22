@@ -4,6 +4,7 @@
 # TARBALL=evince-48.4.tar.xz
 # SOURCE=https://download.gnome.org/sources/evince/48/evince-48.4.tar.xz
 # MD5=5df36228e83ac93a5860f013af50c5c8 evince-48.4.tar.xz
+# DEVIATION: left out block 'sed "/docs_dir/s@\$@ / 'evince-48.4'@" -i ../help/meson.buil': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -16,10 +17,6 @@ meson setup --prefix=/usr                \
             -D gtk_doc=false             \
             --wrap-mode=nodownload       \
             ..                           &&
-ninja
-
-sed "/docs_dir/s@\$@ / 'evince-48.4'@" -i ../help/meson.build &&
-meson configure -D gtk_doc=true                                 &&
 ninja
 
 ninja install

@@ -4,6 +4,7 @@
 # TARBALL=colord-1.4.8.tar.xz
 # SOURCE=https://www.freedesktop.org/software/colord/releases/colord-1.4.8.tar.xz
 # MD5=4d17dea7fe5460c2ea16aee64dca2ecb colord-1.4.8.tar.xz
+# DEVIATION: left out block 'meson configure -D man=true &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -25,9 +26,6 @@ meson setup ..                  \
       -D bash_completion=false  \
       -D docs=false             \
       -D man=false              &&
-ninja
-
-meson configure -D man=true &&
 ninja
 
 ninja install

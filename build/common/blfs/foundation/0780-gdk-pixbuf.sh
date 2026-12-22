@@ -4,6 +4,7 @@
 # TARBALL=gdk-pixbuf-2.44.7.tar.xz
 # SOURCE=https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz
 # MD5=2a12da2133476b7b36fbfcadd7133315 gdk-pixbuf-2.44.7.tar.xz
+# DEVIATION: left out block 'sed "/docs_dir =/s@\$@ / 'gdk-pixbuf-2.44.7'@" -i ../docs/me': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -20,10 +21,6 @@ meson setup ..                \
       -D thumbnailer=disabled \
       --wrap-mode=nofallback  \
       $(pkgconf glycin-2 || echo -D glycin=disabled) &&
-ninja
-
-sed "/docs_dir =/s@\$@ / 'gdk-pixbuf-2.44.7'@" -i ../docs/meson.build &&
-meson configure -D gtk_doc=true                                        &&
 ninja
 
 ninja install

@@ -4,6 +4,7 @@
 # TARBALL=libassuan-3.0.2.tar.bz2
 # SOURCE=https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2
 # MD5=c6f1bf4bd2aaa79cd1635dcc070ba51a libassuan-3.0.2.tar.bz2
+# DEVIATION: left out block 'make -C doc pdf ps': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -13,8 +14,6 @@ make                      &&
 make -C doc html                                                       &&
 makeinfo --html --no-split -o doc/assuan_nochunks.html doc/assuan.texi &&
 makeinfo --plaintext       -o doc/assuan.txt           doc/assuan.texi
-
-make -C doc pdf ps
 
 make install &&
 

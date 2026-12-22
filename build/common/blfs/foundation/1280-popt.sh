@@ -4,16 +4,12 @@
 # TARBALL=popt-1.19.tar.gz
 # SOURCE=https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/popt-1.19.tar.gz
 # MD5=eaa2135fddb6eb03f2c87ee1823e5a78 popt-1.19.tar.gz
+# DEVIATION: left out block 'sed -i 's@\./@src/@' Doxyfile &&': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -m755 -d /usr/share/doc/popt-1.19 &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr --disable-static &&
 make
 
-sed -i 's@\./@src/@' Doxyfile &&
-doxygen
-
 make install
-
-install -v -m755 -d /usr/share/doc/popt-1.19 &&
-install -v -m644 doxygen/html/* /usr/share/doc/popt-1.19

@@ -4,6 +4,7 @@
 # TARBALL=libgweather-4.6.0.tar.xz
 # SOURCE=https://download.gnome.org/sources/libgweather/4.6/libgweather-4.6.0.tar.xz
 # MD5=c52f40f2e6d6708763f15eb17ce45b97 libgweather-4.6.0.tar.xz
+# DEVIATION: left out block 'sed "s/libgweather_full_version/'libgweather-4.6.0'/" \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,11 +15,6 @@ meson setup --prefix=/usr       \
             --buildtype=release \
             -D gtk_doc=false    \
             ..                  &&
-ninja
-
-sed "s/libgweather_full_version/'libgweather-4.6.0'/" \
-    -i ../doc/meson.build                             &&
-meson configure -D gtk_doc=true                       &&
 ninja
 
 ninja install

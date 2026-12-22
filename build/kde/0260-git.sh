@@ -6,6 +6,8 @@
 # MD5=758c02a1b621cc0868ee0a0d99573e6b git-2.55.0.tar.xz
 # SOURCE=https://www.kernel.org/pub/software/scm/git/git-htmldocs-2.55.0.tar.xz
 # SOURCE=https://www.kernel.org/pub/software/scm/git/git-manpages-2.55.0.tar.xz
+# DEVIATION: left out block 'make html': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'make man': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,10 +16,6 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --with-python=python3           \
             --with-libpcre2                 &&
 make
-
-make html
-
-make man
 
 make perllibdir=/usr/lib/perl5/5.44/site_perl install
 

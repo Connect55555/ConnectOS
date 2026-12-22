@@ -4,6 +4,7 @@
 # TARBALL=colord-gtk-0.3.1.tar.xz
 # SOURCE=https://www.freedesktop.org/software/colord/releases/colord-gtk-0.3.1.tar.xz
 # MD5=d436740c06e42af421384f16b2a9a0a7 colord-gtk-0.3.1.tar.xz
+# DEVIATION: left out block 'sed '/class="manual"/i \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -17,12 +18,6 @@ meson setup --prefix=/usr       \
             -D docs=false       \
             -D man=false        \
             ..                  &&
-ninja
-
-sed '/class="manual"/i \
-     <refmiscinfo class="source">colord-gtk</refmiscinfo>' \
-    -i ../man/*.xml &&
-meson configure -D man=true &&
 ninja
 
 ninja install

@@ -4,16 +4,12 @@
 # TARBALL=libusb-1.0.30.tar.bz2
 # SOURCE=https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2
 # MD5=b0b0bacc2c6919515db8e863f0517db8 libusb-1.0.30.tar.bz2
+# DEVIATION: left out block 'pushd doc                &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr --disable-static &&
 make
-
-pushd doc                &&
-  doxygen -u doxygen.cfg &&
-  make docs              &&
-popd
 
 make install
 

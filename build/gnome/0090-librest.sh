@@ -4,6 +4,7 @@
 # TARBALL=librest-0.10.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/librest/0.10/librest-0.10.2.tar.xz
 # MD5=32b0ecf86932cd45b4e7078690c8306f librest-0.10.2.tar.xz
+# DEVIATION: left out block 'sed "/output/s/librest-1.0/librest-0.10.2/" -i ../docs/meson': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,10 +16,6 @@ meson setup --prefix=/usr       \
             -D examples=false   \
             -D gtk_doc=false    \
             ..                  &&
-ninja
-
-sed "/output/s/librest-1.0/librest-0.10.2/" -i ../docs/meson.build &&
-meson configure -D gtk_doc=true                                    &&
 ninja
 
 ninja install

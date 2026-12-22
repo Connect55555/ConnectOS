@@ -4,6 +4,7 @@
 # TARBALL=gcr-3.41.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/gcr/3.41/gcr-3.41.2.tar.xz
 # MD5=40a754ba44d5e95e4d07656d6302900c gcr-3.41.2.tar.xz
+# DEVIATION: left out block 'sed -e "/install_dir/s@,\$@ / 'gcr-3.41.2'&@" \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,11 +20,6 @@ meson setup --prefix=/usr       \
             -D gtk_doc=false    \
             -D ssh_agent=false  \
             ..                  &&
-ninja
-
-sed -e "/install_dir/s@,\$@ / 'gcr-3.41.2'&@" \
-    -i ../docs/*/meson.build                  &&
-meson configure -D gtk_doc=true               &&
 ninja
 
 ninja install

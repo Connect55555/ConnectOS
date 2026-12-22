@@ -7,6 +7,7 @@
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/xine-lib-1.2.13-ffmpeg8.patch
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/xine-lib-1.2.13-gcc15_fixes-1.patch
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/xine-lib-1.2.13-upstream_fixes-1.patch
+# DEVIATION: left out block 'doxygen doc/Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -22,8 +23,6 @@ patch -Np1 -i ../xine-lib-1.2.13-ffmpeg8.patch
             --with-external-dvdnav \
             --docdir=/usr/share/doc/xine-lib-1.2.13 &&
 make
-
-doxygen doc/Doxyfile
 
 make install
 

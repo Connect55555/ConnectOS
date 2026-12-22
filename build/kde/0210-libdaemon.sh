@@ -4,13 +4,12 @@
 # TARBALL=libdaemon-0.14.tar.gz
 # SOURCE=https://0pointer.de/lennart/projects/libdaemon/libdaemon-0.14.tar.gz
 # MD5=509dc27107c21bcd9fbf2f95f5669563 libdaemon-0.14.tar.gz
+# DEVIATION: left out block 'make -C doc doxygen': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr --disable-static &&
 make
-
-make -C doc doxygen
 
 make docdir=/usr/share/doc/libdaemon-0.14 install
 

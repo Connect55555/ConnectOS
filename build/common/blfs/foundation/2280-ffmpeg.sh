@@ -5,6 +5,8 @@
 # SOURCE=https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz
 # MD5=3ed2aab5ce5d18a3c5e0d22d8ca3fadb ffmpeg-9.0.1.tar.xz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/ffmpeg-9.0.1-chromium_method-1.patch
+# DEVIATION: left out block 'pushd doc &&': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'doxygen doc/Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -36,20 +38,6 @@ patch -Np1 -i ../ffmpeg-9.0.1-chromium_method-1.patch
 make &&
 
 gcc tools/qt-faststart.c -o tools/qt-faststart
-
-pushd doc &&
-for DOCNAME in `basename -s .html *.html`
-do
-    texi2pdf -b $DOCNAME.texi &&
-    texi2dvi -b $DOCNAME.texi &&
-
-    dvips    -o $DOCNAME.ps   \
-                $DOCNAME.dvi
-done &&
-popd &&
-unset DOCNAME
-
-doxygen doc/Doxyfile
 
 make install &&
 

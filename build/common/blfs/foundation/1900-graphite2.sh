@@ -4,6 +4,7 @@
 # TARBALL=graphite2-1.3.14.tgz
 # SOURCE=https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz
 # MD5=1bccb985a7da01092bfb53bb5041e836 graphite2-1.3.14.tgz
+# DEVIATION: left out block 'make docs': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -20,8 +21,6 @@ cd    build &&
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr .. &&
 make
-
-make docs
 
 make install
 

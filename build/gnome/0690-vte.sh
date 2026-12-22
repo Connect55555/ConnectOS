@@ -4,6 +4,7 @@
 # TARBALL=vte-0.84.1.tar.gz
 # SOURCE=https://gitlab.gnome.org/GNOME/vte/-/archive/0.84.1/vte-0.84.1.tar.gz
 # MD5=9733f0218f72051999e42725fe5fbaa8 vte-0.84.1.tar.gz
+# DEVIATION: left out block 'sed -e "/docdir =/s@\$@/ 'vte-0.84.1'@" \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -11,11 +12,6 @@ mkdir build &&
 cd    build &&
 
 meson setup --prefix=/usr --buildtype=release .. &&
-ninja
-
-sed -e "/docdir =/s@\$@/ 'vte-0.84.1'@" \
-    -i ../doc/reference/meson.build     &&
-meson configure -D docs=true            &&
 ninja
 
 ninja install &&

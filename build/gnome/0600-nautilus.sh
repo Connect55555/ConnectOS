@@ -4,6 +4,7 @@
 # TARBALL=nautilus-50.2.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/nautilus/50/nautilus-50.2.2.tar.xz
 # MD5=b8a2330c5ac165178b4775e70435a473 nautilus-50.2.2.tar.xz
+# DEVIATION: left out block 'sed "/docdir =/s@\$@ / 'nautilus-50.2.2'@" -i ../meson.build': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -17,10 +18,6 @@ meson setup --prefix=/usr       \
             -D selinux=disabled \
             ..                  &&
 
-ninja
-
-sed "/docdir =/s@\$@ / 'nautilus-50.2.2'@" -i ../meson.build &&
-meson configure -D docs=true &&
 ninja
 
 ninja install

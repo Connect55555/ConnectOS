@@ -4,6 +4,7 @@
 # TARBALL=gtk-4.22.4.tar.xz
 # SOURCE=https://download.gnome.org/sources/gtk/4.22/gtk-4.22.4.tar.xz
 # MD5=2420b9b289937c1c9f97332470db1889 gtk-4.22.4.tar.xz
+# DEVIATION: left out block 'sed "s@'doc'@& / 'gtk-4.22.4'@" -i ../docs/reference/meson.b': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -16,10 +17,6 @@ meson setup --prefix=/usr            \
             -D introspection=enabled \
             -D vulkan=enabled        \
             .. &&
-ninja
-
-sed "s@'doc'@& / 'gtk-4.22.4'@" -i ../docs/reference/meson.build &&
-meson configure -D documentation=true                            &&
 ninja
 
 if connectos_run_tests; then

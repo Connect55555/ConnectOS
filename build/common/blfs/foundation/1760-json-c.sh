@@ -4,6 +4,7 @@
 # TARBALL=json-c-0.19.tar.gz
 # SOURCE=https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz
 # MD5=5678f1373ba51e0041b574c0411c696b json-c-0.19.tar.gz
+# DEVIATION: left out block 'doxygen doc/Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,8 +16,6 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D BUILD_STATIC_LIBS=OFF     \
       .. &&
 make
-
-doxygen doc/Doxyfile
 
 make install
 

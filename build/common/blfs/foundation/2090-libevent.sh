@@ -4,6 +4,7 @@
 # TARBALL=libevent-2.1.13-stable.tar.gz
 # SOURCE=https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz
 # MD5=eaa0bd3472b5d6a52ac6b9e0b7418b03 libevent-2.1.13-stable.tar.gz
+# DEVIATION: left out block 'doxygen Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -11,8 +12,6 @@ sed -i 's/python/&3/' event_rpcgen.py
 
 ./configure --prefix=/usr --disable-static &&
 make
-
-doxygen Doxyfile
 
 make install
 

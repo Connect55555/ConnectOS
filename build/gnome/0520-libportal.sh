@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/flatpak/libportal/releases/download/0.9.1/libportal-0.9.1.tar.xz
 # MD5=0c63ee25d2e2986ce4df544fe8149046 libportal-0.9.1.tar.xz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/libportal-0.9.1-qt6.9_fixes-1.patch
+# DEVIATION: left out block 'sed -i "/output/s/-1/-0.9.1/" ../doc/meson.build &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -23,10 +24,6 @@ meson setup --prefix=/usr       \
             -D vapi=false       \
             -D docs=false       \
             .. &&
-ninja
-
-sed -i "/output/s/-1/-0.9.1/" ../doc/meson.build &&
-meson configure -D docs=true                     &&
 ninja
 
 ninja install

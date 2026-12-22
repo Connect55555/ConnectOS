@@ -4,6 +4,8 @@
 # TARBALL=pango-1.58.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz
 # MD5=7b5640fd9adfa24554a88b2b9a6cd3f3 pango-1.58.2.tar.xz
+# DEVIATION: left out block 'meson configure -D man-pages=true &&': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'sed "/docs_dir =/s@\$@ / 'pango-1.58.2'@" -i ../docs/meson.b': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,13 +17,6 @@ meson setup --prefix=/usr            \
             --wrap-mode=nofallback   \
             -D introspection=enabled \
             ..                       &&
-ninja
-
-meson configure -D man-pages=true &&
-ninja
-
-sed "/docs_dir =/s@\$@ / 'pango-1.58.2'@" -i ../docs/meson.build &&
-meson configure -D documentation=true                            &&
 ninja
 
 ninja install

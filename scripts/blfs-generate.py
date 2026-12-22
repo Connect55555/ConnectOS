@@ -83,6 +83,15 @@ ARCHIVE_RE = re.compile(r"\.(tar\.\w+|tgz|zip|tar)$")
 # Explanations the book prints in a code box; not commands.
 PROSE_RE = re.compile(r"^\s*The options used here are", re.M)
 
+# The book's optional "if you wish to build the API documentation" steps. They
+# need doxygen, gi-docgen, sphinx or TeX, which ConnectOS does not ship; a block
+# that also configures the package itself is kept (its doc options are 'off').
+DOC_RE = re.compile(
+    r"-D ?docs?=(enabled|true)|-D ?(gtk_doc|gtk-doc|man|man-pages|documentation|doc|api_docs)=(true|enabled)"
+    r"|\bdoxygen\b|sphinx-build|\bmake (-C \S+ )?(html|pdf|docs?|man|doxygen)\b|\bninja (docs?|man|html)\b"
+    r"|\bpdflatex\b|texi2pdf")
+MAIN_BUILD_RE = re.compile(r"\./configure|meson setup|cmake -[DB]|cmake \.\.")
+
 PLACEHOLDER_RE = re.compile(r"(?<!include )(?<!include)<[A-Za-z][A-Za-z0-9_ -]*(?<!\.h)>")
 
 
@@ -205,6 +214,8 @@ def write_recipe(path, s, overrides):
         if PROSE_RE.search(text):
             continue
         reason = next((why for rx, why in DROP_BLOCK_RES if rx.search(text)), None)
+        if reason is None and DOC_RE.search(text) and not MAIN_BUILD_RE.search(text):
+            reason = "optional documentation build (needs doc tools ConnectOS does not ship)"
         if reason is None and PLACEHOLDER_RE.search(strip_heredocs(text)):
             reason = "example with placeholders for the reader to fill in"
         if reason:

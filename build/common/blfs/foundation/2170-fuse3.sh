@@ -4,6 +4,7 @@
 # TARBALL=fuse-3.18.2.tar.gz
 # SOURCE=https://github.com/libfuse/libfuse/releases/download/fuse-3.18.2/fuse-3.18.2.tar.gz
 # MD5=43c6f6cd2c1368d916f6fb080eb39cbb fuse-3.18.2.tar.gz
+# DEVIATION: left out block 'pushd .. &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,10 +15,6 @@ cd    build &&
 
 meson setup --prefix=/usr --buildtype=release .. &&
 ninja
-
-pushd .. &&
-  doxygen doc/Doxyfile &&
-popd
 
 if connectos_run_tests; then
 ( set +e

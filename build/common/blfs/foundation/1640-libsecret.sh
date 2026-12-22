@@ -4,6 +4,7 @@
 # TARBALL=libsecret-0.21.7.tar.xz
 # SOURCE=https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.7.tar.xz
 # MD5=7a938a802a3c17df441fbd0358866e99 libsecret-0.21.7.tar.xz
+# DEVIATION: left out block 'sed "s/api_version_major/'0.21.7'/"            \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,11 +15,6 @@ meson setup --prefix=/usr       \
             --buildtype=release \
             -D gtk_doc=false    \
             ..                  &&
-ninja
-
-sed "s/api_version_major/'0.21.7'/"            \
-    -i ../docs/reference/libsecret/meson.build &&
-meson configure -D gtk_doc=true                &&
 ninja
 
 ninja install

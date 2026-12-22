@@ -4,6 +4,7 @@
 # TARBALL=gnupg-2.5.21.tar.bz2
 # SOURCE=https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.21.tar.bz2
 # MD5=39311d55044c9548b5eb8f53466a86b5 gnupg-2.5.21.tar.bz2
+# DEVIATION: left out block 'make -C doc pdf': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,8 +20,6 @@ make &&
 makeinfo --html --no-split -I doc -o doc/gnupg_nochunks.html ../doc/gnupg.texi &&
 makeinfo --plaintext       -I doc -o doc/gnupg.txt           ../doc/gnupg.texi &&
 make -C doc html
-
-make -C doc pdf
 
 make install &&
 

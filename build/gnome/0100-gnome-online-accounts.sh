@@ -4,6 +4,7 @@
 # TARBALL=gnome-online-accounts-3.58.1.tar.xz
 # SOURCE=https://download.gnome.org/sources/gnome-online-accounts/3.58/gnome-online-accounts-3.58.1.tar.xz
 # MD5=9942aa191d657f7c39d3b5ec28b74f61 gnome-online-accounts-3.58.1.tar.xz
+# DEVIATION: left out block 'meson configure -D documentation=true &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -18,11 +19,6 @@ meson setup                                            \
       -D google_client_secret=5ntt6GbbkjnTVXx-MSxbmx5e \
       -D google_client_id=595013732528-llk8trb03f0ldpqq6nprjp1s79596646.apps.googleusercontent.com \
       .. &&
-ninja
-
-meson configure -D documentation=true &&
-sed "s/project_name()/& + '-' + meson.project_version()/" \
-    -i ../doc/meson.build &&
 ninja
 
 ninja install

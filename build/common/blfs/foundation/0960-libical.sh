@@ -4,6 +4,7 @@
 # TARBALL=libical-4.0.5.tar.gz
 # SOURCE=https://github.com/libical/libical/releases/download/v4.0.5/libical-4.0.5.tar.gz
 # MD5=9896781cc82bad3b9a2c6c1ee8177347 libical-4.0.5.tar.gz
+# DEVIATION: left out block 'make docs': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,8 +20,6 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr  \
       -D LIBICAL_GOBJECT_INTROSPECTION=true \
       .. &&
 make -j1
-
-make docs
 
 if connectos_run_tests; then
 ( set +e

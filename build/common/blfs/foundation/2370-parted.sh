@@ -4,6 +4,7 @@
 # TARBALL=parted-3.7.tar.xz
 # SOURCE=https://ftpmirror.gnu.org/parted/parted-3.7.tar.xz
 # MD5=b56ec0cf7bc89d61da1585f88fc8ef5e parted-3.7.tar.xz
+# DEVIATION: left out block 'cp build-aux/texinfo.tex doc               &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -13,11 +14,6 @@ make &&
 make -C doc html                                       &&
 makeinfo --html      -o doc/html       doc/parted.texi &&
 makeinfo --plaintext -o doc/parted.txt doc/parted.texi
-
-cp build-aux/texinfo.tex doc               &&
-texi2pdf -o doc/parted.pdf doc/parted.texi &&
-texi2dvi -o doc/parted.dvi doc/parted.texi &&
-dvips    -o doc/parted.ps  doc/parted.dvi
 
 if connectos_run_tests; then
 ( set +e

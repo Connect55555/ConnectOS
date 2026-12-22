@@ -4,6 +4,7 @@
 # TARBALL=doxygen-1.18.0.src.tar.gz
 # SOURCE=https://doxygen.nl/files/doxygen-1.18.0.src.tar.gz
 # MD5=09a61abc2ae853b4a5185201a1ab07fd doxygen-1.18.0.src.tar.gz
+# DEVIATION: left out block 'cmake  -D build_doc=ON \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,11 +20,6 @@ cmake -G "Unix Makefiles"          \
       -D force_qt=Qt6              \
       -W no-author .. &&
 make
-
-cmake  -D build_doc=ON \
-       -D DOC_INSTALL_DIR=share/doc/doxygen-1.18.0 \
-       .. &&
-make docs
 
 make install &&
 install -vm644 ../doc/*.1 /usr/share/man/man1

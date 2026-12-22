@@ -4,6 +4,8 @@
 # TARBALL=json-glib-1.10.8.tar.xz
 # SOURCE=https://download.gnome.org/sources/json-glib/1.10/json-glib-1.10.8.tar.xz
 # MD5=95c3d5dd56d4ada808480739889b75bc json-glib-1.10.8.tar.xz
+# DEVIATION: left out block 'meson configure -D man=true &&': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'sed "/json_docdir =/s|$| / 'json-glib-1.10.8'|" -i ../doc/me': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -11,13 +13,6 @@ mkdir build &&
 cd    build &&
 
 meson setup --prefix=/usr --buildtype=release .. &&
-ninja
-
-meson configure -D man=true &&
-ninja
-
-sed "/json_docdir =/s|$| / 'json-glib-1.10.8'|" -i ../doc/meson.build &&
-meson configure -D documentation=enabled &&
 ninja
 
 ninja install

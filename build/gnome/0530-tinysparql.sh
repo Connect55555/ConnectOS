@@ -4,6 +4,7 @@
 # TARBALL=tinysparql-3.11.1.tar.xz
 # SOURCE=https://download.gnome.org/sources/tinysparql/3.11/tinysparql-3.11.1.tar.xz
 # MD5=aa793424c64c06b50248969f3e9d553d tinysparql-3.11.1.tar.xz
+# DEVIATION: left out block 'meson configure -D man=true && ninja': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -22,7 +23,5 @@ meson setup --prefix=/usr       \
             -D tests=false      \
             ..                  &&
 ninja
-
-meson configure -D man=true && ninja
 
 ninja install

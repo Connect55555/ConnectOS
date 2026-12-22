@@ -4,6 +4,7 @@
 # TARBALL=libadwaita-1.9.3.tar.xz
 # SOURCE=https://download.gnome.org/sources/libadwaita/1.9/libadwaita-1.9.3.tar.xz
 # MD5=a7e9c57bec541b5032ae02f969d19fe5 libadwaita-1.9.3.tar.xz
+# DEVIATION: left out block 'sed "s/apiversion/'1.9.3'/" -i ../doc/meson.build &&': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -11,10 +12,6 @@ mkdir build &&
 cd    build &&
 
 meson setup --prefix=/usr --buildtype=release .. &&
-ninja
-
-sed "s/apiversion/'1.9.3'/" -i ../doc/meson.build &&
-meson configure -D documentation=true             &&
 ninja
 
 ninja install

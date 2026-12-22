@@ -4,6 +4,7 @@
 # TARBALL=libgusb-0.4.9.tar.xz
 # SOURCE=https://github.com/hughsie/libgusb/releases/download/0.4.9/libgusb-0.4.9.tar.xz
 # MD5=354a3227334991ea4e924843c144bd82 libgusb-0.4.9.tar.xz
+# DEVIATION: left out block 'sed -E "/output|install_dir/s/('libgusb)'/\1-0.4.9'/" \': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,11 +15,6 @@ meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
       -D docs=false       &&
-ninja
-
-sed -E "/output|install_dir/s/('libgusb)'/\1-0.4.9'/" \
-    -i ../docs/meson.build                            &&
-meson configure -D docs=true                          &&
 ninja
 
 if connectos_run_tests; then

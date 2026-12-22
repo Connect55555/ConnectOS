@@ -6,6 +6,7 @@
 # MD5=b61c04cfbf55b0d24fbe64e4ac9e9d56 glib-2.88.3.tar.xz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/glib-skip_warnings-1.patch
 # SOURCE=https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz
+# DEVIATION: left out block 'sed "/docs_dir =/s|$| / 'glib-' + meson.project_version()|" ': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -39,11 +40,6 @@ ninja -C gi-build
 ninja -C gi-build install
 
 meson configure -D introspection=enabled &&
-ninja
-
-sed "/docs_dir =/s|$| / 'glib-' + meson.project_version()|" \
-    -i ../docs/reference/meson.build                        &&
-meson configure -D documentation=true                       &&
 ninja
 
 ninja install
