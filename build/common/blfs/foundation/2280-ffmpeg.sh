@@ -7,6 +7,8 @@
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/ffmpeg-9.0.1-chromium_method-1.patch
 # DEVIATION: left out block 'pushd doc &&': optional documentation build (needs doc tools ConnectOS does not ship)
 # DEVIATION: left out block 'doxygen doc/Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -m644 doc/*.pdf /usr/share/doc/ffmpeg-9.0.1 &&': installs the output of the optional documentation build left out above
+# DEVIATION: left out block 'install -v -m755 -d /usr/share/doc/ffmpeg-9.0.1/api         ': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -44,14 +46,6 @@ make install &&
 install -v -m755    tools/qt-faststart /usr/bin &&
 install -v -m755 -d           /usr/share/doc/ffmpeg-9.0.1 &&
 install -v -m644    doc/*.txt /usr/share/doc/ffmpeg-9.0.1
-
-install -v -m644 doc/*.pdf /usr/share/doc/ffmpeg-9.0.1 &&
-install -v -m644 doc/*.ps  /usr/share/doc/ffmpeg-9.0.1
-
-install -v -m755 -d /usr/share/doc/ffmpeg-9.0.1/api                     &&
-cp -vr doc/doxy/html/* /usr/share/doc/ffmpeg-9.0.1/api                  &&
-find /usr/share/doc/ffmpeg-9.0.1/api -type f -exec chmod -c 0644 \{} \; &&
-find /usr/share/doc/ffmpeg-9.0.1/api -type d -exec chmod -c 0755 \{} \;
 
 make fate-rsync SAMPLES=fate-suite/
 

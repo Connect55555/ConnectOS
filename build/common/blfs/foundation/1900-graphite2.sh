@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz
 # MD5=1bccb985a7da01092bfb53bb5041e836 graphite2-1.3.14.tgz
 # DEVIATION: left out block 'make docs': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -d -m755 /usr/share/doc/graphite2-1.3.14 &&': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -23,10 +24,3 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr .. &&
 make
 
 make install
-
-install -v -d -m755 /usr/share/doc/graphite2-1.3.14 &&
-
-cp      -v -f    doc/{GTF,manual}.html \
-                    /usr/share/doc/graphite2-1.3.14 &&
-cp      -v -f    doc/{GTF,manual}.pdf \
-                    /usr/share/doc/graphite2-1.3.14

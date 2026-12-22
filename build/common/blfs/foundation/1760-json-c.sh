@@ -5,6 +5,7 @@
 # SOURCE=https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz
 # MD5=5678f1373ba51e0041b574c0411c696b json-c-0.19.tar.gz
 # DEVIATION: left out block 'doxygen doc/Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -d -vm755 /usr/share/doc/json-c-0.19 &&': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -18,6 +19,3 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr \
 make
 
 make install
-
-install -d -vm755 /usr/share/doc/json-c-0.19 &&
-install -v -m644 doc/html/* /usr/share/doc/json-c-0.19

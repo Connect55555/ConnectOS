@@ -92,6 +92,10 @@ DOC_RE = re.compile(
     r"|\bdoxygen\b|sphinx-build|\bmake (-C \S+ )?(html|pdf|docs?|man|doxygen)\b|\bninja (docs?|man|html)\b"
     r"|\bpdflatex\b|texi2pdf")
 MAIN_BUILD_RE = re.compile(r"\./configure|meson setup|cmake -[DB]|cmake \.\.")
+# Installing what such a documentation build produced (after the main install).
+DOC_OUTPUT_RE = re.compile(r"docs?/(build|_build|html|man|api|reference|doxygen)\b|doc/html|/html/?\s|\bhtml/\*|"
+                           r"\.(pdf|ps|dvi)\b|\bdoxygen\b|docs/[\w.-]+\.1\b")
+MAIN_INSTALL_RE = re.compile(r"\b(make|ninja|meson) (-C \S+ )?install\b(?!-)|\bpip3 install\b|cmake --install")
 
 PLACEHOLDER_RE = re.compile(r"(?<!include )(?<!include)<[A-Za-z][A-Za-z0-9_ -]*(?<!\.h)>")
 
@@ -210,6 +214,7 @@ def write_recipe(path, s, overrides):
         # anything else is produced by an earlier command of the same recipe
 
     items = []              # (is_test, text)
+    dropped_doc = False
     for b in s["blocks"]:
         text = b["text"]
         if PROSE_RE.search(text):
@@ -217,6 +222,10 @@ def write_recipe(path, s, overrides):
         reason = next((why for rx, why in DROP_BLOCK_RES if rx.search(text)), None)
         if reason is None and DOC_RE.search(text) and not MAIN_BUILD_RE.search(text):
             reason = "optional documentation build (needs doc tools ConnectOS does not ship)"
+            dropped_doc = True
+        elif reason is None and dropped_doc and DOC_OUTPUT_RE.search(text) \
+                and not MAIN_INSTALL_RE.search(text) and not MAIN_BUILD_RE.search(text):
+            reason = "installs the output of the optional documentation build left out above"
         if reason is None and PLACEHOLDER_RE.search(strip_heredocs(text)):
             reason = "example with placeholders for the reader to fill in"
         if reason:

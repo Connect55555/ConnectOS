@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/fukuchi/libqrencode/archive/v4.1.1/libqrencode-4.1.1.tar.gz
 # MD5=486f879d1638d3fb58a4a5d45a88c600 libqrencode-4.1.1.tar.gz
 # DEVIATION: left out block 'doxygen': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -vdm 755 /usr/share/doc/libqrencode-4.1.1 &&': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -13,6 +14,3 @@ sh autogen.sh             &&
 make
 
 make install
-
-install -vdm 755 /usr/share/doc/libqrencode-4.1.1 &&
-mv html/*        /usr/share/doc/libqrencode-4.1.1

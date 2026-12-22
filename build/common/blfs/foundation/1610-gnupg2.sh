@@ -5,6 +5,7 @@
 # SOURCE=https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.21.tar.bz2
 # MD5=39311d55044c9548b5eb8f53466a86b5 gnupg-2.5.21.tar.bz2
 # DEVIATION: left out block 'make -C doc pdf': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -m644 doc/gnupg.pdf \': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -30,6 +31,3 @@ install -v -m644    ../doc/*.texi doc/gnupg.txt \
                     /usr/share/doc/gnupg-2.5.21 &&
 install -v -m644    doc/gnupg.html/* \
                     /usr/share/doc/gnupg-2.5.21/html
-
-install -v -m644 doc/gnupg.pdf \
-                 /usr/share/doc/gnupg-2.5.21

@@ -5,6 +5,7 @@
 # SOURCE=https://dist.libuv.org/dist/v1.52.1/libuv-v1.52.1.tar.gz
 # MD5=db711bbe3822dd4fe51fad0cd78baa57 libuv-v1.52.1.tar.gz
 # DEVIATION: left out block 'make man -C docs': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -Dm644 docs/build/man/libuv.1 /usr/share/man/man1': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -13,5 +14,3 @@ sh autogen.sh                              &&
 make 
 
 make install
-
-install -Dm644 docs/build/man/libuv.1 /usr/share/man/man1

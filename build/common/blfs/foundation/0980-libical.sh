@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/libical/libical/releases/download/v4.0.5/libical-4.0.5.tar.gz
 # MD5=9896781cc82bad3b9a2c6c1ee8177347 libical-4.0.5.tar.gz
 # DEVIATION: left out block 'make docs': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -vdm755 /usr/share/doc/libical-4.0.5/html &&': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -30,6 +31,3 @@ make test
 fi
 
 make install
-
-install -vdm755 /usr/share/doc/libical-4.0.5/html &&
-cp -vr apidocs/html/* /usr/share/doc/libical-4.0.5/html
