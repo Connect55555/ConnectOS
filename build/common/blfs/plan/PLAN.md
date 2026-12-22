@@ -5,22 +5,22 @@ in dependency order. Source: BLFS 13.1-systemd.
 
 | layer | packages |
 |---|---|
-| foundation | 300 |
-| kde | 84 |
-| gnome | 56 |
+| foundation | 257 |
+| kde | 95 |
+| gnome | 70 |
 
-KDE edition total: 384 packages; GNOME edition total: 356 packages.
+KDE edition total: 352 packages; GNOME edition total: 327 packages.
 
-Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, firefox, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g
+Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g
 
-kde targets: plasma-build, sddm, kf6-frameworks, konsole, dolphin, kate, okular, gwenview, ark, breeze-icons
+kde targets: plasma-build, sddm, kf6-frameworks, konsole, dolphin, kate, okular, gwenview, ark, breeze-icons, firefox
 
-gnome targets: gnome-shell, gdm, gnome-session, gnome-control-center, nautilus, epiphany, gnome-tweaks, loupe, evince, file-roller, gnome-shell-extensions, xdg-desktop-portal-gnome, adwaita-icon-theme
+gnome targets: gnome-shell, gdm, gnome-session, gnome-control-center, nautilus, epiphany, gnome-tweaks, loupe, evince, file-roller, gnome-shell-extensions, xdg-desktop-portal-gnome, adwaita-icon-theme, gnome-terminal
 
 Not in BLFS, provided by ConnectOS recipes:
-- foundation: Inter font, JetBrains Mono font, Noto fonts, linux-firmware, Plymouth, Flatpak, Calamares installer
+- foundation: Adwaita fonts (done), Inter font (done), JetBrains Mono font (done), Noto fonts, linux-firmware, Plymouth, Flatpak, Calamares installer
 - kde: Spectacle, xdg-desktop-portal-kde
-- gnome: Ptyxis (terminal), GNOME Text Editor
+- gnome: GNOME Text Editor
 
 Target or dependency ids not found in the book (fix the target list):
 - `dejavu-fonts`
@@ -28,46 +28,34 @@ Target or dependency ids not found in the book (fix the target list):
 
 Dependency cycles in kde (broken at the closing edge):
 - systemd -> linux-pam -> systemd
-- glib2 -> shared-mime-info -> glib2
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- xdg-desktop-portal -> xdg-desktop-portal-gnome -> xdg-desktop-portal
-- xdg-desktop-portal -> xdg-desktop-portal-gtk -> xdg-desktop-portal
-- glib2 -> desktop-file-utils -> glib2
-- linux-pam -> libpwquality -> linux-pam
-- graphviz -> gegl -> graphviz
-- phonon -> phonon-backend-vlc -> phonon
-- xorg7-lib -> dbus -> xorg7-lib
-- cups -> cups-filters -> libcupsfilters -> cups
-- libnotify -> xfce4-notifyd -> libnotify
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
-- cups -> cups-filters -> libcupsfilters -> poppler -> qt6 -> cups
-- linux-pam -> shadow -> linux-pam
 - vala -> graphviz -> gegl -> babl -> librsvg -> vala
-- xdg-desktop-portal -> xdg-desktop-portal-lxqt -> xdg-desktop-portal
-- gcr -> libsecret -> gnome-keyring -> gcr
-- xdg-desktop-portal -> xdg-desktop-portal-wlr -> xdg-desktop-portal
+- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- glib2 -> shared-mime-info -> glib2
+- xorg7-lib -> dbus -> xorg7-lib
 - gtk3 -> adwaita-icon-theme -> gtk3
+- librsvg -> gdk-pixbuf -> glycin -> librsvg
+- linux-pam -> libpwquality -> linux-pam
+- gcr -> libsecret -> gnome-keyring -> gcr
+- phonon -> phonon-backend-vlc -> phonon
+- cups -> cups-filters -> libcupsfilters -> cups
+- glib2 -> desktop-file-utils -> glib2
+- graphviz -> gegl -> graphviz
+- linux-pam -> shadow -> linux-pam
+- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
 
 Dependency cycles in gnome (broken at the closing edge):
 - systemd -> linux-pam -> systemd
-- glib2 -> shared-mime-info -> glib2
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- xdg-desktop-portal -> xdg-desktop-portal-gnome -> xdg-desktop-portal
-- xdg-desktop-portal -> xdg-desktop-portal-gtk -> xdg-desktop-portal
-- glib2 -> desktop-file-utils -> glib2
-- linux-pam -> libpwquality -> linux-pam
-- graphviz -> gegl -> graphviz
-- xorg7-lib -> dbus -> xorg7-lib
-- cups -> cups-filters -> libcupsfilters -> cups
-- libnotify -> xfce4-notifyd -> libnotify
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
-- cups -> cups-filters -> libcupsfilters -> poppler -> qt6 -> cups
-- gnome-shell -> gdm -> gnome-shell
-- linux-pam -> shadow -> linux-pam
 - vala -> graphviz -> gegl -> babl -> librsvg -> vala
-- xdg-desktop-portal -> xdg-desktop-portal-lxqt -> xdg-desktop-portal
-- gcr -> libsecret -> gnome-keyring -> gcr
-- xdg-desktop-portal -> xdg-desktop-portal-wlr -> xdg-desktop-portal
+- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- glib2 -> shared-mime-info -> glib2
+- gnome-shell -> gdm -> gnome-shell
+- xorg7-lib -> dbus -> xorg7-lib
 - gtk3 -> adwaita-icon-theme -> gtk3
+- librsvg -> gdk-pixbuf -> glycin -> librsvg
+- linux-pam -> libpwquality -> linux-pam
+- gcr -> libsecret -> gnome-keyring -> gcr
+- cups -> cups-filters -> libcupsfilters -> cups
+- glib2 -> desktop-file-utils -> glib2
+- graphviz -> gegl -> graphviz
+- linux-pam -> shadow -> linux-pam
+- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala

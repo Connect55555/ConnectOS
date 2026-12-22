@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Turn blfs-sections.json (from blfs-extract.py) and the build plan (from
+blfs-plan.py) into ConnectOS desktop build recipes.
+
+    blfs-generate.py blfs-sections.json PLAN-DIR PROJECT-DIR
+
+Output, one directory per plan layer:
+    build/common/blfs/foundation/NNNN-<id>.sh
+    build/gnome/NNNN-<id>.sh
+    build/kde/NNNN-<id>.sh
+
+Rules (documented in documentation/BUILD-SYSTEM.md, "BLFS recipes"):
+  * The book's commands, verbatim, in the book's order. 'user' and 'root'
+    blocks both run as root in the edition chroot.
+  * Sources: the package tarball, plus every additional download (patch,
+    data or helper tarball) that the commands reference as ../<file>, are
+    declared as '# SOURCE=' lines with '# MD5=' where the book gives one.
+    scripts/fetch-blfs-sources.sh downloads and verifies them.
+  * Multi-tarball groups (Xorg libraries, apps, fonts, XCB utilities) list
+    their tarballs in an md5 here-document; those become SOURCE lines and the
+    book's wget pipeline copies them from /sources instead.
+  * Test blocks run only with CONNECTOS_RUN_TESTS=1 (failures are logged).
+  * Blocks that are examples for the reader (they contain <placeholders>
+    outside here-documents) and interactive or network-only steps are left
+    out. Every omission is listed in the recipe header as a DEVIATION.
+  * build/common/blfs/overrides/<id>.sh, if present, replaces the generated
+    command body (the header and sources are kept). Use it only where the
+    book's text cannot run unattended; say why at the top of the override.
+"""
+import json
+import os
+import re
+import sys
+
+BLFS_VERSION = "13.1-systemd"
+PATCH_BASE = "https://www.linuxfromscratch.org/patches/blfs/13.1/"
+
+LAYER_DIRS = {
+    "foundation": "build/common/blfs/foundation",
+    "gnome": "build/gnome",
+    "kde": "build/kde",
+}
+
+# Sections ConnectOS provides itself or that only describe something.
+SKIP = {
+    "postlfs-config-profile": "ConnectOS sets up /etc/profile in build/common/60-system-config",
+    "x-window-system": "index page of the X Window System chapter",
+    "xorg-env": "provided by config/common/blfs/blfs-env.sh (XORG_PREFIX=/usr)",
+}
+
+TEST_RE = re.compile(
+    r"(\b(make|ninja|meson)\b[^\n]*\b(check|test|tests|check-root|test-suite)\b|"
+    r"\bctest\b|\bpytest\b|python3? -m pytest|unittest|testsuite|run[-_]tests?\b|"
+    r"\bmake -k check\b|test_summary|\bxvfb-run\b|grep -A9 summary|"
+    r"\bsu tester\b|chown -R tester|\btester\b|\bcargo test\b|\bLC_ALL=C make check)"
+)
+
+# Lines that never run unattended.
+DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$")
+
+# Whole blocks to leave out, by pattern, with the reason.
+DROP_BLOCK_RES = [
+    (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
+    (re.compile(r"wget http://www\.cacert\.org"), "optional CAcert roots (not shipped by ConnectOS)"),
+    (re.compile(r"\bkadmin(\.local)?\b|\bkdb5_util\b|\bkinit\b"), "Kerberos server/realm setup for a site"),
+    (re.compile(r"^\s*(ldd|readelf -d)\s+<", re.M), "illustration of how to inspect a binary"),
+    (re.compile(r"usermod -a -G \w+ <username>"), "adds the reader's own account to a group; "
+                                                    "ConnectOS's installer creates users"),
+]
+
+# <word> the reader is meant to replace; '#include <time.h>' and friends are code.
+ARCHIVE_RE = re.compile(r"\.(tar\.\w+|tgz|zip|tar)$")
+
+# Explanations the book prints in a code box; not commands.
+PROSE_RE = re.compile(r"^\s*The options used here are", re.M)
+
+PLACEHOLDER_RE = re.compile(r"(?<!include )(?<!include)<[A-Za-z][A-Za-z0-9_ -]*(?<!\.h)>")
+
+
+def strip_heredocs(text):
+    """Text with the bodies of here-documents removed (placeholders inside a
+    here-document are file content such as XML, not something to fill in)."""
+    out, it = [], iter(text.splitlines())
+    for line in it:
+        out.append(line)
+        m = re.search(r"<<-?\s*['\"]?(\w+)['\"]?", line)
+        if m:
+            end = m.group(1)
+            for body in it:
+                if body.strip() == end:
+                    out.append(body)
+                    break
+    return "\n".join(out)
+
+
+def basename(u):
+    return u.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
+
+
+def group_sources(sec):
+    """For multi-tarball sections: (base url, [(md5, file)]) from the md5 here-document."""
+    base = sec["url"]
+    files = []
+    for b in sec["blocks"]:
+        m = re.match(r"cat > ([\w.-]+\.md5) << \"?EOF\"?\n(.*?)\nEOF", b["text"], re.S)
+        if m:
+            for line in m.group(2).splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                md5, f = line.split()
+                files.append((md5, f))
+    return base, files
+
+
+def fix_group_fetch(text):
+    """Replace the book's group downloads with copies from /sources:
+    'wget -i- -c -B URL' (Xorg) and 'wget -r ... -A '*.xz' $url' (KF6, Plasma)."""
+    text = re.sub(r"wget -i- -c\s*\\?\n?\s*-B \S+", "xargs -I{} cp -v /sources/{} .", text)
+    text = re.sub(r"^\s*url=\S+\s*\n\s*wget -r [^\n]*\$url\s*$",
+                  "grep -v '^#' *.md5 | awk 'NF {print $2}' | xargs -I{} cp -v /sources/{} .",
+                  text, flags=re.M)
+    return text
+
+
+def main():
+    sections = json.load(open(sys.argv[1]))
+    plandir, project = sys.argv[2], sys.argv[3]
+    secs = {s["id"]: s for s in sections}
+    overrides = os.path.join(project, "build/common/blfs/overrides")
+    summary = {}
+    for layer, rel in LAYER_DIRS.items():
+        order_file = os.path.join(plandir, f"{layer}.order")
+        if not os.path.exists(order_file):
+            continue
+        outdir = os.path.join(project, rel)
+        os.makedirs(outdir, exist_ok=True)
+        for f in os.listdir(outdir):           # regenerate from scratch
+            if re.match(r"\d{4}-.*\.sh$", f):
+                os.remove(os.path.join(outdir, f))
+        n = 0
+        made = skipped = 0
+        for line in open(order_file):
+            if not line.strip():
+                continue
+            sid = line.split("\t")[0]
+            if sid in SKIP:
+                skipped += 1
+                continue
+            s = secs.get(sid)
+            if s is None:
+                sys.exit(f"blfs-generate: plan names '{sid}', which is not in the book")
+            n += 10
+            path = os.path.join(outdir, f"{n:04d}-{sid}.sh")
+            write_recipe(path, s, overrides)
+            made += 1
+        summary[layer] = (made, skipped)
+    for layer, (made, skipped) in summary.items():
+        print(f" ok {layer}: {made} recipes ({skipped} sections skipped)")
+
+
+def write_recipe(path, s, overrides):
+    sid = s["id"]
+    deviations = []
+    sources = []            # (url, md5 or None)
+    tarball = ""
+    all_text = "\n".join(b["text"] for b in s["blocks"])
+    # Multi-tarball sections: a directory URL (Xorg) or a bundle such as KF6 or
+    # Plasma whose URL has no archive name but whose md5 list is a here-document.
+    group = bool(s["url"]) and (s["url"].endswith("/") or (
+        not ARCHIVE_RE.search(s["url"]) and re.search(r"cat > [\w.-]+\.md5 <<", all_text)))
+    if group and not s["url"].endswith("/"):
+        s = dict(s, url=s["url"] + "/")
+
+    if group:
+        base, files = group_sources(s)
+        for md5, f in files:
+            sources.append((base + f, md5))
+        deviations.append("group tarballs are fetched beforehand and copied from /sources")
+    elif s["url"]:
+        tarball = basename(s["url"])
+        sources.append((s["url"], s["md5"]))
+
+    # additional downloads the commands reference as ../<file>
+    extra = {basename(u): u for u in s["patches"]}
+    for ref in sorted(set(re.findall(r"\.\./([\w.+-]+\.(?:patch(?:\.gz|\.xz)?|tar\.\w+|tgz|zip))", all_text))):
+        if ref in extra:
+            sources.append((extra[ref], None))
+        elif ref.endswith((".patch", ".patch.gz", ".patch.xz")):
+            sources.append((PATCH_BASE + ref, None))
+        # anything else is produced by an earlier command of the same recipe
+
+    items = []              # (is_test, text)
+    for b in s["blocks"]:
+        text = b["text"]
+        if PROSE_RE.search(text):
+            continue
+        reason = next((why for rx, why in DROP_BLOCK_RES if rx.search(text)), None)
+        if reason is None and PLACEHOLDER_RE.search(strip_heredocs(text)):
+            reason = "example with placeholders for the reader to fill in"
+        if reason:
+            deviations.append(f"left out block '{text.splitlines()[0][:60]}': {reason}")
+            continue
+        kept = []
+        for line in text.split("\n"):
+            if DROP_LINE_RE.match(line):
+                deviations.append(f"left out interactive line '{line.strip()}'")
+                continue
+            # required single-file downloads (e.g. cargo-c's Cargo.lock)
+            m = re.match(r"\s*(?:curl -fLO|wget)\s+(https?://\S+?)(\s*&&)?\s*$", line)
+            if m:
+                sources.append((m.group(1), None))
+                kept.append(f"cp -v /sources/{basename(m.group(1))} .{m.group(2) or ''}")
+                deviations.append(f"{basename(m.group(1))} is fetched beforehand and copied from /sources")
+                continue
+            kept.append(line)
+        text = "\n".join(kept).strip("\n")
+        if group:
+            text = fix_group_fetch(text)
+        if not text.strip():
+            continue
+        is_test = bool(TEST_RE.search(text))
+        if is_test and items and items[-1][0]:
+            items[-1] = (True, items[-1][1] + "\n\n" + text)
+        else:
+            items.append((is_test, text))
+
+    body = []
+    for is_test, text in items:
+        if is_test:
+            body.append("if connectos_run_tests; then\n( set +e\n" + text +
+                        "\n) || connectos_warn \"test step reported failures (see log)\"\nfi")
+        else:
+            body.append(text)
+
+    ov = os.path.join(overrides, f"{sid}.sh")
+    if os.path.exists(ov):
+        body = [open(ov).read().strip("\n")]
+        deviations.append(f"command body replaced by build/common/blfs/overrides/{sid}.sh")
+
+    seen = set()
+    with open(path, "w", newline="\n") as f:
+        f.write("# Generated by scripts/blfs-generate.py - do not edit by hand.\n")
+        f.write(f"# Source: BLFS {BLFS_VERSION}, section {sid}\n")
+        f.write(f"# Title:  {s['title']}\n")
+        f.write(f"# TARBALL={tarball}\n")
+        for url, md5 in sources:
+            if url in seen:
+                continue
+            seen.add(url)
+            f.write(f"# SOURCE={url}\n")
+            if md5:
+                f.write(f"# MD5={md5} {basename(url)}\n")
+        if group:
+            f.write(f"# WORKDIR=/sources/build-{sid}\n")
+        for d in dict.fromkeys(deviations):
+            f.write(f"# DEVIATION: {d}\n")
+        f.write("\nsource /connectos-build/config/common/blfs/blfs-env.sh\n\n")
+        f.write("\n\n".join(body) + "\n")
+
+
+if __name__ == "__main__":
+    main()

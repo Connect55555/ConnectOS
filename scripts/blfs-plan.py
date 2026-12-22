@@ -23,22 +23,42 @@ COMMON_TARGETS = [
     "mesa", "xwayland", "pipewire", "wireplumber", "NetworkManager", "network-manager-applet",
     "polkit", "accountsservice", "upower", "udisks2", "bluez", "cups", "fontconfig",
     "libinput", "power-profiles-daemon", "xdg-desktop-portal",
-    "firefox", "ffmpeg", "gstreamer10", "gst10-plugins-good", "sudo", "efibootmgr",
+    "ffmpeg", "gstreamer10", "gst10-plugins-good", "sudo", "efibootmgr",
     "dosfstools", "parted", "cryptsetup", "lvm2", "btrfs-progs", "ntfs-3g",
 ]
 EDITION_TARGETS = {
+    # Firefox is the KDE edition's browser; GNOME ships GNOME Web (epiphany).
+    # Kept out of the shared foundation so the GNOME build does not pay for it.
     "kde": ["plasma-build", "sddm", "kf6-frameworks", "konsole", "dolphin", "kate", "okular",
-            "gwenview", "ark", "breeze-icons"],
+            "gwenview", "ark", "breeze-icons", "firefox"],
     "gnome": ["gnome-shell", "gdm", "gnome-session", "gnome-control-center", "nautilus",
               "epiphany", "gnome-tweaks", "loupe", "evince", "file-roller",
-              "gnome-shell-extensions", "xdg-desktop-portal-gnome", "adwaita-icon-theme"],
+              "gnome-shell-extensions", "xdg-desktop-portal-gnome", "adwaita-icon-theme",
+              "gnome-terminal"],
 }
 # Not in BLFS 13.1: built from ConnectOS recipes (build/common/extras, build/<edition>).
 EXTRAS = {
-    "foundation": ["Inter font", "JetBrains Mono font", "Noto fonts", "linux-firmware",
-                   "Plymouth", "Flatpak", "Calamares installer"],
+    "foundation": ["Adwaita fonts (done)", "Inter font (done)", "JetBrains Mono font (done)",
+                   "Noto fonts", "linux-firmware", "Plymouth", "Flatpak", "Calamares installer"],
     "kde": ["Spectacle", "xdg-desktop-portal-kde"],
-    "gnome": ["Ptyxis (terminal)", "GNOME Text Editor"],
+    "gnome": ["GNOME Text Editor"],
+}
+
+
+# Dependencies ConnectOS does not follow, with the reason. Where the book lists
+# alternatives ("one of A, B or C", often at run time) the extractor sees them
+# all as dependencies; following them pulled the LXQt, Xfce and Qt stacks into
+# the GNOME edition. Applies to required and recommended edges.
+SKIP_EDGES = {
+    ("xdg-desktop-portal", "xdg-desktop-portal-lxqt"): "LXQt backend (alternative); editions add their own",
+    ("xdg-desktop-portal", "xdg-desktop-portal-wlr"): "wlroots backend (alternative); editions add their own",
+    ("xdg-desktop-portal", "xdg-desktop-portal-gnome"): "GNOME backend; added by the GNOME layer",
+    ("xdg-desktop-portal", "xdg-desktop-portal-gtk"): "GTK backend; added by the GNOME layer",
+    ("libportal", "xdg-desktop-portal-lxqt"): "LXQt backend (alternative); editions add their own",
+    ("libnotify", "notification-daemon"): "run-time alternative; GNOME Shell and Plasma show notifications",
+    ("libnotify", "xfce4-notifyd"): "run-time alternative; GNOME Shell and Plasma show notifications",
+    ("libnotify", "lxqt-notificationd"): "run-time alternative; GNOME Shell and Plasma show notifications",
+    ("poppler", "qt6"): "Qt bindings are only used by KDE's Okular; built in the KDE layer",
 }
 
 
@@ -58,7 +78,7 @@ def closure(targets, secs, missing):
             return
         state[sid] = "active"
         d = secs[sid]["deps"]
-        for dep in d["required"] + d["recommended"]:
+        for dep in [x for x in d["required"] + d["recommended"] if (sid, x) not in SKIP_EDGES]:
             visit(dep, path + [sid])
         state[sid] = "done"
         if sid not in seen:

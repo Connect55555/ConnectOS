@@ -18,7 +18,15 @@ connectos_run_tests() { [ "${CONNECTOS_RUN_TESTS:-0}" = 1 ]; }
 connectos_warn()      { echo "connectos: WARNING: $*" >&2; }
 
 tarball="$(sed -n 's/^# TARBALL=//p' "$recipe" | head -n1)"
+workdir="$(sed -n 's/^# WORKDIR=//p' "$recipe" | head -n1)"
 cd "$srcdir"
+
+# Recipes without one tarball (BLFS Xorg groups) get a fresh directory.
+if [ -n "$workdir" ]; then
+    rm -rf -- "$workdir"
+    mkdir -p -- "$workdir"
+    cd "$workdir"
+fi
 
 pkgdir=""
 if [ -n "$tarball" ]; then
@@ -44,4 +52,8 @@ echo "connectos: recipe $(basename "$recipe") done  $(date -u +%FT%TZ)"
 if [ -n "$pkgdir" ]; then
     cd "$srcdir"
     rm -rf -- "$pkgdir"
+fi
+if [ -n "$workdir" ]; then
+    cd "$srcdir"
+    rm -rf -- "$workdir"
 fi

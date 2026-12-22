@@ -14,6 +14,12 @@ import sys
 from html.parser import HTMLParser
 
 
+PART_TITLE = re.compile(
+    r"((Optional |Required )?Kernel Configuration|Configuring|Configuration Information|Config Files|"
+    r"Installation of |Command Explanations|Contents|Introduction to |"
+    r"Starting |Boot Script|Systemd Units?|Package Information|Additional Downloads)")
+
+
 class BLFSParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -66,6 +72,12 @@ class BLFSParser(HTMLParser):
             title = " ".join("".join(self.h2_text).split())
             if self.h_tag == "h3" and (not self.h2_id or re.fullmatch(r"id\d+", self.h2_id)):
                 return      # ordinary sub-heading ("Installation of X"): same package
+            # "Kernel Configuration", "Configuring X", "Installation of X" and
+            # similar sub-headings are parts of the current package even when
+            # they carry a named anchor (NetworkManager-kernel, fuse-config);
+            # splitting there detached X's installation commands from X.
+            if self.h_tag == "h3" and self.cur is not None and PART_TITLE.match(title):
+                return
             self.cur = {"id": self.h2_id, "title": title, "url": None, "md5": None, "patches": [],
                         "deps": {"required": [], "recommended": [], "optional": [], "runtime": []},
                         "blocks": []}
@@ -88,8 +100,18 @@ class BLFSParser(HTMLParser):
             elif text.startswith("Download MD5 sum:") and self.cur["md5"] is None:
                 m = re.search(r"[0-9a-f]{32}", text)
                 self.cur["md5"] = m.group(0) if m else None
-            elif text.startswith("Required patch") and self.li_links:
+            elif re.match(r"(Required|Recommended|Optional)\s+patch", text) and self.li_links:
+                # all kinds are recorded; the generator fetches the ones a
+                # package's commands actually apply
                 self.cur["patches"].append(self.li_links[0])
+            elif self.li_links:
+                # other additional downloads (documentation, data or helper
+                # tarballs such as glib2's gobject-introspection): recorded so
+                # the generator can fetch the ones the commands reference
+                for u in self.li_links:
+                    if re.search(r"\.(tar\.\w+|tgz|zip|patch(\.\w+)?|lock|gz|xz|bz2)$", u) \
+                            and u != self.cur["url"] and u not in self.cur["patches"]:
+                        self.cur["patches"].append(u)
             self.li_text = None
 
     def handle_data(self, data):

@@ -115,7 +115,7 @@ stage_sources() {
     || die "md5 mismatch in LFS sources"
   local r sum
   while IFS= read -r r; do
-    url="$(sed -n 's/^# SOURCE=//p' "$r")"; sum="$(sed -n 's/^# SHA256=//p' "$r")"
+    url="$(sed -n 's/^# SOURCE=//p' "$r" | head -n1)"; sum="$(sed -n 's/^# SHA256=\([0-9a-f]*\).*/\1/p' "$r" | head -n1)"
     [ -n "$url" ] && [ -n "$sum" ] || continue
     echo "$sum  $SOURCES_CACHE/${url##*/}" | sha256sum -c --quiet - || die "sha256 mismatch: ${url##*/} ($r)"
   done < <(grep -rl '^# SOURCE=' "$PROJECT/build" || true)
