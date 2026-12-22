@@ -24,22 +24,34 @@ for f in /boot/vmlinuz /boot/initrd.img /LiveOS/rootfs.sfs /boot/grub/grub.cfg \
   grep -qx "'$f'" <<<"$files" && pass "contains $f" || bad "missing $f"
 done
 
-# GPT with an EFI system partition (USB boot on UEFI machines)
+# EFI system partition (USB boot on UEFI machines). fdisk calls it
+# "EFI System" in a GPT and "EFI (FAT-12/16/32)" (type ef) in an MBR.
+# Outputs are captured before grepping: under pipefail, `cmd | grep -q`
+# fails when grep exits early and cmd gets SIGPIPE.
 if command -v fdisk >/dev/null; then
-  fdisk -l "$ISO" 2>/dev/null | grep -qi 'EFI System' && pass "GPT/MBR has an EFI System partition" \
-    || bad "no EFI System partition in the partition table"
+  parts="$(fdisk -l "$ISO" 2>/dev/null || true)"
+  if grep -qiE 'EFI System| ef +EFI' <<<"$parts"; then
+    pass "partition table has an EFI system partition"
+  else
+    bad "no EFI system partition in the partition table"
+  fi
 fi
 
 # squashfs payload is readable and holds an OS root
 tmp="$(mktemp -d)"
 xorriso -osirrox on -indev "$ISO" -extract /LiveOS/rootfs.sfs "$tmp/rootfs.sfs" >/dev/null 2>&1
-if unsquashfs -l "$tmp/rootfs.sfs" 2>/dev/null | grep -q 'squashfs-root/usr/lib/systemd/systemd$'; then
+if unsquashfs -l "$tmp/rootfs.sfs" > "$tmp/list" 2>/dev/null \
+   && grep -q 'squashfs-root/usr/lib/systemd/systemd$' "$tmp/list"; then
   pass "squashfs contains systemd"
 else
   bad "squashfs unreadable or missing /usr/lib/systemd/systemd"
 fi
-unsquashfs -cat "$tmp/rootfs.sfs" usr/lib/os-release 2>/dev/null | grep -q '^ID=connectos$' \
-  && pass "os-release identifies ConnectOS" || bad "os-release missing or not ConnectOS"
+if unsquashfs -cat "$tmp/rootfs.sfs" usr/lib/os-release > "$tmp/os-release" 2>/dev/null \
+   && grep -q '^ID=connectos$' "$tmp/os-release"; then
+  pass "os-release identifies ConnectOS"
+else
+  bad "os-release missing or not ConnectOS"
+fi
 rm -rf "$tmp"
 
 [ "$fail" = 0 ] && echo "verify-iso: OK" || echo "verify-iso: FAILED"
