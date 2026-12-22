@@ -3,6 +3,7 @@
 # Title:  8.74. Vim-9.2.1025
 # TARBALL=vim-9.2.1025.tar.gz
 # DEVIATION: install steps run with make -j1 (parallel install race)
+# DEVIATION: vim -c ':options'
 
 echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
 
@@ -46,5 +47,3 @@ endif
 
 " End /etc/vimrc
 EOF
-
-vim -c ':options'

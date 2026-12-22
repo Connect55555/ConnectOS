@@ -81,6 +81,8 @@ DROP_BLOCKS = {
 DROP_RE = re.compile(
     r"^(exec /usr/bin/bash --login|exec /bin/bash --login|passwd root|logout|exit|"
     r"su - lfs|chroot \"\$LFS\".*|"
+    # interactive demo at the end of Vim's section
+    r"vim -c ':options'|"
     # the book's illustrative commands that end in a literal "...",
     # e.g. GMP's 'ABI=32 ./configure ...' note for 32-bit hosts
     r".*\s\.\.\.)$"
