@@ -24,6 +24,14 @@ OVMF_CODE = ["/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd"]
 OVMF_VARS = ["/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/OVMF/OVMF_VARS.fd"]
 PROMPT = "CONNECTOS-TEST$ "
 
+# Terminal control sequences: OSC (e.g. systemd's "ESC ] 3008 ; ... ESC \"
+# shell-integration markers), CSI (cursor movement, colours) and lone ESCs.
+_ESC_RE = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-Z\\-_]")
+
+
+def strip_escapes(s):
+    return _ESC_RE.sub("", s)
+
 BASE_CHECKS = [
     ("os-release identifies ConnectOS", "grep -c '^ID=connectos$' /etc/os-release", r"^1$"),
     ("kernel is the ConnectOS kernel", "uname -r", r"connectos"),
@@ -117,17 +125,21 @@ class Serial:
         self.s.sendall(text.encode())
 
     def run(self, cmd, timeout=120):
-        marker = f"__END_{int(time.time()*1000)}__"
+        # The markers are written with an empty quote pair inside them, so
+        # they appear verbatim only in the command's *output*, never in the
+        # echoed command line (which the console may also mangle with
+        # line-editing escape codes).
+        tag = str(int(time.time() * 1000))
+        start, end_m = f"__START_{tag}__", f"__END_{tag}__"
         self.buf = ""
-        self.send(f"{cmd}; echo {marker}\n")
+        self.send(f'echo "__ST""ART_{tag}__"; {cmd}; echo "__E""ND_{tag}__"\n')
         end = time.time() + timeout
         while time.time() < end:
             self.read()
-            # the echoed command line also contains the marker: take the 2nd one
-            if self.buf.count(marker) >= 2:
-                out = self.buf.split(marker)[1]
-                out = out.split(PROMPT)[0] if PROMPT in out else out
-                return out.replace("\r", "").strip("\n").strip()
+            clean = strip_escapes(self.buf)
+            if end_m in clean and start in clean:
+                out = clean.split(start, 1)[1].split(end_m, 1)[0]
+                return out.replace("\r", "").strip()
         return None
 
 
