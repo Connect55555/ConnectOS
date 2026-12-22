@@ -156,6 +156,8 @@ run_recipe_dir() { # run_recipe_dir STAGE KIND DIR
     local log="$LOGDIR/$stage/$name.log" t0 rc
     t0=$(date +%s)
     info "[$stage] $name"
+    local attempt
+    for attempt in 1 2; do
     set +o errexit
     case "$kind" in
       host)
@@ -185,6 +187,19 @@ run_recipe_dir() { # run_recipe_dir STAGE KIND DIR
     esac
     rc=$?
     set -o errexit
+    # WSL corrects its clock in jumps. A backward jump during a build makes
+    # just-written files look newer than "now", and make/ninja then fail
+    # ("modification time ... in the future", "still dirty"). Such a failure
+    # says nothing about the recipe: retry it once from a clean unpack.
+    if [ "$rc" -ne 0 ] && [ "$attempt" = 1 ] && \
+       grep -qE 'modification time .* in the future|still dirty after|Clock skew detected' "$log"; then
+      warn "[$stage] $name hit a clock jump (see $log); retrying once"
+      cp "$log" "$log.clockskew"
+      sleep 15
+      continue
+    fi
+    break
+    done
     local dt=$(( $(date +%s) - t0 ))
     if [ "$rc" -ne 0 ]; then
       echo "$stage $name FAILED rc=$rc ${dt}s" >>"$STATEDIR/history"
