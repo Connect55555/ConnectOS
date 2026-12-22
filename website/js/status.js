@@ -9,10 +9,10 @@
  *   "planned"     not started
  */
 window.CONNECTOS_STATUS = {
-  updated: "2026-12-21",
+  updated: "2026-12-22",
   version: "0.1.0",
   codename: "Aurora",
-  phase: "Pre-alpha: building the core OS from source",
+  phase: "Pre-alpha: the core OS is built and its first test image boots in QEMU",
 
   stages: [
     { name: "Build foundation", state: "done",
@@ -21,12 +21,12 @@ window.CONNECTOS_STATUS = {
       detail: "ConnectOS's own binutils, GCC and glibc, built from source." },
     { name: "Temporary tools", state: "done",
       detail: "Utilities needed to enter the ConnectOS build environment." },
-    { name: "Core system", state: "progress",
-      detail: "The base system (glibc, GCC, systemd and about 80 other packages) is being compiled now." },
-    { name: "Kernel and boot", state: "written",
-      detail: "Linux kernel config, initramfs, live boot and GRUB for BIOS and UEFI are written; they run after the core system." },
-    { name: "Bootable test image", state: "planned",
-      detail: "A console-only ISO, tested in QEMU under BIOS and UEFI." },
+    { name: "Core system", state: "done",
+      detail: "The full base system (glibc 2.44, GCC 16.2, systemd 261 and about 80 other packages) is compiled from source, 1.5 GB." },
+    { name: "Kernel and boot", state: "done",
+      detail: "Linux 7.1.8-connectos, the ConnectOS initramfs and GRUB for BIOS and UEFI are built. Nine requested kernel options were not applied yet (Hyper-V, VirtualBox, Thunderbolt drivers)." },
+    { name: "Bootable test image", state: "progress",
+      detail: "A 391 MB console-only test ISO is built and passes all 13 image checks. It boots to a live login in QEMU (BIOS); the automated BIOS and UEFI test runs are being finished." },
     { name: "ConnectOS Glass", state: "written",
       detail: "Design tokens, Plasma and GNOME Shell themes, window decorations and mode switcher are generated; not yet run on a live desktop." },
     { name: "Branding", state: "written",
