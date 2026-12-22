@@ -2,6 +2,7 @@
 # Source: LFS 13.1-systemd, section ch-system-stripping
 # Title:  8.84. Stripping
 # TARBALL=
+# DEVIATION: final strip loop ignores non-ELF files (book: warnings are expected)
 
 save_usrlib="$(cd /usr/lib; ls ld-linux*[^g])
              libc.so.6
@@ -53,7 +54,7 @@ for i in $(find /usr/lib -type f -name \*.so* ! -name \*dbg) \
     case "$online_usrbin $online_usrlib $save_usrlib" in
         *$(basename $i)* )
             ;;
-        * ) strip --strip-unneeded $i
+        * ) strip --strip-unneeded $i || true
             ;;
     esac
 done

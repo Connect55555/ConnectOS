@@ -162,6 +162,15 @@ def main():
                 if k in block:
                     block = block.replace(k, v)
                     dropped.append(f"placeholder {k} set to {v}")
+            # The book's final strip loop also hits linker scripts and other
+            # non-ELF files; it says those "file format not recognized"
+            # warnings are expected. Tolerate them for that one command.
+            if sid == "ch-system-stripping":
+                new = block.replace("* ) strip --strip-unneeded $i\n",
+                                    "* ) strip --strip-unneeded $i || true\n")
+                if new != block:
+                    block = new
+                    dropped.append("final strip loop ignores non-ELF files (book: warnings are expected)")
             # glibc links helper programs (pldd, resolv tests) before libc.so
             # exists when built with -j12; reproduced twice, passes with -j1.
             if sid in SERIAL_BUILD:
