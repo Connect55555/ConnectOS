@@ -5,6 +5,15 @@
 # SOURCE=https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz
 # DEVIATION: left out block 'wget http://www.cacert.org/certs/root.crt &&': optional CAcert roots (not shipped by ConnectOS)
 # DEVIATION: left out block 'openssl x509 -in /etc/ssl/certs/Makebelieve_CA_Root.pem \': example of distrusting a made-up certificate authority
+# DEVIATION: command body replaced by build/common/blfs/overrides/make-ca.sh
+
+source /connectos-build/config/common/blfs/blfs-env.sh
+
+# ConnectOS override of the BLFS make-ca instructions.
+# DEVIATION: make-ca runs with --force. Without it, a rerun that finds an
+# up-to-date certdata.txt skips generating the store, so an earlier failed
+# run (p11-kit missing) left no CA bundle and every HTTPS download failed.
+# DEVIATION: the recipe fails unless the CA bundle and certs directory exist.
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -13,6 +22,10 @@ sed '/mktemp/s/-t //' -i make-ca
 make install &&
 install -vdm755 /etc/ssl/local
 
-/usr/sbin/make-ca -g
+/usr/sbin/make-ca -g --force
+
+test -s /etc/pki/tls/certs/ca-bundle.crt
+test -n "$(ls /etc/ssl/certs/*.pem 2>/dev/null | head -n1)"
+echo "connectos: CA bundle has $(grep -c 'BEGIN CERTIFICATE' /etc/pki/tls/certs/ca-bundle.crt) certificates"
 
 systemctl enable update-pki.timer
