@@ -68,6 +68,8 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
     (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
+    (re.compile(r"^ln -sv \$XORG_PREFIX/(lib|include|share)/X11 /usr/", re.M),
+     "XORG_PREFIX is /usr, so the book's /usr/X11 compatibility links would point at themselves"),
     (re.compile(r"wget http://www\.cacert\.org"), "optional CAcert roots (not shipped by ConnectOS)"),
     (re.compile(r"Makebelieve_CA_Root"), "example of distrusting a made-up certificate authority"),
     (re.compile(r"\bkadmin(\.local)?\b|\bkdb5_util\b|\bkinit\b"), "Kerberos server/realm setup for a site"),
@@ -250,7 +252,12 @@ def write_recipe(path, s, overrides):
             text = fix_group_fetch(text)
         if not text.strip():
             continue
-        is_test = bool(TEST_RE.search(text))
+        # Build options such as '-D tests=disabled' are not test steps, and a
+        # group build loop (the Xorg ones define do_test but run do_install)
+        # is a build step, never an optional test step.
+        probe = re.sub(r"-D\s*\S*tests?\S*|--(en|dis)able-tests?\S*", "", text)
+        is_test = bool(TEST_RE.search(probe)) and not (
+            re.search(r"^for package in", text, re.M) and MAIN_INSTALL_RE.search(text))
         if is_test and items and items[-1][0]:
             items[-1] = (True, items[-1][1] + "\n\n" + text)
         else:

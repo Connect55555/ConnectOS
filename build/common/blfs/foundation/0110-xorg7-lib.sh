@@ -70,6 +70,7 @@
 # DEVIATION: group tarballs are fetched beforehand and copied from /sources
 # DEVIATION: left out line 'bash -e' (interactive, host-specific or needs a running system)
 # DEVIATION: left out line 'exit' (interactive, host-specific or needs a running system)
+# DEVIATION: left out block 'ln -sv $XORG_PREFIX/lib/X11 /usr/lib/X11 &&': XORG_PREFIX is /usr, so the book's /usr/X11 compatibility links would point at themselves
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -126,6 +127,8 @@ export -f as_root
 if connectos_run_tests; then
 ( set +e
 grep -A9 summary *make_check.log
+) || connectos_warn "test step reported failures (see log)"
+fi
 
 for package in $(grep -v '^#' ../lib-7.md5 | awk '{print $2}')
 do
@@ -175,8 +178,3 @@ do
   rm -rf $packagedir
   as_root /sbin/ldconfig
 done
-) || connectos_warn "test step reported failures (see log)"
-fi
-
-ln -sv $XORG_PREFIX/lib/X11 /usr/lib/X11 &&
-ln -sv $XORG_PREFIX/include/X11 /usr/include/X11

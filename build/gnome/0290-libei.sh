@@ -7,14 +7,14 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-if connectos_run_tests; then
-( set +e
 mkdir build &&
 cd    build &&
 
 meson setup --prefix=/usr --buildtype=release -D tests=disabled &&
 ninja
 
+if connectos_run_tests; then
+( set +e
 meson configure -D tests=enabled &&
 ninja test
 ) || connectos_warn "test step reported failures (see log)"

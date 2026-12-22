@@ -7,11 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-if connectos_run_tests; then
-( set +e
 ./configure --prefix=/usr --disable-static --disable-tester &&
 make
-) || connectos_warn "test step reported failures (see log)"
-fi
 
 make install
