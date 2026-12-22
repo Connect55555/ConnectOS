@@ -52,7 +52,8 @@ TEST_RE = re.compile(
     r"(\b(make|ninja|meson)\b[^\n]*\b(check|test|tests|check-root|test-suite)\b|"
     r"\bctest\b|\bpytest\b|python3? -m pytest|unittest|testsuite|run[-_]tests?\b|"
     r"\bmake -k check\b|test_summary|\bxvfb-run\b|grep -A9 summary|"
-    r"\bsu tester\b|chown -R tester|\btester\b|\bcargo test\b|\bLC_ALL=C make check)"
+    r"\bsu tester\b|chown -R tester|\btester\b|\bcargo test\b|\bLC_ALL=C make check|"
+    r"x\.py test\b|\^test result:)"
 )
 
 # Lines that never run unattended.

@@ -69,11 +69,15 @@ export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 
 mkdir fake-git && ln -sv /usr/bin/false fake-git/git
 
+if connectos_run_tests; then
+( set +e
 PATH+=:$PWD/fake-git \
 ./x.py test --no-fail-fast | tee rustc-testlog
 
 grep '^test result:' rustc-testlog |
  awk '{sum1 += $4; sum2 += $6} END { print sum1 " passed; " sum2 " failed" }'
+) || connectos_warn "test step reported failures (see log)"
+fi
 
 ./x.py install
 
