@@ -5,6 +5,7 @@
 # SOURCE=https://ftpmirror.gnu.org/cpio/cpio-2.15.tar.bz2
 # MD5=3394d444ca1905ea56c94b628b706a0b cpio-2.15.tar.bz2
 # DEVIATION: left out block 'make -C doc pdf &&': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -m644 doc/cpio.{pdf,ps,dvi} \': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -27,6 +28,3 @@ install -v -m644    doc/html/* \
                     /usr/share/doc/cpio-2.15/html
 install -v -m644    doc/cpio.{html,txt} \
                     /usr/share/doc/cpio-2.15
-
-install -v -m644 doc/cpio.{pdf,ps,dvi} \
-                 /usr/share/doc/cpio-2.15

@@ -5,6 +5,7 @@
 # SOURCE=https://ftpmirror.gnu.org/parted/parted-3.7.tar.xz
 # MD5=b56ec0cf7bc89d61da1585f88fc8ef5e parted-3.7.tar.xz
 # DEVIATION: left out block 'cp build-aux/texinfo.tex doc               &&': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -m644 doc/FAT doc/API doc/parted.{pdf,ps,dvi} \': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -26,7 +27,4 @@ install -v -m755 -d /usr/share/doc/parted-3.7/html
 install -v -m644    doc/html/* \
                     /usr/share/doc/parted-3.7/html
 install -v -m644    doc/{FAT,API.md,parted.{txt,html}} \
-                    /usr/share/doc/parted-3.7
-
-install -v -m644 doc/FAT doc/API doc/parted.{pdf,ps,dvi} \
                     /usr/share/doc/parted-3.7

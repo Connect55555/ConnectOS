@@ -5,6 +5,7 @@
 # SOURCE=https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2
 # MD5=c6f1bf4bd2aaa79cd1635dcc070ba51a libassuan-3.0.2.tar.bz2
 # DEVIATION: left out block 'make -C doc pdf ps': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'install -v -m644  doc/assuan.{pdf,ps,dvi} \': installs the output of the optional documentation build left out above
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -24,6 +25,3 @@ install -v -m644 doc/assuan_nochunks.html \
                     /usr/share/doc/libassuan-3.0.2
 install -v -m644 doc/assuan.{txt,texi} \
                     /usr/share/doc/libassuan-3.0.2
-
-install -v -m644  doc/assuan.{pdf,ps,dvi} \
-                  /usr/share/doc/libassuan-3.0.2

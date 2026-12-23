@@ -126,7 +126,7 @@ DOC_RE = re.compile(
 MAIN_BUILD_RE = re.compile(r"\./configure|meson setup|cmake -[DB]|cmake \.\.")
 # Installing what such a documentation build produced (after the main install).
 DOC_OUTPUT_RE = re.compile(r"docs?/(build|_build|html|man|api|reference|doxygen)\b|doc/html|/html/?\s|\bhtml/\*|"
-                           r"\.(pdf|ps|dvi)\b|\bdoxygen\b|docs/[\w.-]+\.1\b")
+                           r"\.(pdf|ps|dvi)\b|\.\{[^}\s]*\b(?:pdf|ps|dvi)\b[^}\s]*\}|\bdoxygen\b|docs/[\w.-]+\.1\b")
 MAIN_INSTALL_RE = re.compile(r"\b(make|ninja|meson) (-C \S+ )?install\b(?!-)|\bpip3 install\b|cmake --install")
 
 PLACEHOLDER_RE = re.compile(r"(?<!include )(?<!include)<[A-Za-z][A-Za-z0-9_ -]*(?<!\.h)>")
