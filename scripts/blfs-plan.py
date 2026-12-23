@@ -36,6 +36,16 @@ EDITION_TARGETS = {
               "gnome-terminal",
               "bolt"],              # run-time dependency of gnome-control-center
 }
+# Applications on top of a finished edition, in the order they are built. A
+# layer of their own, so that adding one never renumbers or rebuilds the desktop.
+APP_TARGETS = {
+    "gnome": ["nano", "xdg-user-dirs", "gnome-system-monitor", "gnome-calculator", "baobab",
+              "gnome-logs", "gnome-disk-utility", "gucharmap", "gnome-weather", "gnome-maps",
+              "snapshot", "gst-plugins-rs", "gst10-libav", "showtime", "seahorse", "simple-scan",
+              # Firefox: not here yet. The book builds it with Mozilla's name and
+              # logo, which may not be distributed that way.
+              "vlc"],               # last: its window needs Qt, which takes long to build
+}
 # Not in BLFS 13.1: built from ConnectOS recipes (build/common/extras, build/<edition>).
 EXTRAS = {
     "foundation": ["Adwaita fonts (done)", "Inter font (done)", "JetBrains Mono font (done)",
@@ -175,6 +185,10 @@ def main():
     files = {"foundation": shared,
              "kde": [s for s in orders["kde"] if s not in set(shared)],
              "gnome": [s for s in orders["gnome"] if s not in set(shared)]}
+    for ed, tg in APP_TARGETS.items():
+        full, c = closure(COMMON_TARGETS + EDITION_TARGETS[ed] + tg, secs, missing)
+        cyc[ed] += [x for x in c if x not in cyc[ed]]
+        files[f"{ed}-apps"] = [s for s in full if s not in set(orders[ed])]
     for name, ids in files.items():
         with open(os.path.join(out, f"{name}.order"), "w", newline="\n") as f:
             for sid in ids:
@@ -192,6 +206,8 @@ def main():
         f.write("\nCommon targets: " + ", ".join(COMMON_TARGETS) + "\n")
         for ed, tg in EDITION_TARGETS.items():
             f.write(f"\n{ed} targets: " + ", ".join(tg) + "\n")
+        for ed, tg in APP_TARGETS.items():
+            f.write(f"\n{ed} applications: " + ", ".join(tg) + "\n")
         f.write("\nNot in BLFS, provided by ConnectOS recipes:\n")
         for layer, items in EXTRAS.items():
             f.write(f"- {layer}: " + ", ".join(items) + "\n")

@@ -21,7 +21,7 @@ def main():
     done = {m.name.removesuffix(".done") for d in sys.argv[3:] for m in pathlib.Path(d).rglob("*.done")}
     components, unknown = {}, []
     build = PROJECT / "build"
-    for d in (build / "common", build / edition):
+    for d in (build / "common", build / edition, build / f"{edition}-apps"):
         for recipe in sorted(d.rglob("*.sh")):
             if recipe.stem not in done or "overrides" in recipe.parts:
                 continue

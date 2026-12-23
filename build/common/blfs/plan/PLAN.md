@@ -8,6 +8,7 @@ in dependency order. Source: BLFS 13.1-systemd.
 | foundation | 263 |
 | kde | 93 |
 | gnome | 70 |
+| gnome-apps | 37 |
 
 KDE edition total: 356 packages; GNOME edition total: 333 packages.
 
@@ -16,6 +17,8 @@ Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-m
 kde targets: plasma-build, sddm, kf6-frameworks, konsole, dolphin, kate, okular, gwenview, ark, breeze-icons, firefox
 
 gnome targets: gnome-shell, gdm, gnome-session, gnome-control-center, nautilus, epiphany, gnome-tweaks, loupe, evince, file-roller, gnome-shell-extensions, xdg-desktop-portal-gnome, adwaita-icon-theme, gnome-terminal, bolt
+
+gnome applications: nano, xdg-user-dirs, gnome-system-monitor, gnome-calculator, baobab, gnome-logs, gnome-disk-utility, gucharmap, gnome-weather, gnome-maps, snapshot, gst-plugins-rs, gst10-libav, showtime, seahorse, simple-scan, vlc
 
 Not in BLFS, provided by ConnectOS recipes:
 - foundation: Adwaita fonts (done), Inter font (done), JetBrains Mono font (done), Noto fonts, linux-firmware, Plymouth, Flatpak, Calamares installer
@@ -27,23 +30,23 @@ Target or dependency ids not found in the book (fix the target list):
 - `polkit-agent`
 
 Dependency cycles in kde (broken at a recommended edge):
-- glib2 -> shared-mime-info -> glib2
-- xorg7-lib -> dbus -> xorg7-lib
-- gcr -> libsecret -> gnome-keyring -> gcr
-- gtk3 -> adwaita-icon-theme -> gtk3
 - make-ca -> p11-kit -> make-ca
+- glib2 -> shared-mime-info -> glib2
+- mesa -> libva -> mesa
+- mesa -> vulkan-loader -> mesa
+- gcr -> libsecret -> gnome-keyring -> gcr
 - graphviz -> gegl -> graphviz
 - glib2 -> desktop-file-utils -> glib2
-- mesa -> vulkan-loader -> mesa
-- mesa -> libva -> mesa
+- xorg7-lib -> dbus -> xorg7-lib
+- gtk3 -> adwaita-icon-theme -> gtk3
 
 Dependency cycles in gnome (broken at a recommended edge):
-- glib2 -> shared-mime-info -> glib2
-- xorg7-lib -> dbus -> xorg7-lib
-- gcr -> libsecret -> gnome-keyring -> gcr
-- gtk3 -> adwaita-icon-theme -> gtk3
 - make-ca -> p11-kit -> make-ca
+- glib2 -> shared-mime-info -> glib2
+- mesa -> libva -> mesa
+- mesa -> vulkan-loader -> mesa
+- gcr -> libsecret -> gnome-keyring -> gcr
 - graphviz -> gegl -> graphviz
 - glib2 -> desktop-file-utils -> glib2
-- mesa -> vulkan-loader -> mesa
-- mesa -> libva -> mesa
+- xorg7-lib -> dbus -> xorg7-lib
+- gtk3 -> adwaita-icon-theme -> gtk3

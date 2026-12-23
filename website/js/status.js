@@ -34,7 +34,7 @@ window.CONNECTOS_STATUS = {
     { name: "KDE Plasma edition", state: "planned",
       detail: "Recipes generated from Beyond Linux From Scratch (352 packages, sharing the desktop foundation with GNOME). Not built yet; follows the GNOME edition." },
     { name: "GNOME edition", state: "done",
-      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. Firefox, VLC, a text editor and a system monitor are still missing." },
+      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. The next image gets more applications: a text editor, system monitor, calculator, clocks, video player, VLC and others are being built now. They are not in the beta." },
     { name: "Graphical installer", state: "planned",
       detail: "Calamares with ConnectOS branding (branding written, installer not built yet)." },
     { name: "Package manager (cpkg)", state: "done",

@@ -38,6 +38,7 @@ PATCH_BASE = "https://www.linuxfromscratch.org/patches/blfs/13.1/"
 LAYER_DIRS = {
     "foundation": "build/common/blfs/foundation",
     "gnome": "build/gnome",
+    "gnome-apps": "build/gnome-apps",
     "kde": "build/kde",
 }
 
@@ -91,7 +92,7 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
                           r"|^\s*ldapsearch -x\b[^&\\]*$")
 
 # Memory one compiler may need, in GB, for packages with very large C++ files.
-HEAVY = {"webkitgtk": 4, "spidermonkey": 2, "qt6": 2}
+HEAVY = {"webkitgtk": 4, "spidermonkey": 2, "qt6": 2, "nodejs": 2}
 
 # Long builds that go on where they stopped, once this file exists. Only for
 # recipes that change nothing in the source tree before building.

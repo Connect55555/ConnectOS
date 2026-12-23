@@ -7,6 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+connectos_limit_jobs 2
+
 ./configure --prefix=/usr          \
             --shared-brotli        \
             --shared-cares         \

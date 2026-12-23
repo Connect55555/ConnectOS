@@ -1,0 +1,37 @@
+nano	Nano-9.2	https://www.nano-editor.org/dist/v9/nano-9.2.tar.xz
+xdg-user-dirs	Xdg-user-dirs-0.20	https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/archive/v0.20/xdg-user-dirs-v0.20.tar.gz
+libsigc3	libsigc++-3.6.0	https://download.gnome.org/sources/libsigc++/3.6/libsigc++-3.6.0.tar.xz
+cairomm-1.16	libcairomm-1.16 (cairomm-1.18.1)	https://www.cairographics.org/releases/cairomm-1.18.1.tar.xz
+glibmm2	GLibmm-2.88.1	https://download.gnome.org/sources/glibmm/2.88/glibmm-2.88.1.tar.xz
+pangomm2	Pangomm-2.56.2	https://download.gnome.org/sources/pangomm/2.56/pangomm-2.56.2.tar.xz
+gtkmm4	Gtkmm-4.22.0	https://download.gnome.org/sources/gtkmm/4.22/gtkmm-4.22.0.tar.xz
+gnome-system-monitor	gnome-system-monitor-50.0	https://download.gnome.org/sources/gnome-system-monitor/50/gnome-system-monitor-50.0.tar.xz
+gtksourceview5	gtksourceview5-5.20.0	https://download.gnome.org/sources/gtksourceview/5.20/gtksourceview-5.20.0.tar.xz
+libgee	libgee-0.20.8	https://download.gnome.org/sources/libgee/0.20/libgee-0.20.8.tar.xz
+gnome-calculator	gnome-calculator-50.0	https://download.gnome.org/sources/gnome-calculator/50/gnome-calculator-50.0.tar.xz
+baobab	Baobab-50.0	https://download.gnome.org/sources/baobab/50/baobab-50.0.tar.xz
+gnome-logs	gnome-logs-45.0	https://download.gnome.org/sources/gnome-logs/45/gnome-logs-45.0.tar.xz
+gnome-disk-utility	gnome-disk-utility-46.1	https://download.gnome.org/sources/gnome-disk-utility/46/gnome-disk-utility-46.1.tar.xz
+gucharmap	Gucharmap-17.0.2	https://gitlab.gnome.org/GNOME/gucharmap/-/archive/17.0.2/gucharmap-17.0.2.tar.bz2
+gnome-weather	gnome-weather-48.0	https://download.gnome.org/sources/gnome-weather/48/gnome-weather-48.0.tar.xz
+abseil-cpp	Abseil-cpp-20260526.0	https://github.com/abseil/abseil-cpp/releases/download/20260526.0/abseil-cpp-20260526.0.tar.gz
+protobuf	Protobuf-35.1	https://github.com/protocolbuffers/protobuf/releases/download/v35.1/protobuf-35.1.tar.gz
+protobuf-c	Protobuf-c-1.5.2	https://github.com/protobuf-c/protobuf-c/releases/download/v1.5.2/protobuf-c-1.5.2.tar.gz
+libshumate	libshumate-1.6.3	https://download.gnome.org/sources/libshumate/1.6/libshumate-1.6.3.tar.xz
+gnome-maps	gnome-maps-50.4	https://download.gnome.org/sources/gnome-maps/50/gnome-maps-50.4.tar.xz
+snapshot	Snapshot-50.0	https://download.gnome.org/sources/snapshot/50/snapshot-50.0.tar.xz
+git	Git-2.55.0	https://www.kernel.org/pub/software/scm/git/git-2.55.0.tar.xz
+gst-plugins-rs	gst-plugins-rs-1.28.6	https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/archive/gstreamer-1.28.6/gst-plugins-rs-gstreamer-1.28.6.tar.gz
+gst10-libav	gst-libav-1.28.6	https://gstreamer.freedesktop.org/src/gst-libav/gst-libav-1.28.6.tar.xz
+showtime	Showtime-49.1	https://download.gnome.org/sources/showtime/49/showtime-49.1.tar.xz
+seahorse	Seahorse-47.0.1	https://download.gnome.org/sources/seahorse/47/seahorse-47.0.1.tar.xz
+sane	SANE-1.4.0	https://anduin.linuxfromscratch.org/BLFS/sane/sane-backends-1.4.0.tar.gz
+simple-scan	Simple-scan-50.0	https://download.gnome.org/sources/simple-scan/50/simple-scan-50.0.tar.xz
+liba52	Liba52-0.8.0	https://distfiles.adelielinux.org/source/a52dec/a52dec-0.8.0.tar.gz
+libmad	libmad-0.15.1b	https://downloads.sourceforge.net/mad/libmad-0.15.1b.tar.gz
+double-conversion	Double-conversion-3.4.0	https://github.com/google/double-conversion/archive/v3.4.0/double-conversion-3.4.0.tar.gz
+jasper	jasper-4.2.9	https://github.com/jasper-software/jasper/archive/version-4.2.9/jasper-version-4.2.9.tar.gz
+libmng	libmng-2.0.3	https://downloads.sourceforge.net/libmng/libmng-2.0.3.tar.xz
+xcb-utilities	XCB Utilities	https://xorg.freedesktop.org/archive/individual/lib/
+qt6	Qt-6.11.2	https://download.qt.io/archive/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz
+vlc	VLC-3.0.23	https://download.videolan.org/vlc/3.0.23/vlc-3.0.23.tar.xz

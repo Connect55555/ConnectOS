@@ -8,6 +8,7 @@
 #   2. foundation BLFS desktop foundation recipes   build/common/blfs/foundation/*.sh
 #   3. extras     ConnectOS packages not in BLFS    build/common/extras/*.sh
 #   4. desktop    edition recipes                   build/<ed>/*.sh
+#      apps       applications                      build/<ed>-apps/*.sh
 #   5. branding   ConnectOS Glass + branding assets (branding/build-branding.sh)
 #   6. config     edition defaults from config/<ed>
 # Only when all steps succeed is the edition marked complete; make-iso.sh
@@ -51,6 +52,7 @@ run_layer() {   # run_layer STEP RECIPE-DIR(relative to build/)
 run_layer foundation common/blfs/foundation
 run_layer extras     common/extras
 run_layer desktop    "$ED"
+if [ -d "$PROJECT/build/$ED-apps" ]; then run_layer apps "$ED-apps"; fi
 
 if ! done_step branding; then
   info "[$ED] installing ConnectOS branding"

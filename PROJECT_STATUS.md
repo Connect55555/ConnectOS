@@ -33,6 +33,13 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | System monitor | missing | not built |
 | ConnectOS Software Installer and Updater | not written | not written |
 
+Recipes for nano, GNOME Text Editor, System Monitor, VLC and about ten more
+GNOME applications are written (`build/gnome-apps`) and being built. They are
+not in the published beta.
+
+Firefox waits for a decision: a copy built by ConnectOS may not be distributed
+with Mozilla's name and logo without its permission.
+
 ## Known limits
 
 * Only tested in QEMU/KVM. Real hardware is untested.
