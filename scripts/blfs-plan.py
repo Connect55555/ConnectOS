@@ -71,7 +71,8 @@ EXTRA_EDGES = {
     ("cairo", "harfbuzz"): "the book: cairo is built after harfbuzz",
     ("pango", "harfbuzz"): "required by pango's build",
     ("NetworkManager", "polkit"): "listed as run time, but its build looks for polkit too",
-    ("glycin", "gdk-pixbuf"): "its SVG loader links to gdk-pixbuf",
+    ("accountsservice", "json-c"): "required by its meson.build; missing from the book's list",
+    ("glycin", "gdk-pixbuf"):"its SVG loader links to gdk-pixbuf",
     ("libcanberra", "gtk3"): "gdm needs libcanberra built after gtk3 (its GTK module)",
 }
 
