@@ -19,4 +19,16 @@ export SHELL=/bin/bash
 if [ -d /opt/rustc/bin ] && [[ ":$PATH:" != *:/opt/rustc/bin:* ]]; then
   export PATH="$PATH:/opt/rustc/bin"
 fi
+# Path helpers used by /etc/profile.d scripts: NAME DIR [VARIABLE], default PATH
+pathremove() {
+  _pv=${2:-PATH}; _pn=; eval "_po=\${$_pv-}:"
+  while [ -n "$_po" ]; do
+    _pd=${_po%%:*}; _po=${_po#*:}
+    if [ -n "$_pd" ] && [ "$_pd" != "$1" ]; then _pn=${_pn:+$_pn:}$_pd; fi
+  done
+  eval "export $_pv=\$_pn"
+  unset _pv _pn _po _pd
+}
+pathprepend() { pathremove "$1" "${2:-PATH}"; eval "export ${2:-PATH}=\$1\${${2:-PATH}:+:\$${2:-PATH}}"; }
+pathappend()  { pathremove "$1" "${2:-PATH}"; eval "export ${2:-PATH}=\${${2:-PATH}:+\$${2:-PATH}:}\$1"; }
 true
