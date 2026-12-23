@@ -269,7 +269,8 @@ def write_recipe(path, s, overrides):
         # group build loop (the Xorg ones define do_test but run do_install)
         # is a build step, never an optional test step.
         probe = re.sub(r"-D\s*\S*tests?\S*|--(en|dis)able-tests?\S*", "", text)
-        is_test = bool(TEST_RE.search(probe)) and not (
+        # An 'install' command is never a test (cargo-c installs 'cargo-ctest').
+        is_test = bool(TEST_RE.search(probe)) and not re.match(r"\s*install\s", text) and not (
             re.search(r"^for package in", text, re.M) and MAIN_INSTALL_RE.search(text))
         if is_test and items and items[-1][0]:
             items[-1] = (True, items[-1][1] + "\n\n" + text)

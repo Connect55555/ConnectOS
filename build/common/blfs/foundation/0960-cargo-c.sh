@@ -16,10 +16,6 @@ export LIBSQLITE3_SYS_USE_PKG_CONFIG=1 &&
 
 cargo build --release
 
-if connectos_run_tests; then
-( set +e
 install -vm755 target/release/cargo-{capi,cbuild,cinstall,ctest} /usr/bin/
-) || connectos_warn "test step reported failures (see log)"
-fi
 
 unset LIB{SSH2,SQLITE3}_SYS_USE_PKG_CONFIG
