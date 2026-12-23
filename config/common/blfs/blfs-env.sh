@@ -11,6 +11,15 @@ export QT6PREFIX=/usr
 export QT6DIR=/usr
 export KF6_PREFIX=/usr
 
+# MAKEFLAGS asks for parallel jobs. The book's install commands expect one job
+# at a time, and some packages (slang) break when their install runs parallel.
+make() {
+  case " $*" in
+    *" install"*) command make -j1 "$@" ;;
+    *)            command make "$@" ;;
+  esac
+}
+
 # The book is written for an interactive login shell.
 export LANG=${LANG:-en_US.UTF-8}
 export SHELL=/bin/bash
