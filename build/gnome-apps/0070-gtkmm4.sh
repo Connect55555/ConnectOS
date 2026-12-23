@@ -4,6 +4,7 @@
 # TARBALL=gtkmm-4.22.0.tar.xz
 # SOURCE=https://download.gnome.org/sources/gtkmm/4.22/gtkmm-4.22.0.tar.xz
 # MD5=a1c76be0b7cd6156b269832e6a0bc660 gtkmm-4.22.0.tar.xz
+# DEVIATION: left out block 'mv -v /usr/share/doc/gtkmm-4.0 /usr/share/doc/gtkmm-4.22.0': moves a manual that is not built (needs Doxygen)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,5 +15,3 @@ meson setup --prefix=/usr --buildtype=release ..
 ninja
 
 ninja install
-
-mv -v /usr/share/doc/gtkmm-4.0 /usr/share/doc/gtkmm-4.22.0

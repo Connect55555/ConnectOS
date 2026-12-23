@@ -8,42 +8,16 @@
 # SOURCE=https://www.kernel.org/pub/software/scm/git/git-manpages-2.55.0.tar.xz
 # DEVIATION: left out block 'make html': optional documentation build (needs doc tools ConnectOS does not ship)
 # DEVIATION: left out block 'make man': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: command body replaced by build/common/blfs/overrides/git.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+# The ready-made manual pages instead of building them, and no HTML manual.
 ./configure --prefix=/usr                   \
             --with-gitconfig=/etc/gitconfig \
             --with-python=python3           \
             --with-libpcre2
 make
-
 make perllibdir=/usr/lib/perl5/5.44/site_perl install
-
-make install-man
-
-make htmldir=/usr/share/doc/git-2.55.0 install-html
-
 tar -xf ../git-manpages-2.55.0.tar.xz \
     -C /usr/share/man --no-same-owner --no-overwrite-dir
-
-mkdir -vp   /usr/share/doc/git-2.55.0
-tar   -xf   ../git-htmldocs-2.55.0.tar.xz \
-      -C    /usr/share/doc/git-2.55.0 --no-same-owner --no-overwrite-dir
-
-find        /usr/share/doc/git-2.55.0 -type d -exec chmod 755 {} \;
-find        /usr/share/doc/git-2.55.0 -type f -exec chmod 644 {} \;
-
-mkdir -vp /usr/share/doc/git-2.55.0/man-pages/{html,text}
-mv        /usr/share/doc/git-2.55.0/{git*.adoc,man-pages/text}
-mv        /usr/share/doc/git-2.55.0/{git*.,index.,man-pages/}html
-
-mkdir -vp /usr/share/doc/git-2.55.0/technical/{html,text}
-mv        /usr/share/doc/git-2.55.0/technical/{*.adoc,text}
-mv        /usr/share/doc/git-2.55.0/technical/{*.,}html
-
-mkdir -vp /usr/share/doc/git-2.55.0/howto/{html,text}
-mv        /usr/share/doc/git-2.55.0/howto/{*.adoc,text}
-mv        /usr/share/doc/git-2.55.0/howto/{*.,}html
-
-sed -i '/^<a href=/s|howto/|&html/|' /usr/share/doc/git-2.55.0/howto-index.html
-sed -i '/^\* link:/s|howto/|&html/|' /usr/share/doc/git-2.55.0/howto-index.adoc
