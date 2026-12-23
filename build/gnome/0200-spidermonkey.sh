@@ -8,6 +8,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+connectos_limit_jobs 2
+
 patch -Np1 -i ../spidermonkey-140.14.0-python_3.14_fixes-1.patch
 
 mountpoint -q /dev/shm || mount -t tmpfs devshm /dev/shm

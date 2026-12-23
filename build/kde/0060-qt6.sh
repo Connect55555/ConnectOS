@@ -7,6 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+connectos_limit_jobs 2
+
 export QT6PREFIX=/opt/qt6
 
 mkdir -pv /opt/qt-6.11.2

@@ -4,34 +4,18 @@
 # TARBALL=webkitgtk-2.52.5.tar.xz
 # SOURCE=https://webkitgtk.org/releases/webkitgtk-2.52.5.tar.xz
 # MD5=84bddd5381f3a518c7caac66ad98646e webkitgtk-2.52.5.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/webkitgtk.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+connectos_limit_jobs 2
+
+# Override: the book builds WebKitGTK twice, for GTK 3 (webkit2gtk-4.1) and
+# GTK 4 (webkitgtk-6.0). Everything ConnectOS ships uses the GTK 4 one, so only
+# that is built (evolution-data-server's GTK 3 sign-in window is switched off).
+# The options are the book's.
 mkdir -vp build
 cd        build
-
-cmake -D CMAKE_BUILD_TYPE=Release     \
-      -D CMAKE_INSTALL_PREFIX=/usr    \
-      -D CMAKE_SKIP_INSTALL_RPATH=ON  \
-      -D PORT=GTK                     \
-      -D LIB_INSTALL_DIR=/usr/lib     \
-      -D USE_LIBBACKTRACE=OFF         \
-      -D USE_LIBHYPHEN=OFF            \
-      -D ENABLE_GAMEPAD=OFF           \
-      -D ENABLE_MINIBROWSER=ON        \
-      -D ENABLE_DOCUMENTATION=OFF     \
-      -D ENABLE_WEBDRIVER=OFF         \
-      -D USE_WOFF2=OFF                \
-      -D USE_GTK4=OFF                 \
-      -D ENABLE_BUBBLEWRAP_SANDBOX=ON \
-      -D USE_SYSPROF_CAPTURE=NO       \
-      -D ENABLE_SPEECH_SYNTHESIS=OFF  \
-      -W no-author -G Ninja ..
-ninja
-
-ninja install
-
-rm -rf * .[^.]*
 
 cmake -D CMAKE_BUILD_TYPE=Release         \
       -D CMAKE_INSTALL_PREFIX=/usr        \
@@ -52,6 +36,3 @@ cmake -D CMAKE_BUILD_TYPE=Release         \
 ninja
 
 ninja install
-
-install -vdm755 /usr/share/gtk-doc/html
-cp -rv ../Documentation/* /usr/share/gtk-doc/html

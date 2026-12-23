@@ -4,6 +4,7 @@
 # TARBALL=evolution-data-server-3.60.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/evolution-data-server/3.60/evolution-data-server-3.60.2.tar.xz
 # MD5=933c4804d9d2ba99f93fc26005282a3f evolution-data-server-3.60.2.tar.xz
+# DEVIATION: '-D WITH_LIBDB=OFF \' -> '-D WITH_LIBDB=OFF -D ENABLE_OAUTH2_WEBKITGTK=OFF \': sign-in window for GTK 3 programs; needs the GTK 3 WebKitGTK, which is not built
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,6 +20,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D ENABLE_INTROSPECTION=ON   \
       -D ENABLE_GTK_DOC=OFF        \
       -D WITH_LIBDB=OFF            \
+      -D ENABLE_OAUTH2_WEBKITGTK=OFF \
       -W no-author -G Ninja ..
 ninja
 

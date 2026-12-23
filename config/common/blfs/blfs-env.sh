@@ -20,6 +20,21 @@ make() {
   esac
 }
 
+# connectos_limit_jobs GB: allow one compiler per GB gigabytes of memory, for
+# packages whose C++ would otherwise use up the build computer's memory
+# (ninja starts two more jobs than there are processors).
+connectos_limit_jobs() {
+  local mem cpus n
+  mem=$(awk '/^MemTotal:/ { print int($2 / 1048576 + 0.5) }' /proc/meminfo)
+  cpus=$(nproc)
+  n=$((mem / $1))
+  if [ "$n" -lt 1 ]; then n=1; fi
+  if [ "$n" -gt "$cpus" ]; then n=$cpus; fi
+  export MAKEFLAGS="-j$n" CONNECTOS_NINJA_JOBS=$n
+  echo "connectos: $n parallel jobs (${mem} GB of memory, $1 GB each)"
+}
+ninja() { command ninja ${CONNECTOS_NINJA_JOBS:+-j$CONNECTOS_NINJA_JOBS} "$@"; }
+
 # The book is written for an interactive login shell.
 export LANG=${LANG:-en_US.UTF-8}
 export SHELL=/bin/bash

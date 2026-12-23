@@ -64,6 +64,9 @@ SUBST = {
                  "-D ENABLE_QT5=OFF             \\\n"
                  "      $([ -d /usr/lib/cmake/Qt6Core ] || echo -D ENABLE_QT6=OFF) \\",
                  "Qt bindings only where Qt is installed (KDE edition)")],
+    "evolution-data-server": [("-D WITH_LIBDB=OFF            \\",
+                               "-D WITH_LIBDB=OFF            \\\n      -D ENABLE_OAUTH2_WEBKITGTK=OFF \\",
+                               "sign-in window for GTK 3 programs; needs the GTK 3 WebKitGTK, which is not built")],
     "samba": [("PYTHON=$PWD/pyvenv/bin/python3             \\\n", "",
                "the Python environment is only for the self-tests, which are not run"),
               ("    --enable-selftest                      \\\n", "", "self-tests are not run")],
@@ -82,6 +85,9 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
                           r"|^\s*systemctl (start|stop|restart|reload|status)\b[^&\\]*$"
                           # querying a server the previous line would have started
                           r"|^\s*ldapsearch -x\b[^&\\]*$")
+
+# Memory one compiler may need, in GB, for packages with very large C++ files.
+HEAVY = {"webkitgtk": 2, "spidermonkey": 2, "qt6": 2}
 
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
@@ -372,6 +378,8 @@ def write_recipe(path, s, overrides):
         for d in dict.fromkeys(deviations):
             f.write(f"# DEVIATION: {d}\n")
         f.write("\nsource /connectos-build/config/common/blfs/blfs-env.sh\n\n")
+        if sid in HEAVY:
+            f.write(f"connectos_limit_jobs {HEAVY[sid]}\n\n")
         f.write("\n\n".join(body) + "\n")
 
 
