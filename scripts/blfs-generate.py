@@ -69,6 +69,8 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
     (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
+    (re.compile(r"\bwpa_passphrase SSID\b|systemctl enable wpa_supplicant@"),
+     "example network for one interface; NetworkManager runs wpa_supplicant"),
     (re.compile(r"^ln -sv \$XORG_PREFIX/(lib|include|share)/X11 /usr/", re.M),
      "XORG_PREFIX is /usr, so the book's /usr/X11 compatibility links would point at themselves"),
     (re.compile(r"wget http://www\.cacert\.org"), "optional CAcert roots (not shipped by ConnectOS)"),

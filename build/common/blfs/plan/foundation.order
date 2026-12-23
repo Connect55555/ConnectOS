@@ -75,6 +75,8 @@ libjpeg	libjpeg-turbo-3.2.0	https://github.com/libjpeg-turbo/libjpeg-turbo/relea
 libogg	libogg-1.3.6	https://downloads.xiph.org/releases/ogg/libogg-1.3.6.tar.xz
 libvorbis	libvorbis-1.3.7	https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz
 fribidi	FriBidi-1.0.16	https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz
+graphite2	Graphite2-1.3.14	https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz
+harfbuzz	harfBuzz-14.3.1	https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz
 cairo	Cairo-1.18.4	https://www.cairographics.org/releases/cairo-1.18.4.tar.xz
 pango	Pango-1.58.2	https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz
 gst10-plugins-base	gst-plugins-base-1.28.6	https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.6.tar.xz
@@ -199,8 +201,6 @@ openjpeg2	OpenJPEG-2.5.4	https://github.com/uclouvain/openjpeg/archive/v2.5.4/op
 gs	ghostscript-10.07.1	https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10071/ghostscript-10.07.1.tar.xz
 x-window-system	Chapter 24. Graphical Environments	-
 freeglut	Freeglut-3.8.0	https://downloads.sourceforge.net/freeglut/freeglut-3.8.0.tar.gz
-graphite2	Graphite2-1.3.14	https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz
-harfbuzz	harfBuzz-14.3.1	https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz
 mupdf	MuPDF-1.26.12	https://www.mupdf.com/downloads/archive/mupdf-1.26.12-source.tar.gz
 pdfio	pdfio-1.6.4	https://github.com/michaelrsweet/pdfio/releases/download/v1.6.4/pdfio-1.6.4.tar.gz
 which	Which-2.25 and Alternatives	https://ftpmirror.gnu.org/which/which-2.25.tar.gz
@@ -241,6 +241,8 @@ parted	parted-3.7	https://ftpmirror.gnu.org/parted/parted-3.7.tar.xz
 lzo	LZO-2.10	https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz
 btrfs-progs	btrfs-progs-7.1	https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs/btrfs-progs-v7.1.tar.xz
 ntfs-3g	ntfs-3g-2026.7.7	https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz
+libnl	libnl-3.12.0	https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz
+wpa_supplicant	wpa_supplicant-2.12	https://w1.fi/releases/wpa_supplicant-2.12.tar.gz
 libwebp	libwebp-1.6.0	https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
 intltool	Intltool-0.51.0	http://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
 sound-theme-freedesktop	sound-theme-freedesktop-0.8	https://people.freedesktop.org/~mccann/dist/sound-theme-freedesktop-0.8.tar.bz2
@@ -250,6 +252,7 @@ libdisplay-info	libdisplay-info-0.4.0	https://gitlab.freedesktop.org/emersion/li
 libavif	libavif-1.4.2	https://github.com/AOMediaCodec/libavif/archive/v1.4.2/libavif-1.4.2.tar.gz
 sassc	sassc-3.6.2	https://github.com/sass/sassc/archive/3.6.2/sassc-3.6.2.tar.gz
 xkeyboard-config	XKeyboardConfig-2.48	https://www.x.org/pub/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz
+bolt	bolt-0.9.11	https://gitlab.freedesktop.org/bolt/bolt/-/archive/0.9.11/bolt-0.9.11.tar.gz
 libwacom	libwacom-2.19.1	https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.19.1/libwacom-2.19.1.tar.xz
 inih	inih-62	https://github.com/benhoyt/inih/archive/r62/inih-r62.tar.gz
 exiv2	Exiv2-0.28.8	https://github.com/Exiv2/exiv2/archive/v0.28.8/exiv2-0.28.8.tar.gz

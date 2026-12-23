@@ -37,7 +37,6 @@ kf6-frameworks	Building KDE Frameworks 6.29.0 (KF6)	https://download.kde.org/sta
 kirigami-addons	kirigami-addons-1.13.1	https://download.kde.org/stable/kirigami-addons/kirigami-addons-1.13.1.tar.xz
 kquickimageeditor	kquickimageeditor-0.6.2.1	https://github.com/KDE/kquickimageeditor/archive/v0.6.2.1/kquickimageeditor-0.6.2.1.tar.gz
 libqalculate	libqalculate-5.12.0	https://github.com/Qalculate/libqalculate/releases/download/v5.12.0/libqalculate-5.12.0.tar.gz
-libnl	libnl-3.12.0	https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz
 xine-lib	xine-lib-1.2.13	https://downloads.sourceforge.net/xine/xine-lib-1.2.13.tar.xz
 opencv	opencv-4.13.0	https://github.com/opencv/opencv/archive/4.13.0/opencv-4.13.0.tar.gz
 phonon	Phonon-4.12.0	https://download.kde.org/stable/phonon/4.12.0/phonon-4.12.0.tar.xz
@@ -50,7 +49,6 @@ tesseract	tesseract-5.5.3	https://github.com/tesseract-ocr/tesseract/archive/5.5
 xdotool	xdotool-4.20260303.1	https://github.com/jordansissel/xdotool/archive/v4.20260303.1/xdotool-4.20260303.1.tar.gz
 xorg-server	Xorg-Server-21.1.24	https://www.x.org/pub/individual/xserver/xorg-server-21.1.24.tar.xz
 xorg-evdev-driver	Xorg Evdev Driver-2.11.0	https://www.x.org/pub/individual/driver/xf86-input-evdev-2.11.0.tar.xz
-bolt	bolt-0.9.11	https://gitlab.freedesktop.org/bolt/bolt/-/archive/0.9.11/bolt-0.9.11.tar.gz
 libpcap	libpcap-1.10.6	https://www.tcpdump.org/release/libpcap-1.10.6.tar.gz
 xorg-wacom-driver	Xorg Wacom Driver-1.2.4	https://github.com/linuxwacom/xf86-input-wacom/releases/download/xf86-input-wacom-1.2.4/xf86-input-wacom-1.2.4.tar.bz2
 lm_sensors	lm-sensors-3-6-2	https://github.com/hramrach/lm-sensors/archive/V3-6-2/lm-sensors-3-6-2.tar.gz

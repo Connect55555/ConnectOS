@@ -5,17 +5,17 @@ in dependency order. Source: BLFS 13.1-systemd.
 
 | layer | packages |
 |---|---|
-| foundation | 259 |
-| kde | 95 |
+| foundation | 262 |
+| kde | 93 |
 | gnome | 70 |
 
-KDE edition total: 354 packages; GNOME edition total: 329 packages.
+KDE edition total: 355 packages; GNOME edition total: 332 packages.
 
-Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g
+Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g, wpa_supplicant
 
 kde targets: plasma-build, sddm, kf6-frameworks, konsole, dolphin, kate, okular, gwenview, ark, breeze-icons, firefox
 
-gnome targets: gnome-shell, gdm, gnome-session, gnome-control-center, nautilus, epiphany, gnome-tweaks, loupe, evince, file-roller, gnome-shell-extensions, xdg-desktop-portal-gnome, adwaita-icon-theme, gnome-terminal
+gnome targets: gnome-shell, gdm, gnome-session, gnome-control-center, nautilus, epiphany, gnome-tweaks, loupe, evince, file-roller, gnome-shell-extensions, xdg-desktop-portal-gnome, adwaita-icon-theme, gnome-terminal, bolt
 
 Not in BLFS, provided by ConnectOS recipes:
 - foundation: Adwaita fonts (done), Inter font (done), JetBrains Mono font (done), Noto fonts, linux-firmware, Plymouth, Flatpak, Calamares installer
@@ -27,23 +27,23 @@ Target or dependency ids not found in the book (fix the target list):
 - `polkit-agent`
 
 Dependency cycles in kde (broken at a recommended edge):
-- gtk3 -> adwaita-icon-theme -> gtk3
+- mesa -> libva -> mesa
+- xorg7-lib -> dbus -> xorg7-lib
 - mesa -> vulkan-loader -> mesa
+- graphviz -> gegl -> graphviz
+- make-ca -> p11-kit -> make-ca
+- glib2 -> desktop-file-utils -> glib2
+- gtk3 -> adwaita-icon-theme -> gtk3
 - glib2 -> shared-mime-info -> glib2
 - gcr -> libsecret -> gnome-keyring -> gcr
-- make-ca -> p11-kit -> make-ca
-- mesa -> libva -> mesa
-- glib2 -> desktop-file-utils -> glib2
-- graphviz -> gegl -> graphviz
-- xorg7-lib -> dbus -> xorg7-lib
 
 Dependency cycles in gnome (broken at a recommended edge):
-- gtk3 -> adwaita-icon-theme -> gtk3
+- mesa -> libva -> mesa
+- xorg7-lib -> dbus -> xorg7-lib
 - mesa -> vulkan-loader -> mesa
+- graphviz -> gegl -> graphviz
+- make-ca -> p11-kit -> make-ca
+- glib2 -> desktop-file-utils -> glib2
+- gtk3 -> adwaita-icon-theme -> gtk3
 - glib2 -> shared-mime-info -> glib2
 - gcr -> libsecret -> gnome-keyring -> gcr
-- make-ca -> p11-kit -> make-ca
-- mesa -> libva -> mesa
-- glib2 -> desktop-file-utils -> glib2
-- graphviz -> gegl -> graphviz
-- xorg7-lib -> dbus -> xorg7-lib

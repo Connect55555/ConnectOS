@@ -23,6 +23,7 @@ COMMON_TARGETS = [
     "libinput", "power-profiles-daemon", "xdg-desktop-portal",
     "ffmpeg", "gstreamer10", "gst10-plugins-good", "sudo", "efibootmgr",
     "dosfstools", "parted", "cryptsetup", "lvm2", "btrfs-progs", "ntfs-3g",
+    "wpa_supplicant",       # run-time dependency of NetworkManager: Wi-Fi
 ]
 EDITION_TARGETS = {
     # Firefox is the KDE edition's browser; GNOME ships GNOME Web (epiphany).
@@ -32,7 +33,8 @@ EDITION_TARGETS = {
     "gnome": ["gnome-shell", "gdm", "gnome-session", "gnome-control-center", "nautilus",
               "epiphany", "gnome-tweaks", "loupe", "evince", "file-roller",
               "gnome-shell-extensions", "xdg-desktop-portal-gnome", "adwaita-icon-theme",
-              "gnome-terminal"],
+              "gnome-terminal",
+              "bolt"],              # run-time dependency of gnome-control-center
 }
 # Not in BLFS 13.1: built from ConnectOS recipes (build/common/extras, build/<edition>).
 EXTRAS = {
@@ -64,6 +66,11 @@ SKIP_EDGES = {
 # so they must be built first.
 EXTRA_EDGES = {
     ("make-ca", "p11-kit"): "make-ca runs p11-kit's 'trust' tool when it installs the certificates",
+    # The book states these in a remark ("built after X"), which the extractor
+    # does not read as a dependency.
+    ("cairo", "harfbuzz"): "the book: cairo is built after harfbuzz",
+    ("pango", "harfbuzz"): "required by pango's build",
+    ("libcanberra", "gtk3"): "gdm needs libcanberra built after gtk3 (its GTK module)",
 }
 
 
