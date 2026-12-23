@@ -7,10 +7,10 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
-meson setup --prefix=/usr --buildtype=release .. &&
-ninja &&
+mkdir build
+cd    build
+meson setup --prefix=/usr --buildtype=release ..
+ninja
 ninja install
 
 install -vDm644 ../LICENSE -t /usr/share/licenses/adwaita-fonts

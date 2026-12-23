@@ -64,6 +64,9 @@ SUBST = {
                  "-D ENABLE_QT5=OFF             \\\n"
                  "      $([ -d /usr/lib/cmake/Qt6Core ] || echo -D ENABLE_QT6=OFF) \\",
                  "Qt bindings only where Qt is installed (KDE edition)")],
+    "samba": [("PYTHON=$PWD/pyvenv/bin/python3             \\\n", "",
+               "the Python environment is only for the self-tests, which are not run"),
+              ("    --enable-selftest                      \\\n", "", "self-tests are not run")],
     "cups": [("#firefox#", "#xdg-open#", "opens the CUPS page in whichever browser the edition ships")],
     "accountsservice": [
         ("admin_group=adm", "admin_group=wheel", "administrators are the wheel group, as for sudo"),
@@ -100,6 +103,8 @@ DROP_BLOCK_RES = [
     (re.compile(r"cp -rv Documentation/\*"), "libinput's HTML manual, which is not built (needs Doxygen and Sphinx)"),
     (re.compile(r"\Amake capi\s*\Z"), "Ruby's C API manual (needs Doxygen, which ConnectOS does not ship)"),
     (re.compile(r"^chmod -v 777 /mnt/usb", re.M), "example for a USB drive mounted by hand"),
+    (re.compile(r"\Apython3 -m venv --system-site-packages pyvenv"),
+     "downloads Python packages that only Samba's self-tests need"),
     (re.compile(r"/sys/devices/system/cpu/cpufreq"), "changes the CPU governor of the build computer"),
     (re.compile(r"no-dns-update\.conf"), "would stop NetworkManager from passing DNS servers to systemd-resolved"),
     (re.compile(r"~/\.config/gtk-"), "example GTK settings for the user who builds the package"),

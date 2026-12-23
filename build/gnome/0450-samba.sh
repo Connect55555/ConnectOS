@@ -4,6 +4,9 @@
 # TARBALL=samba-4.24.6.tar.gz
 # SOURCE=https://download.samba.org/pub/samba/stable/samba-4.24.6.tar.gz
 # MD5=7b5ede4bc9fe86378e7fb6975f1f1469 samba-4.24.6.tar.gz
+# DEVIATION: left out block 'python3 -m venv --system-site-packages pyvenv         &&': downloads Python packages that only Samba's self-tests need
+# DEVIATION: 'PYTHON=$PWD/pyvenv/bin/python3 \' -> '': the Python environment is only for the self-tests, which are not run
+# DEVIATION: '--enable-selftest \' -> '': self-tests are not run
 # DEVIATION: left out block '[global]': Samba file server setup; GNOME only uses the client library
 # DEVIATION: left out block '    server string =': Samba file server setup; GNOME only uses the client library
 # DEVIATION: left out block 'systemctl enable smb.service': Samba file server setup; GNOME only uses the client library
@@ -11,10 +14,6 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-python3 -m venv --system-site-packages pyvenv
-./pyvenv/bin/pip3 install cryptography pyasn1 iso8601
-
-PYTHON=$PWD/pyvenv/bin/python3             \
 ./configure                                \
     --prefix=/usr                          \
     --sysconfdir=/etc                      \
@@ -25,7 +24,6 @@ PYTHON=$PWD/pyvenv/bin/python3             \
     --without-ad-dc                        \
     --with-system-mitkrb5                  \
     --with-systemd                         \
-    --enable-selftest                      \
     --disable-rpath-install                \
     --systemd-install-services
 make
