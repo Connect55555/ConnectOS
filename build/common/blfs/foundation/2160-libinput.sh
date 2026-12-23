@@ -4,6 +4,7 @@
 # TARBALL=libinput-1.31.3.tar.gz
 # SOURCE=https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz
 # MD5=022aa3838b0cf8b932c0e4a4dbeac150 libinput-1.31.3.tar.gz
+# DEVIATION: left out block 'install -v -dm755      /usr/share/doc/libinput-1.31.3/html &': libinput's HTML manual, which is not built (needs Doxygen and Sphinx)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -20,6 +21,3 @@ meson setup ..              \
 ninja
 
 ninja install
-
-install -v -dm755      /usr/share/doc/libinput-1.31.3/html
-cp -rv Documentation/* /usr/share/doc/libinput-1.31.3/html

@@ -97,6 +97,7 @@ DROP_BLOCK_RES = [
     (re.compile(r"mount -v -t efivarfs|mount -o remount"), "changes mounts of a running system"),
     (re.compile(r"\A\s*--with-thin-check="), "alternative configure switches, not a command"),
     (re.compile(r"\bmake fssum\b|/fsck-tests\.sh|rm -rf tests/fsck-tests"), "test suite"),
+    (re.compile(r"cp -rv Documentation/\*"), "libinput's HTML manual, which is not built (needs Doxygen and Sphinx)"),
     (re.compile(r"no-dns-update\.conf"), "would stop NetworkManager from passing DNS servers to systemd-resolved"),
     (re.compile(r"~/\.config/gtk-"), "example GTK settings for the user who builds the package"),
     (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
