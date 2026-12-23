@@ -4,45 +4,62 @@
 # TARBALL=openssh-10.5p1.tar.gz
 # SOURCE=https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz
 # MD5=a95119f402dfa0166c9dd1237239085c openssh-10.5p1.tar.gz
+# DEVIATION: left out block 'make install-sshd': server unit from BLFS Systemd Units; a desktop does not run it by default
+# DEVIATION: command body replaced by build/common/blfs/overrides/openssh.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+# DEVIATION: installed without host keys. Keys made here would be the same on
+# every ConnectOS computer; the unit below creates them on first start.
+# DEVIATION: the server's unit is ConnectOS's own and is not enabled. Turn it on
+# with: systemctl enable --now sshd
+# DEVIATION: left out creating a personal key and copying it to another host, and
+# switching off password logins (nobody has a key on a new system).
+
 install -v -g sys -m700 -d /var/lib/sshd &&
 
-groupadd -g 50 sshd        &&
-useradd  -c 'sshd PrivSep' \
-         -d /var/lib/sshd  \
-         -g sshd           \
-         -s /bin/false     \
-         -u 50 sshd
+{ getent group sshd >/dev/null || groupadd -g 50 sshd; } &&
+{ getent passwd sshd >/dev/null || useradd -c 'sshd PrivSep' -d /var/lib/sshd \
+    -g sshd -s /bin/false -u 50 sshd; }
 
 ./configure --prefix=/usr                            \
             --sysconfdir=/etc/ssh                    \
             --with-privsep-path=/var/lib/sshd        \
             --with-default-path=/usr/bin             \
             --with-superuser-path=/usr/sbin:/usr/bin \
+            --with-pam                               \
             --with-pid-dir=/run                      &&
 make
 
-make install &&
-install -v -m755    contrib/ssh-copy-id /usr/bin     &&
+make install-nokeys &&
+install -v -m755 contrib/ssh-copy-id /usr/bin &&
+install -v -m644 contrib/ssh-copy-id.1 /usr/share/man/man1
 
-install -v -m644    contrib/ssh-copy-id.1 \
-                    /usr/share/man/man1              &&
-install -v -m755 -d /usr/share/doc/openssh-10.5p1    &&
-install -v -m644    INSTALL LICENCE OVERVIEW README* \
-                    /usr/share/doc/openssh-10.5p1
+cat >> /etc/ssh/sshd_config << "EOF"
+PermitRootLogin no
+UsePAM yes
+EOF
+sed 's@d/login@d/sshd@g' /etc/pam.d/login > /etc/pam.d/sshd
+chmod 644 /etc/pam.d/sshd
 
-echo "PermitRootLogin no" >> /etc/ssh/sshd_config
+cat > /usr/lib/systemd/system/sshd.service << "EOF"
+[Unit]
+Description=OpenSSH Daemon
+After=network.target
 
-ssh-keygen &&
-ssh-copy-id -i ~/.ssh/id_ed25519.pub REMOTE_USERNAME@REMOTE_HOSTNAME
+[Service]
+ExecStartPre=/usr/bin/ssh-keygen -A
+ExecStart=/usr/sbin/sshd -D
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+Restart=on-failure
 
-echo "PasswordAuthentication no" >> /etc/ssh/sshd_config &&
-echo "KbdInteractiveAuthentication no" >> /etc/ssh/sshd_config
+[Install]
+WantedBy=multi-user.target
+EOF
 
-sed 's@d/login@d/sshd@g' /etc/pam.d/login > /etc/pam.d/sshd &&
-chmod 644 /etc/pam.d/sshd &&
-echo "UsePAM yes" >> /etc/ssh/sshd_config
-
-make install-sshd
+# Nothing secret may end up in the image.
+if ls /etc/ssh/ssh_host_* >/dev/null 2>&1; then
+  echo "connectos: ERROR: SSH host keys in the image" >&2
+  false
+fi

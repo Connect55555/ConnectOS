@@ -7,11 +7,17 @@
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/mitkrb-1.22.2-openssl_4_fixes-1.patch
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/mitkrb-1.22.2-security_fix-1.patch
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/mitkrb-1.22.2-upstream_fix-1.patch
+# DEVIATION: left out block 'cat > /etc/krb5.conf << "EOF"': Kerberos server/realm setup for a site
 # DEVIATION: left out block 'kdb5_util create -r <EXAMPLE.ORG> -s': Kerberos server/realm setup for a site
 # DEVIATION: left out block 'kadmin.local': Kerberos server/realm setup for a site
 # DEVIATION: left out block 'kadmin.local: addprinc -randkey host/<belgarath.example.org>': Kerberos server/realm setup for a site
 # DEVIATION: left out block 'kadmin.local: ktadd host/<belgarath.example.org>': Kerberos server/realm setup for a site
+# DEVIATION: left out block '/usr/sbin/krb5kdc': Kerberos server/realm setup for a site
 # DEVIATION: left out block 'kinit <loginname>': Kerberos server/realm setup for a site
+# DEVIATION: left out block 'klist': Kerberos server/realm setup for a site
+# DEVIATION: left out block 'ktutil': Kerberos server/realm setup for a site
+# DEVIATION: left out block 'touch /var/lib/krb5kdc/kadm5.acl': Kerberos server/realm setup for a site
+# DEVIATION: left out block 'make install-krb5': server unit from BLFS Systemd Units; a desktop does not run it by default
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -37,40 +43,3 @@ make
 
 make install &&
 cp -vfr ../doc -T /usr/share/doc/krb5-1.22.2
-
-cat > /etc/krb5.conf << "EOF"
-# Begin /etc/krb5.conf
-
-[libdefaults]
-    default_realm = <EXAMPLE.ORG>
-    encrypt = true
-
-[realms]
-    <EXAMPLE.ORG> = {
-        kdc = <belgarath.example.org>
-        admin_server = <belgarath.example.org>
-        dict_file = /usr/share/dict/words
-    }
-
-[domain_realm]
-    .<example.org> = <EXAMPLE.ORG>
-
-[logging]
-    kdc = SYSLOG:INFO:AUTH
-    admin_server = SYSLOG:INFO:AUTH
-    default = SYSLOG:DEBUG:DAEMON
-
-# End /etc/krb5.conf
-EOF
-
-/usr/sbin/krb5kdc
-
-klist
-
-ktutil
-ktutil: rkt /etc/krb5.keytab
-ktutil: l
-
-touch /var/lib/krb5kdc/kadm5.acl
-
-make install-krb5

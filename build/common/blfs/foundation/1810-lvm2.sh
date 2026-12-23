@@ -4,6 +4,8 @@
 # TARBALL=LVM2.2.03.42.tgz
 # SOURCE=https://sourceware.org/ftp/lvm2/LVM2.2.03.42.tgz
 # MD5=1cfc17fcbdc5103492b4504c5ddaa274 LVM2.2.03.42.tgz
+# DEVIATION: left out block 'mount -o remount,dev /tmp': changes mounts of a running system
+# DEVIATION: left out block '     --with-thin-check=    \': alternative configure switches, not a command
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -18,18 +20,11 @@ make -C tools install_tools_dynamic &&
 make -C udev  install               &&
 make -C libdm install
 
-mount -o remount,dev /tmp
-
+if connectos_run_tests; then
+( set +e
 LC_ALL=en_US.UTF-8 make check_local
-
-     --with-thin-check=    \
-     --with-thin-dump=     \
-     --with-thin-repair=   \
-     --with-thin-restore=  \
-     --with-cache-check=   \
-     --with-cache-dump=    \
-     --with-cache-repair=  \
-     --with-cache-restore= \
+) || connectos_warn "test step reported failures (see log)"
+fi
 
 make install
 make install_systemd_units

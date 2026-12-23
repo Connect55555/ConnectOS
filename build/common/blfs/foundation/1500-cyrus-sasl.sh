@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.28/cyrus-sasl-2.1.28.tar.gz
 # MD5=6f228a692516f5318a64505b46966cfa cyrus-sasl-2.1.28.tar.gz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/cyrus-sasl-2.1.28-gcc15_fixes-1.patch
+# DEVIATION: left out block 'make install-saslauthd': server unit from BLFS Systemd Units; a desktop does not run it by default
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -28,5 +29,3 @@ install -v -dm755                          /usr/share/doc/cyrus-sasl-2.1.28/html
 install -v -m644  saslauthd/LDAP_SASLAUTHD /usr/share/doc/cyrus-sasl-2.1.28      &&
 install -v -m644  doc/legacy/*.html        /usr/share/doc/cyrus-sasl-2.1.28/html &&
 install -v -dm700 /var/lib/sasl
-
-make install-saslauthd

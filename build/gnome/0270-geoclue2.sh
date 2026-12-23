@@ -4,6 +4,7 @@
 # TARBALL=geoclue-2.8.2.tar.bz2
 # SOURCE=https://gitlab.freedesktop.org/geoclue/geoclue/-/archive/2.8.2/geoclue-2.8.2.tar.bz2
 # MD5=b40de9b467b79d0d4fad7b40dea21e04 geoclue-2.8.2.tar.bz2
+# DEVIATION: left out block 'cat > /etc/geoclue/conf.d/90-lfs-google.conf << "EOF"': uses the book's own Google API key; GeoClue's default service is kept
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -18,15 +19,3 @@ meson setup --prefix=/usr        \
 ninja
 
 ninja install
-
-cat > /etc/geoclue/conf.d/90-lfs-google.conf << "EOF"
-# Begin /etc/geoclue/conf.d/90-lfs-google.conf
-
-# This configuration applies for the WiFi source.
-[wifi]
-
-# Set the URL to Google's Geolocation Service.
-url=https://www.googleapis.com/geolocation/v1/geolocate?key=AIzaSyDxKL42zsPjbke5O8_rPVpVrLrJ8aeE9rQ
-
-# End /etc/geoclue/conf.d/90-lfs-google.conf
-EOF

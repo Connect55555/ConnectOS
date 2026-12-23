@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-2.10.3.tar.xz
 # MD5=e8ea2b86de774fc09fdd0f2829680b19 cracklib-2.10.3.tar.xz
 # SOURCE=https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-words-2.10.3.xz
+# DEVIATION: '$(hostname)' -> 'connectos': the build computer's name does not belong in the image
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -18,7 +19,7 @@ make install
 xzcat ../cracklib-words-2.10.3.xz \
                        > /usr/share/dict/cracklib-words       &&
 ln -v -sf cracklib-words /usr/share/dict/words                &&
-echo $(hostname) >>      /usr/share/dict/cracklib-extra-words &&
+echo connectos >>      /usr/share/dict/cracklib-extra-words &&
 install -v -m755 -d      /usr/lib/cracklib                    &&
 
 create-cracklib-dict     /usr/share/dict/cracklib-words \

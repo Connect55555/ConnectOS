@@ -4,6 +4,10 @@
 # TARBALL=samba-4.24.6.tar.gz
 # SOURCE=https://download.samba.org/pub/samba/stable/samba-4.24.6.tar.gz
 # MD5=7b5ede4bc9fe86378e7fb6975f1f1469 samba-4.24.6.tar.gz
+# DEVIATION: left out block '[global]': Samba file server setup; GNOME only uses the client library
+# DEVIATION: left out block '    server string =': Samba file server setup; GNOME only uses the client library
+# DEVIATION: left out block 'systemctl enable smb.service': Samba file server setup; GNOME only uses the client library
+# DEVIATION: left out block 'systemctl enable winbind.service': Samba file server setup; GNOME only uses the client library
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -52,38 +56,3 @@ install -v -m755    examples/LDAP/{get*,ol*} \
 
 install -dvm 755 /usr/lib/cups/backend &&
 ln -v -sf /usr/bin/smbspool /usr/lib/cups/backend/smb
-
-[global]
-    workgroup = WORKGROUP
-    dos charset = cp850
-    unix charset = ISO-8859-1
-
-[global]
-    workgroup = WORKGROUP
-    dos charset = cp850
-    unix charset = ISO-8859-1
-
-[homes]
-    comment = Home Directories
-    browseable = no
-    writable = yes
-
-[printers]
-    comment = All Printers
-    path = /var/spool/samba
-    browseable = no
-    guest ok = no
-    printable = yes
-
-    server string =
-    security =
-    hosts allow =
-    load printers =
-    log file =
-    max log size =
-    socket options =
-    local master =
-
-systemctl enable smb.service
-
-systemctl enable winbind.service

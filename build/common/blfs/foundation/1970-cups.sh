@@ -5,6 +5,7 @@
 # SOURCE=https://github.com/OpenPrinting/cups/releases/download/v2.4.19/cups-2.4.19-source.tar.gz
 # MD5=06b7a3921812988cdb3198ff74ae381d cups-2.4.19-source.tar.gz
 # DEVIATION: left out block 'usermod -a -G lpadmin <username>': adds the reader's own account to a group; ConnectOS's installer creates users
+# DEVIATION: '#firefox#' -> '#xdg-open#': opens the CUPS page in whichever browser the edition ships
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -12,7 +13,7 @@ useradd -c "Print Service User" -d /var/spool/cups -g lp -s /bin/false -u 9 lp
 
 groupadd -g 19 lpadmin
 
-sed -i 's#@CUPS_HTMLVIEW@#firefox#' desktop/cups.desktop.in
+sed -i 's#@CUPS_HTMLVIEW@#xdg-open#' desktop/cups.desktop.in
 
 sed -i '/& ipp->prev)/s/prev/& \&\& ipp->prev->next == *attr/' cups/ipp.c
 

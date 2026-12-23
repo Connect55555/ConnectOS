@@ -4,6 +4,8 @@
 # TARBALL=mutter-50.4.tar.xz
 # SOURCE=https://download.gnome.org/sources/mutter/50/mutter-50.4.tar.xz
 # MD5=16e91f37bb05f67c684f3582380f86a1 mutter-50.4.tar.xz
+# DEVIATION: left out block 'mutter --wayland -- vte-2.91': demonstration or test run, not part of the installation
+# DEVIATION: left out block 'MUTTER_DEBUG_DUMMY_MODE_SPECS=1920x1080 \': demonstration or test run, not part of the installation
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -29,8 +31,3 @@ ninja test
 fi
 
 ninja install
-
-mutter --wayland -- vte-2.91
-
-MUTTER_DEBUG_DUMMY_MODE_SPECS=1920x1080 \
-dbus-run-session mutter --wayland --devkit -- vte-2.91

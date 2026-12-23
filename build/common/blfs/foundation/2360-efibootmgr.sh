@@ -4,12 +4,10 @@
 # TARBALL=efibootmgr-18.tar.gz
 # SOURCE=https://github.com/rhboot/efibootmgr/archive/18/efibootmgr-18.tar.gz
 # MD5=e170147da25e1d5f72721ffc46fe4e06 efibootmgr-18.tar.gz
+# DEVIATION: left out block 'mountpoint /sys/firmware/efi/efivars ||': changes mounts of a running system
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
 make EFIDIR=LFS EFI_LOADER=grubx64.efi
 
 make install EFIDIR=LFS
-
-mountpoint /sys/firmware/efi/efivars ||
-  mount -v -t efivarfs efivarfs /sys/firmware/efi/efivars

@@ -6,6 +6,7 @@
 # MD5=9e987b203c535d3c7829e1daefb85e98 ghostscript-10.07.1.tar.xz
 # SOURCE=https://downloads.sourceforge.net/gs-fonts/ghostscript-fonts-std-8.11.tar.gz
 # SOURCE=https://downloads.sourceforge.net/gs-fonts/gnu-gs-fonts-other-6.0.tar.gz
+# DEVIATION: left out block 'gs -q -dBATCH /usr/share/ghostscript/10.07.1/examples/tiger.': demonstration or test run, not part of the installation
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -34,5 +35,3 @@ cp -r examples/ -T /usr/share/ghostscript/10.07.1/examples
 tar -xvf ../ghostscript-fonts-std-8.11.tar.gz -C /usr/share/ghostscript --no-same-owner &&
 tar -xvf ../gnu-gs-fonts-other-6.0.tar.gz     -C /usr/share/ghostscript --no-same-owner &&
 fc-cache -v /usr/share/ghostscript/fonts/
-
-gs -q -dBATCH /usr/share/ghostscript/10.07.1/examples/tiger.eps

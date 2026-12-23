@@ -4,6 +4,7 @@
 # TARBALL=enchant-2.8.19.tar.gz
 # SOURCE=https://github.com/rrthomas/enchant/releases/download/v2.8.19/enchant-2.8.19.tar.gz
 # MD5=b06fe4ea79687202ec58ce58bd4f5867 enchant-2.8.19.tar.gz
+# DEVIATION: left out block 'cat > /tmp/test-enchant.txt << "EOF"': demonstration or test run, not part of the installation
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -14,11 +15,3 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 make
 
 make install
-
-cat > /tmp/test-enchant.txt << "EOF"
-Tel me more abot linux
-Ther ar so many commads
-EOF
-
-enchant-2 -d en_GB -l /tmp/test-enchant.txt &&
-enchant-2 -d en_GB -a /tmp/test-enchant.txt

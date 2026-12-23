@@ -4,6 +4,8 @@
 # TARBALL=accountsservice-26.27.3.tar.bz2
 # SOURCE=https://gitlab.freedesktop.org/accountsservice/accountsservice/-/archive/26.27.3/accountsservice-26.27.3.tar.bz2
 # MD5=61f56055b9d4564ad29bab799222e386 accountsservice-26.27.3.tar.bz2
+# DEVIATION: 'admin_group=adm' -> 'admin_group=wheel': administrators are the wheel group, as for sudo
+# DEVIATION: 'unix-group:adm' -> 'unix-group:wheel': administrators are the wheel group, as for sudo
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,7 +17,7 @@ cd    build &&
 meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
-      -D admin_group=adm
+      -D admin_group=wheel
 
 ninja
 
@@ -23,6 +25,6 @@ ninja install
 
 cat > /etc/polkit-1/rules.d/40-adm.rules << "EOF"
 polkit.addAdminRule(function(action, subject) {
-   return ["unix-group:adm"];
+   return ["unix-group:wheel"];
    });
 EOF

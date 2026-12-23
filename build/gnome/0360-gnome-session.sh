@@ -4,6 +4,7 @@
 # TARBALL=gnome-session-50.1.tar.xz
 # SOURCE=https://download.gnome.org/sources/gnome-session/50/gnome-session-50.1.tar.xz
 # MD5=0c02fd88e93b89b8cf09f80637356ca8 gnome-session-50.1.tar.xz
+# DEVIATION: left out block 'systemctl --user set-environment XDG_SESSION_TYPE=wayland XD': starts a session on a running system
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -20,6 +21,3 @@ ninja
 ninja install
 
 mv -v /usr/share/doc/gnome-session{,-50.1}
-
-systemctl --user set-environment XDG_SESSION_TYPE=wayland XDG_SESSION_ID=1 &&
-systemctl --user start gnome-session@gnome.target

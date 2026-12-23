@@ -5,10 +5,15 @@
 # SOURCE=https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.0.tgz
 # MD5=fcb40191baba83c1f237d79f85835283 openldap-2.7.0.tgz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/openldap-2.7.0-consolidated-1.patch
+# DEVIATION: left out block 'make install-slapd': server unit from BLFS Systemd Units; a desktop does not run it by default
 # DEVIATION: left out line 'systemctl start slapd' (interactive, host-specific or needs a running system)
 # DEVIATION: left out line 'ldapsearch -x -b '' -s base '(objectclass=*)' namingContexts' (interactive, host-specific or needs a running system)
+# DEVIATION: command body replaced by build/common/blfs/overrides/openldap.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
+
+# DEVIATION: only the client libraries and tools (the book's first set of
+# commands). The LDAP server, its user and its unit are not part of a desktop.
 
 patch -Np1 -i ../openldap-2.7.0-consolidated-1.patch &&
 autoconf &&
@@ -24,50 +29,3 @@ make depend &&
 make
 
 make install
-
-groupadd -g 83 ldap &&
-useradd  -c "OpenLDAP Daemon Owner" \
-         -d /var/lib/openldap -u 83 \
-         -g ldap -s /bin/false ldap
-
-patch -Np1 -i ../openldap-2.7.0-consolidated-1.patch &&
-autoconf &&
-
-./configure --prefix=/usr         \
-            --sysconfdir=/etc     \
-            --localstatedir=/var  \
-            --libexecdir=/usr/lib \
-            --disable-static      \
-            --disable-debug       \
-            --with-tls=openssl    \
-            --with-cyrus-sasl     \
-            --without-systemd     \
-            --enable-dynamic      \
-            --enable-crypt        \
-            --enable-spasswd      \
-            --enable-slapd        \
-            --enable-modules      \
-            --enable-rlookups     \
-            --enable-backends=mod \
-            --disable-sql         \
-            --disable-wt          \
-            --enable-overlays=mod &&
-
-make depend &&
-make
-
-make install &&
-
-sed -e "s/\.la/.so/" -i /etc/openldap/slapd.{conf,ldif}{,.default} &&
-
-install -v -dm700 -o ldap -g ldap /var/lib/openldap     &&
-
-install -v -dm700 -o ldap -g ldap /etc/openldap/slapd.d &&
-chmod   -v    640     /etc/openldap/slapd.{conf,ldif}   &&
-chown   -v  root:ldap /etc/openldap/slapd.{conf,ldif}   &&
-
-install -v -dm755 /usr/share/doc/openldap-2.7.0 &&
-cp      -vfr      doc/{drafts,rfc,guide} \
-                  /usr/share/doc/openldap-2.7.0
-
-make install-slapd

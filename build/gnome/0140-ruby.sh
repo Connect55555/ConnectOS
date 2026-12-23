@@ -4,6 +4,7 @@
 # TARBALL=ruby-4.0.6.tar.xz
 # SOURCE=https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.6.tar.xz
 # MD5=8f4fd877f03cef92dce10c5e16867f2f ruby-4.0.6.tar.xz
+# DEVIATION: left out block 'cd /path/to/web/app': demonstration or test run, not part of the installation
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,6 +20,3 @@ make
 make capi
 
 XDG_DATA_HOME=/tmp make install
-
-cd /path/to/web/app
-bundle update rake

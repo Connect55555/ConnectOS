@@ -53,8 +53,17 @@ TEST_RE = re.compile(
     r"\bctest\b|\bpytest\b|python3? -m pytest|unittest|testsuite|run[-_]tests?\b|"
     r"\bmake -k check\b|test_summary|\bxvfb-run\b|grep -A9 summary|"
     r"\bsu tester\b|chown -R tester|\btester\b|\bcargo test\b|\bLC_ALL=C make check|"
-    r"x\.py test\b|\^test result:)"
+    r"\bmake check_local\b|x\.py test\b|\^test result:)"
 )
+
+# Small changes to a section's commands: id -> (old, new, reason).
+SUBST = {
+    "cracklib": [("$(hostname)", "connectos", "the build computer's name does not belong in the image")],
+    "cups": [("#firefox#", "#xdg-open#", "opens the CUPS page in whichever browser the edition ships")],
+    "accountsservice": [
+        ("admin_group=adm", "admin_group=wheel", "administrators are the wheel group, as for sudo"),
+        ("unix-group:adm", "unix-group:wheel", "administrators are the wheel group, as for sudo")],
+}
 
 # Lines that never run unattended.
 DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
@@ -68,6 +77,23 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
 
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
+    (re.compile(r"^gs -q -dBATCH|^powerprofilesctl|\bmutter --wayland|enchant-2 -d|rsync://fate-suite"
+                r"|\bbundle update\b", re.M), "demonstration or test run, not part of the installation"),
+    (re.compile(r"^make install-(iptables|saslauthd|slapd|krb5|sshd)\s*$"),
+     "server unit from BLFS Systemd Units; a desktop does not run it by default"),
+    (re.compile(r"/etc/systemd/scripts/iptables"),
+     "example firewall scripts; the second is for a router and blocks outgoing traffic"),
+    (re.compile(r"cat > /etc/krb5\.conf|^/usr/sbin/krb5kdc|^klist\s*$|^ktutil|kadm5\.acl"),
+     "Kerberos server/realm setup for a site"),
+    (re.compile(r"\A\s*\[(global|homes|printers)\]|\A\s*server string =|systemctl enable (smb|winbind)"),
+     "Samba file server setup; GNOME only uses the client library"),
+    (re.compile(r"^systemctl --user (set-environment|start)", re.M), "starts a session on a running system"),
+    (re.compile(r"90-lfs-google\.conf"), "uses the book's own Google API key; GeoClue's default service is kept"),
+    (re.compile(r"mount -v -t efivarfs|mount -o remount"), "changes mounts of a running system"),
+    (re.compile(r"\A\s*--with-thin-check="), "alternative configure switches, not a command"),
+    (re.compile(r"\bmake fssum\b|/fsck-tests\.sh|rm -rf tests/fsck-tests"), "test suite"),
+    (re.compile(r"no-dns-update\.conf"), "would stop NetworkManager from passing DNS servers to systemd-resolved"),
+    (re.compile(r"~/\.config/gtk-"), "example GTK settings for the user who builds the package"),
     (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
     (re.compile(r"patch .*xorg_prefix"), "only for Xorg installed in /opt"),
     (re.compile(r"\bwpa_passphrase SSID\b|systemctl enable wpa_supplicant@"),
@@ -227,6 +253,10 @@ def write_recipe(path, s, overrides):
     dropped_doc = False
     for b in s["blocks"]:
         text = b["text"]
+        for old, new, why in SUBST.get(sid, []):
+            if old in text:
+                text = text.replace(old, new)
+                deviations.append(f"'{old}' -> '{new}': {why}")
         if PROSE_RE.search(text):
             continue
         reason = next((why for rx, why in DROP_BLOCK_RES if rx.search(text)), None)

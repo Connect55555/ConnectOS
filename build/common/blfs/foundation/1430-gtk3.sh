@@ -4,6 +4,8 @@
 # TARBALL=gtk-3.24.52.tar.xz
 # SOURCE=https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz
 # MD5=4dfad1e56bf8ad25dfab58add17e7146 gtk-3.24.52.tar.xz
+# DEVIATION: left out block 'mkdir -vp ~/.config/gtk-3.0': example GTK settings for the user who builds the package
+# DEVIATION: left out block 'cat > ~/.config/gtk-3.0/gtk.css << "EOF"': example GTK settings for the user who builds the package
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -22,25 +24,3 @@ ninja install
 gtk-query-immodules-3.0 --update-cache
 
 glib-compile-schemas /usr/share/glib-2.0/schemas
-
-mkdir -vp ~/.config/gtk-3.0
-cat > ~/.config/gtk-3.0/settings.ini << "EOF"
-[Settings]
-gtk-theme-name = Adwaita
-gtk-icon-theme-name = oxygen
-gtk-font-name = DejaVu Sans 12
-gtk-cursor-theme-size = 18
-gtk-toolbar-style = GTK_TOOLBAR_BOTH_HORIZ
-gtk-xft-antialias = 1
-gtk-xft-hinting = 1
-gtk-xft-hintstyle = hintslight
-gtk-xft-rgba = rgb
-gtk-cursor-theme-name = Adwaita
-EOF
-
-cat > ~/.config/gtk-3.0/gtk.css << "EOF"
-*  {
-   -GtkScrollbar-has-backward-stepper: 1;
-   -GtkScrollbar-has-forward-stepper: 1;
-}
-EOF

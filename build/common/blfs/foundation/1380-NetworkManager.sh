@@ -4,6 +4,7 @@
 # TARBALL=NetworkManager-1.58.1.tar.xz
 # SOURCE=https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.58.1/downloads/NetworkManager-1.58.1.tar.xz
 # MD5=7b06b1dd7b56adffc1dbbf3d04bedf8e NetworkManager-1.58.1.tar.xz
+# DEVIATION: left out block 'cat > /etc/NetworkManager/conf.d/no-dns-update.conf << "EOF"': would stop NetworkManager from passing DNS servers to systemd-resolved
 # DEVIATION: left out block 'groupadd -fg 86 netdev &&': adds the reader's own account to a group; ConnectOS's installer creates users
 
 source /connectos-build/config/common/blfs/blfs-env.sh
@@ -49,11 +50,6 @@ EOF
 cat > /etc/NetworkManager/conf.d/polkit.conf << "EOF"
 [main]
 auth-polkit=true
-EOF
-
-cat > /etc/NetworkManager/conf.d/no-dns-update.conf << "EOF"
-[main]
-dns=none
 EOF
 
 systemctl enable NetworkManager

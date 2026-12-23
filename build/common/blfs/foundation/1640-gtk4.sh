@@ -5,6 +5,7 @@
 # SOURCE=https://download.gnome.org/sources/gtk/4.22/gtk-4.22.4.tar.xz
 # MD5=2420b9b289937c1c9f97332470db1889 gtk-4.22.4.tar.xz
 # DEVIATION: left out block 'sed "s@'doc'@& / 'gtk-4.22.4'@" -i ../docs/reference/meson.b': optional documentation build (needs doc tools ConnectOS does not ship)
+# DEVIATION: left out block 'mkdir -pv ~/.config/gtk-4.0': example GTK settings for the user who builds the package
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -29,17 +30,3 @@ env -u{GALLIUM_DRIVER,MESA_LOADER_DRIVER_OVERRIDE}          \
 fi
 
 ninja install
-
-mkdir -pv ~/.config/gtk-4.0
-cat > ~/.config/gtk-4.0/settings.ini << "EOF"
-[Settings]
-gtk-theme-name = Adwaita
-gtk-icon-theme-name = oxygen
-gtk-font-name = DejaVu Sans 12
-gtk-cursor-theme-size = 18
-gtk-xft-antialias = 1
-gtk-xft-hinting = 1
-gtk-xft-hintstyle = hintslight
-gtk-xft-rgba = rgb
-gtk-cursor-theme-name = Adwaita
-EOF
