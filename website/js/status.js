@@ -9,7 +9,7 @@
  *   "planned"     not started
  */
 window.CONNECTOS_STATUS = {
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   version: "0.1.0",
   codename: "Aurora",
   phase: "Pre-alpha: the core OS boots in QEMU; the GNOME desktop layer is now compiling",
@@ -34,7 +34,7 @@ window.CONNECTOS_STATUS = {
     { name: "KDE Plasma edition", state: "planned",
       detail: "Recipes generated from Beyond Linux From Scratch (352 packages, sharing the desktop foundation with GNOME). Not built yet; follows the GNOME edition." },
     { name: "GNOME edition", state: "progress",
-      detail: "Recipes generated from Beyond Linux From Scratch: 256 shared desktop-foundation packages plus 70 GNOME packages. The foundation is compiling now; early build problems are being fixed as they appear. No desktop has booted yet." },
+      detail: "Recipes generated from Beyond Linux From Scratch: 256 shared desktop-foundation packages plus 70 GNOME packages. The foundation is compiling now: the X11 libraries, LLVM, Rust and the Mesa graphics drivers are built, 58 of 256 packages so far. No desktop has booted yet." },
     { name: "Graphical installer", state: "planned",
       detail: "Calamares with ConnectOS branding (branding written, installer not built yet)." },
     { name: "Public release", state: "planned",
