@@ -70,6 +70,7 @@ EXTRA_EDGES = {
     # does not read as a dependency.
     ("cairo", "harfbuzz"): "the book: cairo is built after harfbuzz",
     ("pango", "harfbuzz"): "required by pango's build",
+    ("glycin", "gdk-pixbuf"): "its SVG loader links to gdk-pixbuf",
     ("libcanberra", "gtk3"): "gdm needs libcanberra built after gtk3 (its GTK module)",
 }
 
@@ -85,7 +86,13 @@ AFTER_EDGES = {
     ("gnome-shell", "gdm"): "run time (screen lock); gdm needs gnome-shell itself",
     ("phonon", "phonon-backend-vlc"): "run-time backend; it builds against phonon",
     ("vala", "graphviz"): "only for valadoc, which the vala override turns off",
-    ("librsvg", "gdk-pixbuf"): "gdk-pixbuf loads images through glycin, which needs librsvg",
+    ("gdk-pixbuf", "glycin"): "circular: see REBUILDS",
+}
+
+# Packages the book builds a second time: after KEY, build each of VALUE again.
+REBUILDS = {
+    # gdk-pixbuf without glycin -> librsvg -> glycin -> gdk-pixbuf with glycin
+    "glycin": ["gdk-pixbuf"],
 }
 
 
@@ -140,6 +147,7 @@ def walk(targets, secs, missing, deferred):
             return
         state[sid] = "done"
         order.append(sid)
+        order.extend(REBUILDS.get(sid, []))
         after.extend(x for x, _ in deps if (sid, x) in deferred)
         # Deferred packages wait until nothing is half-resolved, so that they
         # cannot run into the package that is still being resolved.

@@ -4,6 +4,7 @@
 # TARBALL=glycin-2.1.5.tar.xz
 # SOURCE=https://download.gnome.org/sources/glycin/2.1/glycin-2.1.5.tar.xz
 # MD5=d9224a846ad1ed964d07e1ebb48d4458 glycin-2.1.5.tar.xz
+# DEVIATION: left out block 'sed "/install_dir:.*doc/s|,$| / 'glycin-' + meson.project_ve': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -16,12 +17,6 @@ meson setup --prefix=/usr               \
             -D libglycin-gtk4=true      \
             -D glycin-loaders=false     \
             -D glycin-thumbnailer=false &&
-ninja
-
-sed "/install_dir:.*doc/s|,$| / 'glycin-' + meson.project_version()&|" \
-    -i ../libglycin/meson.build &&
-
-meson configure -D capi_docs=true &&
 ninja
 
 ninja install

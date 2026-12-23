@@ -96,6 +96,7 @@ pipewire	Pipewire-1.6.8	https://gitlab.freedesktop.org/pipewire/pipewire/-/archi
 shared-mime-info	shared-mime-info-2.5.1	https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz
 desktop-file-utils	desktop-file-utils-0.28	https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz
 cargo-c	cargo-c-0.10.24	https://github.com/lu-zero/cargo-c/archive/v0.10.24/cargo-c-0.10.24.tar.gz
+gdk-pixbuf	gdk-pixbuf-2.44.7	https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz
 librsvg	librsvg-2.62.3	https://download.gnome.org/sources/librsvg/2.62/librsvg-2.62.3.tar.xz
 lcms2	Little CMS-2.19.1	https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.tar.gz
 babl	babl-0.1.128	https://download.gimp.org/pub/babl/0.1/babl-0.1.128.tar.xz

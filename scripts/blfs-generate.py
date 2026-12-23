@@ -69,6 +69,7 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
     (re.compile(r"\bgit clone\b"), "clones a test-suite repository (network; tests only)"),
+    (re.compile(r"patch .*xorg_prefix"), "only for Xorg installed in /opt"),
     (re.compile(r"\bwpa_passphrase SSID\b|systemctl enable wpa_supplicant@"),
      "example network for one interface; NetworkManager runs wpa_supplicant"),
     (re.compile(r"^ln -sv \$XORG_PREFIX/(lib|include|share)/X11 /usr/", re.M),
@@ -93,7 +94,7 @@ PROSE_RE = re.compile(r"^\s*The options used here are", re.M)
 # need doxygen, gi-docgen, sphinx or TeX, which ConnectOS does not ship; a block
 # that also configures the package itself is kept (its doc options are 'off').
 DOC_RE = re.compile(
-    r"-D ?docs?=(enabled|true)|-D ?(gtk_doc|gtk-doc|man|man-pages|documentation|doc|api_docs)=(true|enabled)"
+    r"-D ?docs?=(enabled|true)|-D ?(gtk_doc|gtk-doc|man|man-pages|documentation|doc|api_docs|capi_docs)=(true|enabled)"
     r"|\bdoxygen\b|sphinx-build|\bmake (-C \S+ )?(html|pdf|docs?|man|doxygen)\b|\bninja (docs?|man|html)\b"
     r"|\bpdflatex\b|texi2pdf")
 MAIN_BUILD_RE = re.compile(r"\./configure|meson setup|cmake -[DB]|cmake \.\.")

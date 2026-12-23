@@ -5,11 +5,10 @@
 # SOURCE=https://download.gnome.org/sources/glycin/2.1/glycin-2.1.5.tar.xz
 # MD5=d9224a846ad1ed964d07e1ebb48d4458 glycin-2.1.5.tar.xz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/glycin-2.1.5-xorg_prefix-1.patch
+# DEVIATION: left out block 'cargo vendor &&': only for Xorg installed in /opt
+# DEVIATION: left out block 'sed "/install_dir:.*doc/s|,$| / 'glycin-' + meson.project_ve': optional documentation build (needs doc tools ConnectOS does not ship)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
-
-cargo vendor &&
-patch -Np1 -i ../glycin-2.1.5-xorg_prefix-1.patch
 
 sed -e "s/get_option('libglycin-gtk4')/(& or get_option('glycin-thumbnailer'))/" \
     -i meson.build
@@ -21,12 +20,6 @@ meson setup --prefix=/usr           \
             --buildtype=release     \
             -D libglycin-gtk4=false \
             -D tests=false ..       &&
-ninja
-
-sed "/install_dir:.*doc/s|,$| / 'glycin-' + meson.project_version()&|" \
-    -i ../libglycin/meson.build &&
-
-meson configure -D capi_docs=true &&
 ninja
 
 ninja install
