@@ -19,6 +19,9 @@ connectos_warn()      { echo "connectos: WARNING: $*" >&2; }
 
 tarball="$(sed -n 's/^# TARBALL=//p' "$recipe" | head -n1)"
 workdir="$(sed -n 's/^# WORKDIR=//p' "$recipe" | head -n1)"
+# "# RESUME=FILE": if a stopped build left FILE in the source tree, go on in that
+# tree. Only for recipes whose commands can be repeated there (see webkitgtk).
+resume="$(sed -n 's/^# RESUME=//p' "$recipe" | head -n1)"
 cd "$srcdir"
 
 # Recipes without one tarball (BLFS Xorg groups) get a fresh directory.
@@ -49,8 +52,12 @@ if [ -n "$tarball" ]; then
         case "$pkgdir" in
         ''|.|..) echo "connectos: ERROR: no top directory found in $tarball" >&2; exit 2 ;;
         esac
-        rm -rf -- "$pkgdir"
-        tar -xf "$tarball"
+        if [ -n "$resume" ] && [ -f "$pkgdir/$resume" ]; then
+            echo "connectos: continuing the stopped build in $pkgdir"
+        else
+            rm -rf -- "$pkgdir"
+            tar -xf "$tarball"
+        fi
         ;;
     esac
     cd "$pkgdir"

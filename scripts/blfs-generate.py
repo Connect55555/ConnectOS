@@ -87,7 +87,11 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
                           r"|^\s*ldapsearch -x\b[^&\\]*$")
 
 # Memory one compiler may need, in GB, for packages with very large C++ files.
-HEAVY = {"webkitgtk": 2, "spidermonkey": 2, "qt6": 2}
+HEAVY = {"webkitgtk": 4, "spidermonkey": 2, "qt6": 2}
+
+# Long builds that go on where they stopped, once this file exists. Only for
+# recipes that change nothing in the source tree before building.
+RESUME = {"webkitgtk": "build/build.ninja"}
 
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
@@ -375,6 +379,8 @@ def write_recipe(path, s, overrides):
                 f.write(f"# MD5={md5} {basename(url)}\n")
         if group:
             f.write(f"# WORKDIR=/sources/build-{sid}\n")
+        if sid in RESUME:
+            f.write(f"# RESUME={RESUME[sid]}\n")
         for d in dict.fromkeys(deviations):
             f.write(f"# DEVIATION: {d}\n")
         f.write("\nsource /connectos-build/config/common/blfs/blfs-env.sh\n\n")

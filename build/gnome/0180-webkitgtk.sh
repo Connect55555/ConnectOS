@@ -4,11 +4,12 @@
 # TARBALL=webkitgtk-2.52.5.tar.xz
 # SOURCE=https://webkitgtk.org/releases/webkitgtk-2.52.5.tar.xz
 # MD5=84bddd5381f3a518c7caac66ad98646e webkitgtk-2.52.5.tar.xz
+# RESUME=build/build.ninja
 # DEVIATION: command body replaced by build/common/blfs/overrides/webkitgtk.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-connectos_limit_jobs 2
+connectos_limit_jobs 4
 
 # Override: the book builds WebKitGTK twice, for GTK 3 (webkit2gtk-4.1) and
 # GTK 4 (webkitgtk-6.0). Everything ConnectOS ships uses the GTK 4 one, so only
