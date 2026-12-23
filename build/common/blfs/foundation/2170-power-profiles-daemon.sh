@@ -6,6 +6,7 @@
 # MD5=b72dbed7159cbeff972e9a20ddcc7388 power-profiles-daemon-0.30.tar.gz
 # DEVIATION: left out block 'powerprofilesctl': demonstration or test run, not part of the installation
 # DEVIATION: left out block 'powerprofilesctl set performance': demonstration or test run, not part of the installation
+# DEVIATION: left out block 'gov=performance': changes the CPU governor of the build computer
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -23,8 +24,3 @@ ninja
 ninja install
 
 systemctl enable power-profiles-daemon
-
-gov=performance
-for CPUFREQ in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do
-  echo -n ${gov} > ${CPUFREQ}
-done
