@@ -70,11 +70,7 @@ if ! done_step config; then
         > "$EROOT/etc/sddm.conf.d/10-connectos.conf"
       chroot "$EROOT" systemctl enable sddm.service ;;
     gnome)
-      install -m644 "$PROJECT/config/gnome/glib-2.0/schemas/"*.override "$EROOT/usr/share/glib-2.0/schemas/"
-      install -m644 "$PROJECT/config/gnome/extensions/connectos-glass@connectos.org/schemas/"*.xml \
-        "$EROOT/usr/share/glib-2.0/schemas/"
-      chroot "$EROOT" glib-compile-schemas /usr/share/glib-2.0/schemas
-      chroot "$EROOT" systemctl enable gdm.service ;;
+      bash "$PROJECT/config/gnome/configure.sh" "$EROOT" ;;
   esac
   mark config
 fi

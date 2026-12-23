@@ -106,6 +106,8 @@ DROP_BLOCK_RES = [
     (re.compile(r"\A\s*\[(global|homes|printers)\]|\A\s*server string =|systemctl enable (smb|winbind)"),
      "Samba file server setup; GNOME only uses the client library"),
     (re.compile(r"^systemctl --user (set-environment|start)", re.M), "starts a session on a running system"),
+    (re.compile(r"^mv -v /usr/share/doc/gnome-session\{"),
+     "GNOME Session installs no such folder with docbook=false"),
     (re.compile(r"90-lfs-google\.conf"), "uses the book's own Google API key; GeoClue's default service is kept"),
     (re.compile(r"mount -v -t efivarfs|mount -o remount"), "changes mounts of a running system"),
     (re.compile(r"\A\s*--with-thin-check="), "alternative configure switches, not a command"),
