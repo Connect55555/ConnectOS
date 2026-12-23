@@ -65,9 +65,9 @@ chroot "$STAGE" /bin/bash -e -c '
     > /etc/systemd/system/serial-getty@ttyS0.service.d/autologin.conf
   : > /etc/machine-id
 '
-if [ -x "$PROJECT/build/$ED/live-session.sh" ]; then
+if [ -f "$PROJECT/config/$ED/live-session.sh" ]; then
   info "[$NAME] edition live-session hook"
-  install -m 0755 "$PROJECT/build/$ED/live-session.sh" "$STAGE/tmp/live-session.sh"
+  install -m 0755 "$PROJECT/config/$ED/live-session.sh" "$STAGE/tmp/live-session.sh"
   chroot "$STAGE" /bin/bash -e /tmp/live-session.sh
   rm -f "$STAGE/tmp/live-session.sh"
 fi

@@ -74,10 +74,22 @@ DESKTOP_CHECKS = {
     ],
     "gnome": [
         ("display manager active", "systemctl is-active gdm", r"^active$"),
-        ("GNOME Shell running", "pgrep -x gnome-shell >/dev/null && echo yes || echo no", r"^yes$"),
+        # The login screen is a GNOME Shell too: look for the live user's own one.
+        ("GNOME Shell running for the live user",
+         "for i in $(seq 90); do pgrep -u live -x gnome-shell >/dev/null && break; sleep 1; done; "
+         "pgrep -u live -x gnome-shell >/dev/null && echo yes || echo no", r"^yes$"),
+        ("live user has a Wayland session",
+         "for s in $(loginctl list-sessions --no-legend | awk '{print $1}'); do "
+         "loginctl show-session $s -p Name -p Type | paste -sd,; done | grep live | grep -c wayland", r"^1$"),
         ("Glass extension enabled",
-         "sudo -u live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u live)/bus "
+         "export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; "
+         "for i in $(seq 60); do gnome-extensions info connectos-glass@connectos.org 2>/dev/null "
+         "| grep -q 'State: ACTIVE' && break; sleep 1; done; "
          "gnome-extensions info connectos-glass@connectos.org | grep -c 'State: ACTIVE'", r"^1$"),
+        ("GNOME Shell logged no script errors",
+         "journalctl -b --no-pager -q _COMM=gnome-shell | grep -c 'JS ERROR'", r"^0$"),
+        ("no program crashed",
+         "journalctl -b --no-pager -q | grep -cE 'dumped core|segfault at'", r"^0$"),
         ("audio: PipeWire running", "pgrep -x pipewire >/dev/null && echo yes || echo no", r"^yes$"),
         ("NetworkManager active", "systemctl is-active NetworkManager", r"^active$"),
     ],

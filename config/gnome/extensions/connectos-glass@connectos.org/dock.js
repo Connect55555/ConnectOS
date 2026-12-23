@@ -39,6 +39,10 @@ export class Dock {
         this._connect(Main.overview, 'showing', () => this.container.hide());
         this._connect(Main.overview, 'hidden', () => this.container.show());
 
+        // The session starts in the overview, which has its own dash.
+        if (Main.overview.visible)
+            this.container.hide();
+
         this._rebuild();
     }
 
@@ -66,7 +70,10 @@ export class Dock {
             track_hover: true,
             accessible_name: app.get_name(),
         });
-        const col = new St.BoxLayout({vertical: true, x_align: Clutter.ActorAlign.CENTER});
+        const col = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
         col.add_child(app.create_icon_texture(size));
         const dot = new St.Widget({
             style_class: 'app-running-dot',
@@ -104,12 +111,15 @@ export class Dock {
         const show = new St.Button({
             style_class: 'show-apps',
             accessible_name: 'Show Applications',
-            child: new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: this._iconSize() * 0.6}),
+            child: new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: Math.round(this._iconSize() * 0.6)}),
         });
         show.connect('clicked', () => Main.overview.showApps());
         this._box.add_child(show);
         // place once allocation is known
-        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        if (this._idle)
+            return;
+        this._idle = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._idle = 0;
             this._place();
             return GLib.SOURCE_REMOVE;
         });
@@ -119,6 +129,7 @@ export class Dock {
         const mon = Main.layoutManager.primaryMonitor;
         if (!mon || !this.container.get_stage())
             return;
+        this.container.set_size(-1, -1);    // forget the last fixed size
         const [, natW] = this.container.get_preferred_width(-1);
         const [, natH] = this.container.get_preferred_height(natW);
         this.container.set_size(natW, natH);
@@ -128,6 +139,9 @@ export class Dock {
     }
 
     destroy() {
+        if (this._idle)
+            GLib.source_remove(this._idle);
+        this._idle = 0;
         for (const [obj, id] of this._signals)
             obj.disconnect(id);
         this._signals = [];
