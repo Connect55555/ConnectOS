@@ -7,22 +7,22 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr          \
             --buildtype=release    \
             --wrap-mode=nofallback \
-            .. &&
+            ..
 ninja
 
 ninja install
 
-chown -v root:messagebus /usr/libexec/dbus-daemon-launch-helper &&
+chown -v root:messagebus /usr/libexec/dbus-daemon-launch-helper
 chmod -v      4750       /usr/libexec/dbus-daemon-launch-helper
 
 if [ -e /usr/share/doc/dbus ]; then
-  rm -rf /usr/share/doc/dbus-1.16.2    &&
+  rm -rf /usr/share/doc/dbus-1.16.2
   mv -v  /usr/share/doc/dbus{,-1.16.2}
 fi
 

@@ -8,14 +8,14 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-groupadd -g 64 sddm &&
+groupadd -g 64 sddm
 useradd  -c "sddm Daemon" \
          -d /var/lib/sddm \
          -u 64 -g sddm    \
          -s /bin/false sddm
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr        \
       -D CMAKE_BUILD_TYPE=Release         \
@@ -25,10 +25,10 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr        \
       -D BUILD_WITH_QT6=ON                \
       -D DATA_INSTALL_DIR=/usr/share/sddm \
       -D DBUS_CONFIG_FILENAME=sddm_org.freedesktop.DisplayManager.conf \
-      .. &&
+      ..
 make
 
-make install &&
+make install
 install -v -dm755 -o sddm -g sddm /var/lib/sddm
 /usr/bin/sddm --example-config > /etc/sddm.conf
 
@@ -42,7 +42,7 @@ sed -i 's/qtvirtualkeyboard//' /etc/sddm.conf
 
 systemctl enable sddm
 
-cat > /etc/pam.d/sddm << "EOF" &&
+cat > /etc/pam.d/sddm << "EOF"
 # Begin /etc/pam.d/sddm
 
 auth     requisite      pam_nologin.so
@@ -60,7 +60,7 @@ session  include        system-session
 # End /etc/pam.d/sddm
 EOF
 
-cat > /etc/pam.d/sddm-autologin << "EOF" &&
+cat > /etc/pam.d/sddm-autologin << "EOF"
 # Begin /etc/pam.d/sddm-autologin
 
 auth     requisite      pam_nologin.so

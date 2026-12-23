@@ -11,8 +11,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 cp -v /sources/Cargo.lock .
 
-export LIBSSH2_SYS_USE_PKG_CONFIG=1    &&
-export LIBSQLITE3_SYS_USE_PKG_CONFIG=1 &&
+export LIBSSH2_SYS_USE_PKG_CONFIG=1
+export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 
 cargo build --release
 

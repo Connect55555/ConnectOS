@@ -7,15 +7,15 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=$QT6DIR \
       -D CMAKE_BUILD_TYPE=Release     \
       -D BUILD_TESTING=OFF            \
       -D QCORO_BUILD_EXAMPLES=OFF     \
       -D BUILD_SHARED_LIBS=ON         \
-       ..                             &&
+       ..
 make
 
 if connectos_run_tests; then

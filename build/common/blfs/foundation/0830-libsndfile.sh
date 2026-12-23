@@ -10,7 +10,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 sed -i '/typedef enum/,/bool ;/d' src/ALAC/alac_{en,de}coder.c
 
 ./configure --prefix=/usr    \
-            --docdir=/usr/share/doc/libsndfile-1.2.2 &&
+            --docdir=/usr/share/doc/libsndfile-1.2.2
 make
 
 sed '/ogg_opus/,+1s/HAVE_[A-Z_]*/0/' -i tests/lossy_comp_test.c

@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir -pv /opt/rustc-1.97.1      &&
+mkdir -pv /opt/rustc-1.97.1
 ln -svfn rustc-1.97.1 /opt/rustc
 
 cat << EOF > bootstrap.toml
@@ -81,11 +81,11 @@ fi
 
 ./x.py install
 
-rm -fv /opt/rustc-1.97.1/share/doc/rustc-1.97.1/*.old   &&
+rm -fv /opt/rustc-1.97.1/share/doc/rustc-1.97.1/*.old
 install -vm644 README.md                                \
-               /opt/rustc-1.97.1/share/doc/rustc-1.97.1 &&
+               /opt/rustc-1.97.1/share/doc/rustc-1.97.1
 
-install -vdm755 /usr/share/zsh/site-functions      &&
+install -vdm755 /usr/share/zsh/site-functions
 ln -sfv /opt/rustc/share/zsh/site-functions/_cargo \
         /usr/share/zsh/site-functions
 

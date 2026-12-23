@@ -13,8 +13,8 @@ patch -Np1 -i ../opencv-4.13.0-ffmpeg-9.0.patch
 
 tar -xf ../opencv_contrib-4.13.0.tar.gz
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr      \
       -D CMAKE_BUILD_TYPE=Release       \
@@ -26,7 +26,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr      \
       -D CMAKE_SKIP_INSTALL_RPATH=ON    \
       -D BUILD_WITH_DEBUG_INFO=OFF      \
       -D OPENCV_GENERATE_PKGCONFIG=ON   \
-      -W no-author  ..                  &&
+      -W no-author  ..
 make
 
 make install

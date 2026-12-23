@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/libunistring-1.4.2 &&
+            --docdir=/usr/share/doc/libunistring-1.4.2
 make
 
 make install

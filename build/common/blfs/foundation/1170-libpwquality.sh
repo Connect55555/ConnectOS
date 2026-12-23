@@ -10,14 +10,14 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr                      \
             --disable-static                   \
             --with-securedir=/usr/lib/security \
-            --disable-python-bindings          &&
-make &&
+            --disable-python-bindings
+make
 pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir $PWD/python
 
-make install &&
+make install
 pip3 install --no-index --find-links dist --no-user pwquality
 
-mv /etc/pam.d/system-password{,.orig} &&
+mv /etc/pam.d/system-password{,.orig}
 cat > /etc/pam.d/system-password << "EOF"
 # Begin /etc/pam.d/system-password
 

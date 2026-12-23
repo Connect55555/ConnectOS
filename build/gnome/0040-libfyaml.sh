@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr --disable-static --without-libclang &&
+./configure --prefix=/usr --disable-static --without-libclang
 make
 
 make install

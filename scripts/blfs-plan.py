@@ -70,6 +70,7 @@ EXTRA_EDGES = {
     # does not read as a dependency.
     ("cairo", "harfbuzz"): "the book: cairo is built after harfbuzz",
     ("pango", "harfbuzz"): "required by pango's build",
+    ("NetworkManager", "polkit"): "listed as run time, but its build looks for polkit too",
     ("glycin", "gdk-pixbuf"): "its SVG loader links to gdk-pixbuf",
     ("libcanberra", "gtk3"): "gdm needs libcanberra built after gtk3 (its GTK module)",
 }

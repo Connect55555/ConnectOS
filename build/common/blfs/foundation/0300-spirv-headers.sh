@@ -7,10 +7,10 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-cmake -D CMAKE_INSTALL_PREFIX=/usr -G Ninja .. &&
+cmake -D CMAKE_INSTALL_PREFIX=/usr -G Ninja ..
 ninja
 
 ninja install

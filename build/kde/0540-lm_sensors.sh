@@ -13,8 +13,8 @@ make PREFIX=/usr        \
 
 make PREFIX=/usr        \
      BUILD_STATIC_LIB=0 \
-     MANDIR=/usr/share/man install &&
+     MANDIR=/usr/share/man install
 
-install -v -m755 -d /usr/share/doc/lm-sensors-3-6-2 &&
+install -v -m755 -d /usr/share/doc/lm-sensors-3-6-2
 cp -rv              README INSTALL doc/* \
                     /usr/share/doc/lm-sensors-3-6-2

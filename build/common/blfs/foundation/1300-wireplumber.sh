@@ -7,20 +7,20 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr --buildtype=release -D system-lua=true .. &&
+meson setup --prefix=/usr --buildtype=release -D system-lua=true ..
 ninja
 
 ninja install
 
 mv -v /usr/share/doc/wireplumber{,-0.5.15}
 
-rm -vf /etc/xdg/autostart/pulseaudio.desktop         &&
-rm -vf /etc/xdg/Xwayland-session.d/00-pulseaudio-x11 &&
+rm -vf /etc/xdg/autostart/pulseaudio.desktop
+rm -vf /etc/xdg/Xwayland-session.d/00-pulseaudio-x11
 sed -e '$a autospawn = no' -i /etc/pulse/client.conf
 
-systemctl enable --global pipewire.socket       &&
-systemctl enable --global pipewire-pulse.socket &&
+systemctl enable --global pipewire.socket
+systemctl enable --global pipewire-pulse.socket
 systemctl enable --global wireplumber

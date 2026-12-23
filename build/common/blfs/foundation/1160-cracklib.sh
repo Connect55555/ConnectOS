@@ -11,16 +11,16 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --with-default-dict=/usr/lib/cracklib/pw_dict &&
+            --with-default-dict=/usr/lib/cracklib/pw_dict
 make
 
 make install
 
 xzcat ../cracklib-words-2.10.3.xz \
-                       > /usr/share/dict/cracklib-words       &&
-ln -v -sf cracklib-words /usr/share/dict/words                &&
-echo connectos >>      /usr/share/dict/cracklib-extra-words &&
-install -v -m755 -d      /usr/lib/cracklib                    &&
+                       > /usr/share/dict/cracklib-words
+ln -v -sf cracklib-words /usr/share/dict/words
+echo connectos >>      /usr/share/dict/cracklib-extra-words
+install -v -m755 -d      /usr/lib/cracklib
 
 create-cracklib-dict     /usr/share/dict/cracklib-words \
                          /usr/share/dict/cracklib-extra-words

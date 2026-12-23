@@ -7,23 +7,23 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr   \
       -D CMAKE_BUILD_TYPE=Release    \
       -D CMAKE_SKIP_INSTALL_RPATH=ON \
       -D SDL2COMPAT_STATIC=OFF       \
       -D SDL2COMPAT_TESTS=OFF        \
-      -W no-author -G Ninja ..       &&
+      -W no-author -G Ninja ..
 
 ninja
 
-ninja install &&
+ninja install
 rm -vf /usr/lib/libSDL2_test.a
 
-mkdir ../build-tests &&
-cd    ../build-tests &&
+mkdir ../build-tests
+cd    ../build-tests
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr   \
       -D CMAKE_BUILD_TYPE=Release    \
@@ -31,7 +31,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr   \
       -D SDL2COMPAT_INSTALL_TESTS=ON \
       -D SDL2COMPAT_STATIC=OFF       \
       -D SDL2COMPAT_TESTS=ON         \
-      -W no-author -G Ninja ..       &&
+      -W no-author -G Ninja ..
 
-ninja &&
+ninja
 DESTDIR=$PWD/TESTS ninja install

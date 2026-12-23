@@ -7,14 +7,14 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D CMAKE_BUILD_TYPE=Release  \
       -D BUILD_STATIC_LIBS=OFF     \
       -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/qpdf-12.4.0 \
-      .. &&
+      ..
 make
 
 make install

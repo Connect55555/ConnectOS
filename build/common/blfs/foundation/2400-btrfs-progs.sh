@@ -12,7 +12,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr           \
             --disable-static        \
-            --disable-documentation &&
+            --disable-documentation
 make
 
 make install

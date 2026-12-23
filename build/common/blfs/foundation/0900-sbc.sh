@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr --disable-static --disable-tester &&
+./configure --prefix=/usr --disable-static --disable-tester
 make
 
 make install

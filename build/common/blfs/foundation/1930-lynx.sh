@@ -16,7 +16,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --enable-ipv6           \
             --enable-locale-charset \
             --enable-nls            \
-            --datadir=/usr/share/doc/lynx-2.9.3 &&
+            --datadir=/usr/share/doc/lynx-2.9.3
 make
 
 make install-full

@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr &&
+./configure --prefix=/usr
 make
 
 sed -i '/INSTALL_DATA.*libpcap.a\|RANLIB.*libpcap.a/ s/^/#/' Makefile

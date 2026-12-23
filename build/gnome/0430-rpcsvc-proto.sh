@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --sysconfdir=/etc &&
+./configure --sysconfdir=/etc
 make
 
 make install

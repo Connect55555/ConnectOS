@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/libogg-1.3.6 &&
+            --docdir=/usr/share/doc/libogg-1.3.6
 make
 
 make install

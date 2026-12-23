@@ -14,13 +14,13 @@ grep -rl '#!.*python$' | xargs sed -i '1s/python$/python3/'
 
 sed 's/utility/tool/' -i llvm/utils/FileCheck/CMakeLists.txt
 
-mkdir -pv /etc/clang &&
+mkdir -pv /etc/clang
 for i in clang clang++; do
   echo -fstack-protector-strong > /etc/clang/$i.cfg
 done
 
-mkdir -v llvm/build &&
-cd       llvm/build &&
+mkdir -v llvm/build
+cd       llvm/build
 
 CC=gcc CXX=g++                               \
 cmake -D CMAKE_INSTALL_PREFIX=/usr           \
@@ -37,7 +37,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr           \
       -D LLVM_INCLUDE_BENCHMARKS=OFF         \
       -D CLANG_DEFAULT_PIE_ON_LINUX=ON       \
       -D CLANG_CONFIG_FILE_SYSTEM_DIR=/etc/clang \
-      -W no-author -G Ninja ..               &&
+      -W no-author -G Ninja ..
 ninja
 
 if connectos_run_tests; then

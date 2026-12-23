@@ -9,14 +9,14 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed '/ORIGIN/d' -i lib/CMakeLists.txt
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D CMAKE_BUILD_TYPE=Release  \
-      ..                           &&
+      ..
 
-sed -i '/GZIP/s/:.*$/=/' CMakeCache.txt &&
+sed -i '/GZIP/s/:.*$/=/' CMakeCache.txt
 
 make
 

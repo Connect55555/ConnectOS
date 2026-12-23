@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-sed -i '/"lib64"/s/64//' Modules/GNUInstallDirs.cmake &&
+sed -i '/"lib64"/s/64//' Modules/GNUInstallDirs.cmake
 
 ./bootstrap --prefix=/usr        \
             --system-libs        \
@@ -15,7 +15,7 @@ sed -i '/"lib64"/s/64//' Modules/GNUInstallDirs.cmake &&
             --no-system-jsoncpp  \
             --no-system-cppdap   \
             --no-system-librhash \
-            --docdir=/share/doc/cmake-4.4.2 &&
+            --docdir=/share/doc/cmake-4.4.2
 make
 
 make install

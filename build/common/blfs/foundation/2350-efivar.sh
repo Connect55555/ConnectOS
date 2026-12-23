@@ -14,5 +14,5 @@ make ENABLE_DOCS=0
 
 make install ENABLE_DOCS=0 LIBDIR=/usr/lib
 
-install -vm644 docs/efivar.1 /usr/share/man/man1 &&
+install -vm644 docs/efivar.1 /usr/share/man/man1
 install -vm644 docs/*.3      /usr/share/man/man3

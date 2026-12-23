@@ -14,14 +14,14 @@ sed -e "s/'generate'/&, '--no-namespace-dir'/"         \
     -e "/--output-dir/s/@OUTPUT@/&\/tinysparql-3.11.1/" \
     -i docs/reference/meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr       \
             --buildtype=release \
             -D man=false        \
             -D tests=false      \
-            ..                  &&
+            ..
 ninja
 
 ninja install

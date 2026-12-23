@@ -15,7 +15,7 @@ sed -e 's/\([->.a-zA-Z_]*\)->length/ASN1_STRING_length(\1)/' \
             --with-secure-path    \
             --with-env-editor     \
             --docdir=/usr/share/doc/sudo-1.9.17p2 \
-            --with-passprompt="[sudo] password for %p: " &&
+            --with-passprompt="[sudo] password for %p: "
 make
 
 make install

@@ -13,13 +13,13 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 sed -e "s/get_option('libglycin-gtk4')/(& or get_option('glycin-thumbnailer'))/" \
     -i meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr           \
             --buildtype=release     \
             -D libglycin-gtk4=false \
-            -D tests=false ..       &&
+            -D tests=false ..
 ninja
 
 ninja install

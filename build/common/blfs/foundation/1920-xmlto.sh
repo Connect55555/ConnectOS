@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-autoreconf -fiv                                  &&
-LINKS="/usr/bin/links" ./configure --prefix=/usr &&
+autoreconf -fiv
+LINKS="/usr/bin/links" ./configure --prefix=/usr
 
 make
 

@@ -137,6 +137,8 @@ slang	slang-2.3.3	https://www.jedsoft.org/releases/slang/slang-2.3.3.tar.bz2
 newt	newt-0.52.25	https://releases.pagure.org/newt/newt-0.52.25.tar.gz
 nspr	NSPR-4.40	https://archive.mozilla.org/pub/nspr/releases/v4.40/src/nspr-4.40.tar.gz
 nss	NSS-3.126	https://archive.mozilla.org/pub/security/nss/releases/NSS_3_126_RTM/src/nss-3.126.tar.gz
+duktape	duktape-2.7.0	https://duktape.org/duktape-2.7.0.tar.xz
+polkit	Polkit-127	https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz
 NetworkManager	NetworkManager-1.58.1	https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.58.1/downloads/NetworkManager-1.58.1.tar.xz
 gsettings-desktop-schemas	gsettings-desktop-schemas-50.1	https://download.gnome.org/sources/gsettings-desktop-schemas/50/gsettings-desktop-schemas-50.1.tar.xz
 at-spi2-core	at-spi2-core-2.60.6	https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.6.tar.xz
@@ -168,8 +170,6 @@ libnma	libnma-1.10.6	https://download.gnome.org/sources/libnma/1.10/libnma-1.10.
 openssh	OpenSSH-10.5p1	https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz
 gnome-keyring	gnome-keyring-50.0	https://download.gnome.org/sources/gnome-keyring/50/gnome-keyring-50.0.tar.xz
 libsecret	libsecret-0.21.7	https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.7.tar.xz
-duktape	duktape-2.7.0	https://duktape.org/duktape-2.7.0.tar.xz
-polkit	Polkit-127	https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz
 libmbim	libmbim-1.34.0	https://gitlab.freedesktop.org/mobile-broadband/libmbim/-/archive/1.34.0/libmbim-1.34.0.tar.gz
 libqmi	libqmi-1.38.0	https://gitlab.freedesktop.org/mobile-broadband/libqmi/-/archive/1.38.0/libqmi-1.38.0.tar.gz
 ModemManager	ModemManager-1.24.2	https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/archive/1.24.2/ModemManager-1.24.2.tar.gz

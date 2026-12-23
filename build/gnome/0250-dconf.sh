@@ -8,25 +8,25 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr            \
             --buildtype=release      \
             -D bash_completion=false \
-            ..                       &&
+            ..
 ninja
 
 ninja install
 
-cd ..              &&
-tar -xf ../dconf-editor-49.0.tar.xz &&
-cd dconf-editor-49.0                &&
+cd ..
+tar -xf ../dconf-editor-49.0.tar.xz
+cd dconf-editor-49.0
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr --buildtype=release .. &&
+meson setup --prefix=/usr --buildtype=release ..
 ninja
 
 ninja install

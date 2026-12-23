@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/libcupsfilters-2.1.1 &&
+            --docdir=/usr/share/doc/libcupsfilters-2.1.1
 make
 
 make install

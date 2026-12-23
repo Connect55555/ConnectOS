@@ -8,15 +8,15 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr               \
             --buildtype=release         \
             -D libglycin=false          \
             -D libglycin-gtk4=true      \
             -D glycin-loaders=false     \
-            -D glycin-thumbnailer=false &&
+            -D glycin-thumbnailer=false
 ninja
 
 ninja install

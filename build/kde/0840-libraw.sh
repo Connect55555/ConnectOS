@@ -12,7 +12,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --enable-jasper  \
             --enable-lcms    \
             --disable-static \
-            --docdir=/usr/share/doc/libraw-0.22.2 &&
+            --docdir=/usr/share/doc/libraw-0.22.2
 make
 
 make install

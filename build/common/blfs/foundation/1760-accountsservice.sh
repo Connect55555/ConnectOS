@@ -11,8 +11,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i '/^SIMULATED_SYSTEM_LOCALE/s/en_IE.UTF-8/en_HK.iso88591/' tests/test-daemon.py
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..            \
       --prefix=/usr       \

@@ -7,14 +7,14 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=$XORG_PREFIX \
             --buildtype=release   \
             -D udev=true          \
             -D valgrind=disabled  \
-            ..                    &&
+            ..
 ninja
 
 ninja install

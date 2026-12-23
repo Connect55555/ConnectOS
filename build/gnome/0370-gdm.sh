@@ -10,14 +10,14 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 groupadd -g 21 gdm
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..             \
       --prefix=/usr        \
       --buildtype=release  \
       -D gdm-xsession=true \
-      -D run-dir=/run/gdm  &&
+      -D run-dir=/run/gdm
 ninja
 
 ninja install

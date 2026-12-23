@@ -11,10 +11,10 @@ sed -e "/OUTDIR/s|,| / 'librsvg-2.62.3', '--no-namespace-dir',|" \
     -e '/output/s|Rsvg-2.0|librsvg-2.62.3|'                      \
     -i doc/meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr --buildtype=release .. &&
+meson setup --prefix=/usr --buildtype=release ..
 ninja
 
 if connectos_run_tests; then

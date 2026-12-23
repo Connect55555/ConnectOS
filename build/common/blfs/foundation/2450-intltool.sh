@@ -9,8 +9,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i 's:\\\${:\\\$\\{:' intltool-update.in
 
-./configure --prefix=/usr &&
+./configure --prefix=/usr
 make
 
-make install &&
+make install
 install -v -m644 -D doc/I18N-HOWTO -t /usr/share/doc/intltool-0.51.0

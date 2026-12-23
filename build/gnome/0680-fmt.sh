@@ -7,14 +7,14 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr     \
       -D CMAKE_INSTALL_LIBDIR=/usr/lib \
       -D BUILD_SHARED_LIBS=ON          \
       -D FMT_TEST=OFF                  \
-      -G Ninja ..                      &&
+      -G Ninja ..
 ninja
 
 if connectos_run_tests; then

@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/libqalculate-5.12.0 &&
+            --docdir=/usr/share/doc/libqalculate-5.12.0
 make
 
 make install

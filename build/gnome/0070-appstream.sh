@@ -7,20 +7,20 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr            \
             --buildtype=release      \
             -D apidocs=false         \
             -D bash-completion=false \
-            -D stemming=false   .. &&
+            -D stemming=false   ..
 ninja
 
-ninja install &&
+ninja install
 mv -v /usr/share/doc/appstream{,-1.1.6}
 
-install -vdm755 /usr/share/metainfo &&
+install -vdm755 /usr/share/metainfo
 cat > /usr/share/metainfo/org.linuxfromscratch.lfs.xml << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="operating-system">

@@ -7,14 +7,14 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir bld &&
-cd    bld &&
+mkdir bld
+cd    bld
 
-meson setup --prefix=/usr --buildtype=release .. &&
+meson setup --prefix=/usr --buildtype=release ..
 ninja
 
-ninja install &&
+ninja install
 
-install -v -m755 -d                            /usr/share/gtk-doc/html/babl/graphics &&
-install -v -m644 ../docs/*.{css,html}          /usr/share/gtk-doc/html/babl          &&
+install -v -m755 -d                            /usr/share/gtk-doc/html/babl/graphics
+install -v -m644 ../docs/*.{css,html}          /usr/share/gtk-doc/html/babl
 install -v -m644 ../docs/graphics/*.{html,svg} /usr/share/gtk-doc/html/babl/graphics

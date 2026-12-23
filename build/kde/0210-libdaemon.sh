@@ -9,7 +9,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr --disable-static &&
+./configure --prefix=/usr --disable-static
 make
 
 make docdir=/usr/share/doc/libdaemon-0.14 install

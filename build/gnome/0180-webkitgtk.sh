@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir -vp build &&
-cd        build &&
+mkdir -vp build
+cd        build
 
 cmake -D CMAKE_BUILD_TYPE=Release     \
       -D CMAKE_INSTALL_PREFIX=/usr    \
@@ -26,12 +26,12 @@ cmake -D CMAKE_BUILD_TYPE=Release     \
       -D ENABLE_BUBBLEWRAP_SANDBOX=ON \
       -D USE_SYSPROF_CAPTURE=NO       \
       -D ENABLE_SPEECH_SYNTHESIS=OFF  \
-      -W no-author -G Ninja ..        &&
+      -W no-author -G Ninja ..
 ninja
 
 ninja install
 
-rm -rf * .[^.]* &&
+rm -rf * .[^.]*
 
 cmake -D CMAKE_BUILD_TYPE=Release         \
       -D CMAKE_INSTALL_PREFIX=/usr        \
@@ -48,10 +48,10 @@ cmake -D CMAKE_BUILD_TYPE=Release         \
       -D ENABLE_BUBBLEWRAP_SANDBOX=ON     \
       -D USE_SYSPROF_CAPTURE=NO           \
       -D ENABLE_SPEECH_SYNTHESIS=OFF      \
-      -W no-author -G Ninja ..            &&
+      -W no-author -G Ninja ..
 ninja
 
 ninja install
 
-install -vdm755 /usr/share/gtk-doc/html &&
+install -vdm755 /usr/share/gtk-doc/html
 cp -rv ../Documentation/* /usr/share/gtk-doc/html

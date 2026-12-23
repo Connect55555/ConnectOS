@@ -10,7 +10,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 patch -Np1 -i ../libcanberra-0.30-wayland-1.patch
 
-./configure --prefix=/usr --disable-oss &&
+./configure --prefix=/usr --disable-oss
 make
 
 make docdir=/usr/share/doc/libcanberra-0.30 install

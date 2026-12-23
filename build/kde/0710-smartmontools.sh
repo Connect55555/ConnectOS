@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr     \
             --sysconfdir=/etc \
-            --docdir=/usr/share/doc/smartmontools-7.5 &&
+            --docdir=/usr/share/doc/smartmontools-7.5
 make
 
 make install

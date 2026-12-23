@@ -9,8 +9,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --enable-shared  &&
+            --enable-shared
 make
 
-make install &&
+make install
 mv -v /usr/share/doc/pdfio{,-1.6.4}

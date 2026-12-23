@@ -8,12 +8,12 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-groupadd -g 71 colord &&
+groupadd -g 71 colord
 useradd -c "Color Daemon Owner" -d /var/lib/colord -u 71 \
         -g colord -s /bin/false colord
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..                  \
       --prefix=/usr             \
@@ -25,7 +25,7 @@ meson setup ..                  \
       -D argyllcms_sensor=false \
       -D bash_completion=false  \
       -D docs=false             \
-      -D man=false              &&
+      -D man=false
 ninja
 
 ninja install

@@ -30,9 +30,9 @@ e85bccd1993992be07232f8b80a814c8  xcb-util-cursor-0.1.6.tar.xz
 322cf9df283625223933ffcecb4a1cca  xcb-util-errors-1.0.1.tar.xz
 EOF
 
-mkdir xcb-utils &&
-cd    xcb-utils &&
-grep -v '^#' ../xcb-utils.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} . &&
+mkdir xcb-utils
+cd    xcb-utils
+grep -v '^#' ../xcb-utils.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} .
 md5sum -c ../xcb-utils.md5
 
 as_root()

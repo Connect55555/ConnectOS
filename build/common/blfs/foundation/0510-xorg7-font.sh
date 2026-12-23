@@ -39,9 +39,9 @@ fe972eaf13176fa9aa7e74a12ecc801a  font-misc-ethiopic-1.0.5.tar.xz
 3b47fed2c032af3a32aad9acc1d25150  font-xfree86-type1-1.0.5.tar.xz
 EOF
 
-mkdir font &&
-cd font &&
-grep -v '^#' ../font-7.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} . &&
+mkdir font
+cd font
+grep -v '^#' ../font-7.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} .
 md5sum -c ../font-7.md5
 
 as_root()
@@ -66,6 +66,6 @@ do
   as_root rm -rf $packagedir
 done
 
-install -v -d -m755 /usr/share/fonts                               &&
-ln -svfn $XORG_PREFIX/share/fonts/X11/OTF /usr/share/fonts/X11-OTF &&
+install -v -d -m755 /usr/share/fonts
+ln -svfn $XORG_PREFIX/share/fonts/X11/OTF /usr/share/fonts/X11-OTF
 ln -svfn $XORG_PREFIX/share/fonts/X11/TTF /usr/share/fonts/X11-TTF

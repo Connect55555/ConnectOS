@@ -7,13 +7,13 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir gjs-build &&
-cd    gjs-build &&
+mkdir gjs-build
+cd    gjs-build
 
 meson setup --prefix=/usr          \
             --buildtype=release    \
             --wrap-mode=nofallback \
-            ..                     &&
+            ..
 ninja
 
 ninja install

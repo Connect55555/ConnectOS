@@ -9,14 +9,14 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i 's/FORMAT_ELF/UNIX64 \&\& FORMAT_ELF/' source/common/x86/cpu-a.asm
 
-mkdir bld &&
-cd    bld &&
+mkdir bld
+cd    bld
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D GIT_ARCHETYPE=1           \
       -W no-author                 \
-      ../source                    &&
+      ../source
 make
 
-make install &&
+make install
 rm -vf /usr/lib/libx265.a

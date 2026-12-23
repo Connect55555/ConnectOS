@@ -8,15 +8,15 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 CPPFLAGS+=" -I/opt/texlive/2026/include -DNO_DEBUG" \
 meson setup --prefix=/usr                \
             --buildtype=release          \
             -D gtk_doc=false             \
             --wrap-mode=nodownload       \
-            ..                           &&
+            ..
 ninja
 
 ninja install

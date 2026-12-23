@@ -10,16 +10,16 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr         \
             --sysconfdir=/etc     \
             --localstatedir=/var  \
-            --enable-library      &&
+            --enable-library
 make
 
-make install &&
+make install
 ln -svf ../libexec/bluetooth/bluetoothd /usr/sbin
 
-install -v -dm555 /etc/bluetooth &&
+install -v -dm555 /etc/bluetooth
 install -v -m644 src/main.conf /etc/bluetooth/main.conf
 
-install -v -dm755 /usr/share/doc/bluez-5.87 &&
+install -v -dm755 /usr/share/doc/bluez-5.87
 install -v -m644 doc/*.txt /usr/share/doc/bluez-5.87
 
 cat > /etc/bluetooth/rfcomm.conf << "EOF"

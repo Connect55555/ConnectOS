@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir BUILD &&
-cd    BUILD &&
+mkdir BUILD
+cd    BUILD
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr    \
       -D CMAKE_BUILD_TYPE=Release     \
@@ -16,7 +16,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr    \
       -D JAS_ENABLE_DOC=NO            \
       -D ALLOW_IN_SOURCE_BUILD=YES    \
       -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/jasper-4.2.9 \
-      ..  &&
+      ..
 make
 
 make install

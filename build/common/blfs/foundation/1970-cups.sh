@@ -20,10 +20,10 @@ sed -i '/& ipp->prev)/s/prev/& \&\& ipp->prev->next == *attr/' cups/ipp.c
 ./configure --libdir=/usr/lib            \
             --with-rundir=/run/cups      \
             --with-system-groups=lpadmin \
-            --with-docdir=/usr/share/cups/doc-2.4.19 &&
+            --with-docdir=/usr/share/cups/doc-2.4.19
 make
 
-make install &&
+make install
 ln -svnf ../cups/doc-2.4.19 /usr/share/doc/cups-2.4.19
 
 echo "ServerName /run/cups/cups.sock" > /etc/cups/client.conf

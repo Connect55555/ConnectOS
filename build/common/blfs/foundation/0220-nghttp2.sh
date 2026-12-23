@@ -10,7 +10,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr     \
             --disable-static  \
             --enable-lib-only \
-            --docdir=/usr/share/doc/nghttp2-1.70.0 &&
+            --docdir=/usr/share/doc/nghttp2-1.70.0
 make
 
 make install

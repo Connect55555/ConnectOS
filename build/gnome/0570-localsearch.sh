@@ -8,23 +8,23 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-rm -fv /etc/xdg/autostart/tracker-miner-fs-3.desktop                           &&
-rm -fv /usr/lib/systemd/user/tracker-miner-fs-3.service                        &&
-rm -fv /usr/lib/systemd/user/tracker-miner-fs-control-3.service                &&
-rm -fv /usr/share/dbus-1/services/org.freedesktop.Tracker3.Miner.Files.service &&
-rm -fv /usr/share/dbus-1/services/org.freedesktop.Tracker3.Writeback.service   &&
+rm -fv /etc/xdg/autostart/tracker-miner-fs-3.desktop
+rm -fv /usr/lib/systemd/user/tracker-miner-fs-3.service
+rm -fv /usr/lib/systemd/user/tracker-miner-fs-control-3.service
+rm -fv /usr/share/dbus-1/services/org.freedesktop.Tracker3.Miner.Files.service
+rm -fv /usr/share/dbus-1/services/org.freedesktop.Tracker3.Writeback.service
 rm -fv /usr/share/dbus-1/services/org.freedesktop.Tracker3.Miner.Files.Control.service
 
 sed -i s/120/200/ tests/functional-tests/meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr             \
             --buildtype=release       \
             -D man=false              \
             -D functional_tests=false \
-            ..                        &&
+            ..
 ninja
 
 ninja install

@@ -111,9 +111,9 @@ e24406c671ab09a7ab0e13a7d1ef2752  xwininfo-1.1.7.tar.xz
 53d99fe7077b162b0cb87189f7ed71ce  xwud-1.0.8.tar.xz
 EOF
 
-mkdir app &&
-cd app &&
-grep -v '^#' ../app-7.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} . &&
+mkdir app
+cd app
+grep -v '^#' ../app-7.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} .
 md5sum -c ../app-7.md5
 
 as_root()

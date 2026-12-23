@@ -8,10 +8,10 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-patch -Np1 -i ../cdparanoia-III-10.2-gcc_fixes-1.patch &&
-./configure --prefix=/usr --mandir=/usr/share/man &&
+patch -Np1 -i ../cdparanoia-III-10.2-gcc_fixes-1.patch
+./configure --prefix=/usr --mandir=/usr/share/man
 make -j1
 
-make install &&
-chmod -v 755 /usr/lib/libcdda_*.so.0.10.2 &&
+make install
+chmod -v 755 /usr/lib/libcdda_*.so.0.10.2
 rm -fv /usr/lib/libcdda_*.a

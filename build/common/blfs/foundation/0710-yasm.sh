@@ -10,9 +10,9 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 sed -e 's/def __cplusplus/ defined(__cplusplus) || __STDC_VERSION__ >= 202311L/' \
     -i libyasm/bitvect.h
 
-sed -i 's#) ytasm.*#)#' Makefile.in &&
+sed -i 's#) ytasm.*#)#' Makefile.in
 
-./configure --prefix=/usr &&
+./configure --prefix=/usr
 make
 
 make install

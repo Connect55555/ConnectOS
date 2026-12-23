@@ -13,7 +13,7 @@ case $(uname -m) in
           -i ./libs/stacktrace/src/exception_headers.h ;;
 esac
 
-./bootstrap.sh --prefix=/usr --with-python=python3 &&
+./bootstrap.sh --prefix=/usr --with-python=python3
 ./b2 stage -j$(nproc) threading=multi link=shared
 
 rm -rf /usr/lib/cmake/[Bb]oost*

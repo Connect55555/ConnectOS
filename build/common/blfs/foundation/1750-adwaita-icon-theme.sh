@@ -7,11 +7,11 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr .. &&
+meson setup --prefix=/usr ..
 ninja
 
-rm -rf /usr/share/icons/Adwaita/ &&
+rm -rf /usr/share/icons/Adwaita/
 ninja install

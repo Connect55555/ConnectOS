@@ -12,7 +12,7 @@ patch -Np1 -i ../libssh2-1.11.1-security_fixes-1.patch
 
 ./configure --prefix=/usr          \
             --disable-docker-tests \
-            --disable-static       &&
+            --disable-static
 make
 
 make install

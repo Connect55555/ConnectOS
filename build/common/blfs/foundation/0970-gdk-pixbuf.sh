@@ -8,8 +8,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..                \
       --prefix=/usr           \
@@ -20,7 +20,7 @@ meson setup ..                \
       -D tiff=disabled        \
       -D thumbnailer=disabled \
       --wrap-mode=nofallback  \
-      $(pkgconf glycin-2 || echo -D glycin=disabled) &&
+      $(pkgconf glycin-2 || echo -D glycin=disabled)
 ninja
 
 ninja install

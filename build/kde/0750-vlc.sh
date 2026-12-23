@@ -9,10 +9,10 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i 's/gstvideopool.h/video.h/' modules/codec/gstreamer/gstvlcvideopool.h
 
-BUILDCC=gcc ./configure --prefix=/usr &&
+BUILDCC=gcc ./configure --prefix=/usr
 make
 
 make docdir=/usr/share/doc/vlc-3.0.23 install
 
-gtk-update-icon-cache -qtf /usr/share/icons/hicolor &&
+gtk-update-icon-cache -qtf /usr/share/icons/hicolor
 update-desktop-database -q

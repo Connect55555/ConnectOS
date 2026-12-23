@@ -11,8 +11,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 patch -Np1 -i ../mesa-add_xdemos-5.patch
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..                 \
       --prefix=$XORG_PREFIX    \
@@ -22,7 +22,7 @@ meson setup ..                 \
       -D vulkan-drivers=auto   \
       -D valgrind=disabled     \
       -D video-codecs=all      \
-      -D libunwind=disabled    &&
+      -D libunwind=disabled
 
 ninja
 

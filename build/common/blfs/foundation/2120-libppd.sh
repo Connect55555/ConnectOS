@@ -11,7 +11,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --disable-static             \
             --with-cups-rundir=/run/cups \
             --enable-ppdc-utils          \
-            --docdir=/usr/share/doc/libppd-2.1.1 &&
+            --docdir=/usr/share/doc/libppd-2.1.1
 make
 
 make install

@@ -7,10 +7,10 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-../configure --prefix=/usr --disable-static &&
+../configure --prefix=/usr --disable-static
 make
 
 if connectos_run_tests; then

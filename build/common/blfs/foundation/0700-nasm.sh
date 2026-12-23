@@ -10,11 +10,11 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 tar -xf ../nasm-3.02-xdoc.tar.xz --strip-components=1
 
-./configure --prefix=/usr &&
+./configure --prefix=/usr
 make
 
 make install
 
-install -m755 -d         /usr/share/doc/nasm-3.02/html  &&
-cp -v doc/html/*.html    /usr/share/doc/nasm-3.02/html  &&
+install -m755 -d         /usr/share/doc/nasm-3.02/html
+cp -v doc/html/*.html    /usr/share/doc/nasm-3.02/html
 cp -v doc/*.{txt,ps,pdf} /usr/share/doc/nasm-3.02

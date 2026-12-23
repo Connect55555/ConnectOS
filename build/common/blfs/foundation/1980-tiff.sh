@@ -7,13 +7,13 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir -p tiff-build &&
-cd       tiff-build &&
+mkdir -p tiff-build
+cd       tiff-build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D CMAKE_BUILD_TYPE=Release  \
       -W no-author -G Ninja ..
 ninja
 
-ninja install &&
+ninja install
 mv -v /usr/share/doc/tiff{,-4.7.2}

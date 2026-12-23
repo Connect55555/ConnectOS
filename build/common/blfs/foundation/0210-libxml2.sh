@@ -12,14 +12,14 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i "/'git'/,+3d" meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
       -D history=enabled  \
-      -D icu=enabled      &&
+      -D icu=enabled
 ninja
 
 tar xf ../../xmlts20130923.tar.gz -C ..

@@ -14,7 +14,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --without-valgrind    \
             --without-baseruby    \
             ac_cv_func_qsort_r=no \
-            --docdir=/usr/share/doc/ruby-4.0.6 &&
+            --docdir=/usr/share/doc/ruby-4.0.6
 make
 
 make capi

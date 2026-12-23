@@ -11,7 +11,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-python3 -m venv --system-site-packages pyvenv         &&
+python3 -m venv --system-site-packages pyvenv
 ./pyvenv/bin/pip3 install cryptography pyasn1 iso8601
 
 PYTHON=$PWD/pyvenv/bin/python3             \
@@ -27,7 +27,7 @@ PYTHON=$PWD/pyvenv/bin/python3             \
     --with-systemd                         \
     --enable-selftest                      \
     --disable-rpath-install                \
-    --systemd-install-services             &&
+    --systemd-install-services
 make
 
 sed '1s@^.*$@#!/usr/bin/python3@' \
@@ -35,24 +35,24 @@ sed '1s@^.*$@#!/usr/bin/python3@' \
 
 rm -rf /usr/lib/python3.14/site-packages/samba
 
-make install &&
+make install
 
-install -v -m644 examples/smb.conf.default /etc/samba &&
+install -v -m644 examples/smb.conf.default /etc/samba
 
 sed -e "s;log file =.*;log file = /var/log/samba/%m.log;"   \
     -e "s;path = /usr/spool/samba;path = /var/spool/samba;" \
-    -i /etc/samba/smb.conf.default &&
+    -i /etc/samba/smb.conf.default
 
-mkdir -pv /etc/openldap/schema &&
+mkdir -pv /etc/openldap/schema
 
 install -v -m644    examples/LDAP/README \
-                    /etc/openldap/schema/README.samba &&
+                    /etc/openldap/schema/README.samba
 
 install -v -m644    examples/LDAP/samba* \
-                    /etc/openldap/schema &&
+                    /etc/openldap/schema
 
 install -v -m755    examples/LDAP/{get*,ol*} \
                     /etc/openldap/schema
 
-install -dvm 755 /usr/lib/cups/backend &&
+install -dvm 755 /usr/lib/cups/backend
 ln -v -sf /usr/bin/smbspool /usr/lib/cups/backend/smb

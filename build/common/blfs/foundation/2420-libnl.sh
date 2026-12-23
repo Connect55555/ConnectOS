@@ -10,11 +10,11 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr     \
             --sysconfdir=/etc \
-            --disable-static  &&
+            --disable-static
 make
 
 make install
 
-mkdir -vp /usr/share/doc/libnl-3.12.0 &&
+mkdir -vp /usr/share/doc/libnl-3.12.0
 tar -xf ../libnl-doc-3.12.0.tar.gz --strip-components=1 --no-same-owner \
     -C  /usr/share/doc/libnl-3.12.0

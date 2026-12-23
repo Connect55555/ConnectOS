@@ -8,7 +8,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-groupadd -fg 84 avahi &&
+groupadd -fg 84 avahi
 useradd -c "Avahi Daemon Owner" -d /run/avahi-daemon -u 84 \
         -g avahi -s /bin/false avahi
 
@@ -16,7 +16,7 @@ groupadd -fg 86 netdev
 
 patch -Np1 -i ../avahi-0.9-rc5-ipv6_race_condition_fix-1.patch
 
-autoreconf -fiv &&
+autoreconf -fiv
 
 ./configure \
     --prefix=/usr        \
@@ -33,13 +33,13 @@ autoreconf -fiv &&
     --disable-qt5        \
     --enable-core-docs   \
     --with-distro=none   \
-    --with-dbus-system-address='unix:path=/run/dbus/system_bus_socket' &&
+    --with-dbus-system-address='unix:path=/run/dbus/system_bus_socket'
 make
 
 make install
 
-mkdir -pv /etc/systemd/resolved.conf.d &&
-cat > /etc/systemd/resolved.conf.d/no-mdns.conf << EOF &&
+mkdir -pv /etc/systemd/resolved.conf.d
+cat > /etc/systemd/resolved.conf.d/no-mdns.conf << EOF
 [Resolve]
 MulticastDNS=no
 EOF

@@ -10,7 +10,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr    \
             --disable-static \
             --without-python \
-            --docdir=/usr/share/doc/libxslt-1.1.45 &&
+            --docdir=/usr/share/doc/libxslt-1.1.45
 make
 
 make install

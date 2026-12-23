@@ -10,20 +10,20 @@
 source /connectos-build/config/common/blfs/blfs-env.sh
 
 if [ -e /usr/include/libportal ]; then
-    rm -rf /usr/include/libportal.old &&
+    rm -rf /usr/include/libportal.old
     mv -vf /usr/include/libportal{,.old}
 fi
 
 patch -Np1 -i ../libportal-0.9.1-qt6.9_fixes-1.patch
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr       \
             --buildtype=release \
             -D vapi=false       \
             -D docs=false       \
-            .. &&
+            ..
 ninja
 
 ninja install

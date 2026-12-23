@@ -214,6 +214,24 @@ def main():
         print(f" ok {layer}: {made} recipes ({skipped} sections skipped)")
 
 
+def strict_chains(text):
+    """Drop the '&&' at line ends outside here-documents. The recipes run under
+    'set -e', which stops at any failing command except inside an && chain:
+    'meson setup && ninja' would fail and the recipe would carry on."""
+    out, end = [], None
+    for line in text.split("\n"):
+        if end:
+            if line.strip() == end:
+                end = None
+        else:
+            m = re.search(r"<<-?\s*[\"']?(\w+)", line)
+            if m:
+                end = m.group(1)
+            line = re.sub(r"\s*&&\s*$", "", line)
+        out.append(line)
+    return "\n".join(out)
+
+
 def write_recipe(path, s, overrides):
     sid = s["id"]
     deviations = []
@@ -314,11 +332,11 @@ def write_recipe(path, s, overrides):
             body.append("if connectos_run_tests; then\n( set +e\n" + text +
                         "\n) || connectos_warn \"test step reported failures (see log)\"\nfi")
         else:
-            body.append(text)
+            body.append(strict_chains(text))
 
     ov = os.path.join(overrides, f"{sid}.sh")
     if os.path.exists(ov):
-        body = [open(ov).read().strip("\n")]
+        body = [strict_chains(open(ov).read().strip("\n"))]
         deviations.append(f"command body replaced by build/common/blfs/overrides/{sid}.sh")
 
     seen = set()

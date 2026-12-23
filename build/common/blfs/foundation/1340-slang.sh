@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr       \
             --sysconfdir=/etc   \
-            --with-readline=gnu &&
+            --with-readline=gnu
 make -j1 RPATH=
 
 make install_doc_dir=/usr/share/doc/slang-2.3.3   \

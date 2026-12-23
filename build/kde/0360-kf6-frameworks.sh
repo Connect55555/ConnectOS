@@ -238,12 +238,12 @@ as_root()
 
 export -f as_root
 
-mv -v /opt/kf6 /opt/kf6.old                         &&
-install -v -dm755           $KF6_PREFIX/{etc,share} &&
-ln -sfv /etc/dbus-1         $KF6_PREFIX/etc         &&
-ln -sfv /usr/share/dbus-1   $KF6_PREFIX/share       &&
-ln -sfv /usr/share/polkit-1 $KF6_PREFIX/share       &&
-install -v -dm755           $KF6_PREFIX/lib         &&
+mv -v /opt/kf6 /opt/kf6.old
+install -v -dm755           $KF6_PREFIX/{etc,share}
+ln -sfv /etc/dbus-1         $KF6_PREFIX/etc
+ln -sfv /usr/share/dbus-1   $KF6_PREFIX/share
+ln -sfv /usr/share/polkit-1 $KF6_PREFIX/share
+install -v -dm755           $KF6_PREFIX/lib
 ln -sfv /usr/lib/systemd    $KF6_PREFIX/lib
 
 while read -r line; do

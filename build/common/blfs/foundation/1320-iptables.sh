@@ -11,7 +11,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr      \
             --disable-nftables \
-            --enable-libipq    &&
+            --enable-libipq
 make
 
 make install

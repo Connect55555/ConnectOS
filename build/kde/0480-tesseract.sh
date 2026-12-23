@@ -7,9 +7,9 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./autogen.sh &&           
+./autogen.sh
 
-./configure --prefix=/usr --disable-static &&
+./configure --prefix=/usr --disable-static
 make
 
 make install

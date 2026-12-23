@@ -11,7 +11,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --sysconfdir=/etc    \
             --localstatedir=/var \
             --disable-static     \
-            --enable-available-modules &&
+            --enable-available-modules
 make
 
 make install

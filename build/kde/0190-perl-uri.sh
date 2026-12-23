@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-perl Makefile.PL &&
+perl Makefile.PL
 make
 
 if connectos_run_tests; then

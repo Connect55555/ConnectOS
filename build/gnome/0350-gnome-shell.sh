@@ -10,13 +10,13 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 sed -e '/(ICalProperty/s/ICalProperty/const &/' \
     -i src/calendar-server/gnome-shell-calendar-server.c
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr       \
             --buildtype=release \
             -D tests=false      \
-            ..                  &&
+            ..
 ninja
 
 if connectos_run_tests; then

@@ -9,10 +9,10 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i -r 's:"(/system):"/org/gnome\1:g' src/external.gschema.xml
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr --buildtype=release .. &&
+meson setup --prefix=/usr --buildtype=release ..
 ninja
 
 ninja install

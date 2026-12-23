@@ -10,16 +10,16 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr    \
             --disable-static \
             --with-openssl   \
-            --with-ca-path=/etc/ssl/certs &&
+            --with-ca-path=/etc/ssl/certs
 make
 
-make install &&
+make install
 
-rm -rf docs/examples/.deps &&
+rm -rf docs/examples/.deps
 
 find docs \( -name Makefile\* -o  \
              -name \*.1       -o  \
              -name \*.3       -o  \
-             -name CMakeLists.txt \) -delete &&
+             -name CMakeLists.txt \) -delete
 
 cp -v -R docs -T /usr/share/doc/curl-8.21.0

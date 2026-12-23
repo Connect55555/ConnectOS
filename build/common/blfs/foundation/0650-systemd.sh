@@ -12,8 +12,8 @@ rm -fv /usr/lib/systemd/system/systemd-update-utmp-runlevel.service
 sed -i -e 's/GROUP="render"/GROUP="video"/' \
        -e 's/GROUP="sgx", //' rules.d/50-udev-default.rules.in
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..                 \
       --prefix=/usr            \
@@ -33,7 +33,7 @@ meson setup ..                 \
       -D nobody-group=nogroup  \
       -D sysupdate=disabled    \
       -D ukify=disabled        \
-      -D docdir=/usr/share/doc/systemd-261.2 &&
+      -D docdir=/usr/share/doc/systemd-261.2
 
 ninja
 
@@ -69,8 +69,8 @@ EOF
 
 systemctl daemon-reexec
 
-install -vdm755 /etc/systemd/user-environment-generators &&
-cat > /etc/systemd/user-environment-generators/50-profile.sh << "EOF" &&
+install -vdm755 /etc/systemd/user-environment-generators
+cat > /etc/systemd/user-environment-generators/50-profile.sh << "EOF"
 #!/usr/bin/env -S -i /usr/bin/bash
 # SPDX-License-Identifier: MIT
 

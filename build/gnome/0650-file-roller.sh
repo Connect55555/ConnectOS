@@ -7,19 +7,19 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr       \
             --buildtype=release \
             -D packagekit=false \
-            ..                  &&
+            ..
 ninja
 
-ninja install &&
+ninja install
 chmod -v 0755 /usr/libexec/file-roller/isoinfo.sh
 
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
-gtk-update-icon-cache -qtf /usr/share/icons/hicolor &&
+gtk-update-icon-cache -qtf /usr/share/icons/hicolor
 update-desktop-database -q

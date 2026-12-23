@@ -10,18 +10,18 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/speex-1.2.1 &&
+            --docdir=/usr/share/doc/speex-1.2.1
 make
 
 make install
 
-cd ..                          &&
-tar -xf speexdsp-1.2.1.tar.gz &&
-cd speexdsp-1.2.1             &&
+cd ..
+tar -xf speexdsp-1.2.1.tar.gz
+cd speexdsp-1.2.1
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/speexdsp-1.2.1 &&
+            --docdir=/usr/share/doc/speexdsp-1.2.1
 make
 
 make install

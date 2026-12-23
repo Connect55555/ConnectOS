@@ -19,7 +19,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed '/mktemp/s/-t //' -i make-ca
 
-make install &&
+make install
 install -vdm755 /etc/ssl/local
 
 /usr/sbin/make-ca -g --force

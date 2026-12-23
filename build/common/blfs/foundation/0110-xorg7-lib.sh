@@ -109,9 +109,9 @@ fa0faa5b6a8e726186c535d73712ccea  libxkbfile-1.2.0.tar.xz
 53b72ce969745f8d3e41175d6549ce0b  libXpresent-1.0.2.tar.xz
 EOF
 
-mkdir lib &&
-cd lib &&
-grep -v '^#' ../lib-7.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} . &&
+mkdir lib
+cd lib
+grep -v '^#' ../lib-7.md5 | awk '{print $2}' | xargs -I{} cp -v /sources/{} .
 md5sum -c ../lib-7.md5
 
 as_root()

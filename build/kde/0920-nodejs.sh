@@ -15,8 +15,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --shared-openssl       \
             --shared-simdutf       \
             --shared-zlib          \
-            --with-intl=system-icu &&
+            --with-intl=system-icu
 make
 
-make install &&
+make install
 ln -sf node /usr/share/doc/node-24.19.0

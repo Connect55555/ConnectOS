@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure $XORG_CONFIG --docdir='${datadir}'/doc/libXdmcp-1.1.5 &&
+./configure $XORG_CONFIG --docdir='${datadir}'/doc/libXdmcp-1.1.5
 make
 
 make install

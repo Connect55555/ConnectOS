@@ -10,7 +10,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr        \
             --sysconfdir=/etc    \
             --localstatedir=/var \
-            --disable-static     &&
+            --disable-static
 make
 
 make install

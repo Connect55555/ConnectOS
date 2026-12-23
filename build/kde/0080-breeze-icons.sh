@@ -7,13 +7,13 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D BUILD_TESTING=OFF         \
       -D WITH_ICON_GENERATION=OFF  \
-      -W no-author ..              &&
+      -W no-author ..
 make
 
 make install

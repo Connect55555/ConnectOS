@@ -8,12 +8,12 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-patch -Np1 -i ../libmad-0.15.1b-fixes-1.patch                &&
-sed "s@AM_CONFIG_HEADER@AC_CONFIG_HEADERS@g" -i configure.ac &&
-touch NEWS AUTHORS ChangeLog                                 &&
-autoreconf -fi                                               &&
+patch -Np1 -i ../libmad-0.15.1b-fixes-1.patch
+sed "s@AM_CONFIG_HEADER@AC_CONFIG_HEADERS@g" -i configure.ac
+touch NEWS AUTHORS ChangeLog
+autoreconf -fi
 
-./configure --prefix=/usr --disable-static &&
+./configure --prefix=/usr --disable-static
 make
 
 make install

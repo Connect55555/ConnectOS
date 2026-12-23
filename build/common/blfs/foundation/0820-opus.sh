@@ -7,12 +7,12 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr        \
             --buildtype=release  \
-            -D docdir=/usr/share/doc/opus-1.6.1 &&
+            -D docdir=/usr/share/doc/opus-1.6.1
 ninja
 
 ninja install

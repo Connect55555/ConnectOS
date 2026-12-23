@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr            \
             --disable-thorough-tests \
-            --docdir=/usr/share/doc/flac-1.5.0 &&
+            --docdir=/usr/share/doc/flac-1.5.0
 make
 
 make install

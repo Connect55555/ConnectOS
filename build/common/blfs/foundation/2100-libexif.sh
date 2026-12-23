@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --with-doc-dir=/usr/share/doc/libexif-0.6.26 &&
+            --with-doc-dir=/usr/share/doc/libexif-0.6.26
 make
 
 make install

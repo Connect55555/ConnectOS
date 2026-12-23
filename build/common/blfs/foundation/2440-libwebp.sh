@@ -13,7 +13,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --enable-libwebpdecoder \
             --enable-libwebpextras  \
             --enable-swap-16bit-csp \
-            --disable-static        &&
+            --disable-static
 make
 
 make install

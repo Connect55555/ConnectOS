@@ -9,18 +9,18 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-sed "/tests_c_args =/s/$/ + ['-U', 'G_DISABLE_ASSERT']/" -i src/tests/meson.build &&
+sed "/tests_c_args =/s/$/ + ['-U', 'G_DISABLE_ASSERT']/" -i src/tests/meson.build
 sed "/c_args:/a '-U', 'G_DISABLE_ASSERT'," -i src/tests/cogl/unit/meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr            \
             --buildtype=release      \
             -D tests=disabled        \
             -D profiler=false        \
             -D bash_completion=false \
-            ..                       &&
+            ..
 ninja
 
 if connectos_run_tests; then

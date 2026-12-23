@@ -17,14 +17,14 @@ if ! [ -e /usr/bin/gtkdocize ]; then
   sed '/docs/d;/GTK_DOC/d' -i Makefile.am configure.ac
 fi
 
-SAVE_DIST_FILES=1 NOCONFIGURE=1 ./autogen.sh &&
+SAVE_DIST_FILES=1 NOCONFIGURE=1 ./autogen.sh
 
 ./configure --prefix=/usr          \
             --sysconfdir=/etc      \
             --disable-python2      \
             --disable-appindicator \
             --disable-gtk2         \
-            --disable-emoji-dict   &&
+            --disable-emoji-dict
 make
 
 make install

@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D SYSCONF_INSTALL_DIR=/etc  \
@@ -19,7 +19,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D ENABLE_INTROSPECTION=ON   \
       -D ENABLE_GTK_DOC=OFF        \
       -D WITH_LIBDB=OFF            \
-      -W no-author -G Ninja ..     &&
+      -W no-author -G Ninja ..
 ninja
 
 ninja install

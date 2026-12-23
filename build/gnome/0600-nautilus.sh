@@ -10,13 +10,13 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 rm -fv /usr/lib/libnautilus-extension.so.4
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr       \
             --buildtype=release \
             -D selinux=disabled \
-            ..                  &&
+            ..
 
 ninja
 

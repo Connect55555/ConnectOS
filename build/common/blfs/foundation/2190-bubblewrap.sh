@@ -7,10 +7,10 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr --buildtype=release .. &&
+meson setup --prefix=/usr --buildtype=release ..
 ninja
 
 sed 's@symlink usr/lib64@ro-bind-try /lib64@' -i ../tests/libtest.sh

@@ -14,8 +14,8 @@ case $(uname -m) in
             -i source/test/intltest/ustrtest.cpp ;;
 esac
 
-cd source                 &&
-./configure --prefix=/usr &&
+cd source
+./configure --prefix=/usr
 make
 
 make install

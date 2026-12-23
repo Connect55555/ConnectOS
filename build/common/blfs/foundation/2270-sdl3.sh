@@ -10,22 +10,22 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 patch -Np1 -i ../SDL3-3.4.14-upstream_fixes-1.patch
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D CMAKE_BUILD_TYPE=Release  \
       -D SDL_TEST_LIBRARY=OFF      \
       -D SDL_STATIC=OFF            \
       -D SDL_RPATH=OFF             \
-      -W no-author -G Ninja ..     &&
+      -W no-author -G Ninja ..
 
 ninja
 
 ninja install
 
-mkdir ../build-tests &&
-cd    ../build-tests &&
+mkdir ../build-tests
+cd    ../build-tests
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D CMAKE_BUILD_TYPE=Release  \
@@ -33,7 +33,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D SDL_RPATH=OFF             \
       -D SDL_TESTS=ON              \
       -D SDL_INSTALL_TESTS=ON      \
-      -W no-author -G Ninja ..     &&
+      -W no-author -G Ninja ..
 
-ninja &&
+ninja
 DESTDIR=$PWD/TESTS ninja install

@@ -8,16 +8,16 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr &&
+./configure --prefix=/usr
 make
 
-make install &&
-ln -svfn aspell-0.60 /usr/lib/aspell &&
+make install
+ln -svfn aspell-0.60 /usr/lib/aspell
 
-install -v -m755 -d /usr/share/doc/aspell-0.60.8.2/aspell{,-dev}.html &&
+install -v -m755 -d /usr/share/doc/aspell-0.60.8.2/aspell{,-dev}.html
 
 install -v -m644 manual/aspell.html/* \
-    /usr/share/doc/aspell-0.60.8.2/aspell.html &&
+    /usr/share/doc/aspell-0.60.8.2/aspell.html
 
 install -v -m644 manual/aspell-dev.html/* \
     /usr/share/doc/aspell-0.60.8.2/aspell-dev.html
@@ -26,10 +26,10 @@ install -v -m 755 scripts/ispell /usr/bin/
 
 install -v -m 755 scripts/spell /usr/bin/
 
-tar xf ../aspell6-en-2020.12.07-0.tar.bz2 &&
-cd aspell6-en-2020.12.07-0                &&
+tar xf ../aspell6-en-2020.12.07-0.tar.bz2
+cd aspell6-en-2020.12.07-0
 
-./configure &&
+./configure
 make
 
 make install

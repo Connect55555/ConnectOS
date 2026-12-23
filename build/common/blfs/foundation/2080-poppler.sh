@@ -8,23 +8,23 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build                         &&
-cd    build                         &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_BUILD_TYPE=Release   \
       -D CMAKE_INSTALL_PREFIX=/usr  \
       -D TESTDATADIR=$PWD/testfiles \
       -D ENABLE_QT5=OFF             \
       -D ENABLE_UNSTABLE_API_ABI_HEADERS=ON \
-      -G Ninja ..                   &&
+      -G Ninja ..
 ninja
 
 ninja install
 
-install -v -m755 -d           /usr/share/doc/poppler-26.08.0 &&
+install -v -m755 -d           /usr/share/doc/poppler-26.08.0
 cp -vr ../glib/reference/html /usr/share/doc/poppler-26.08.0
 
-tar -xf ../../poppler-data-0.4.12.tar.gz &&
+tar -xf ../../poppler-data-0.4.12.tar.gz
 cd poppler-data-0.4.12
 
 make prefix=/usr install

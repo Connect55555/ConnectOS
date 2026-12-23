@@ -107,24 +107,24 @@ echo "AIzaSyDxKL42zsPjbke5O8_rPVpVrLrJ8aeE9rQ" > google-key
 
 mountpoint -q /dev/shm || mount -t tmpfs devshm /dev/shm
 
-export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none &&
-export MOZBUILD_STATE_PATH=${PWD}/mozbuild          &&
+export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none
+export MOZBUILD_STATE_PATH=${PWD}/mozbuild
 ./mach build
 
-export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none &&
+export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none
 ./mach install
 
 unset MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE
 unset MOZBUILD_STATE_PATH
 
-mkdir -pv /usr/share/applications &&
-mkdir -pv /usr/share/pixmaps      &&
+mkdir -pv /usr/share/applications
+mkdir -pv /usr/share/pixmaps
 
-MIMETYPE="text/xml;text/mml;text/html;"                            &&
-MIMETYPE+="application/xhtml+xml;application/vnd.mozilla.xul+xml;" &&
-MIMETYPE+="x-scheme-handler/http;x-scheme-handler/https"           &&
+MIMETYPE="text/xml;text/mml;text/html;"
+MIMETYPE+="application/xhtml+xml;application/vnd.mozilla.xul+xml;"
+MIMETYPE+="x-scheme-handler/http;x-scheme-handler/https"
 
-cat > /usr/share/applications/firefox.desktop << EOF &&
+cat > /usr/share/applications/firefox.desktop << EOF
 [Desktop Entry]
 Encoding=UTF-8
 Name=Firefox Web Browser
@@ -140,7 +140,7 @@ StartupNotify=true
 StartupWMClass=firefox
 EOF
 
-unset MIMETYPE &&
+unset MIMETYPE
 
 ln -sfv /usr/lib/firefox/browser/chrome/icons/default/default128.png \
         /usr/share/pixmaps/firefox.png

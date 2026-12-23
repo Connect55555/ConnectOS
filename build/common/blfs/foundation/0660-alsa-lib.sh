@@ -10,8 +10,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure &&
+./configure
 make
 
-make install &&
+make install
 tar -C /usr/share/alsa --strip-components=1 -xf ../alsa-ucm-conf-1.2.16.1.tar.bz2

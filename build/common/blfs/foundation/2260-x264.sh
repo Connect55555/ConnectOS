@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr   \
             --enable-shared \
-            --disable-cli   &&
+            --disable-cli
 make
 
 make install

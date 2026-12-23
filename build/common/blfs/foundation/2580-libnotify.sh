@@ -8,17 +8,17 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup --prefix=/usr       \
             --buildtype=release \
             -D gtk_doc=false    \
             -D man=false        \
-            ..                  &&
+            ..
 ninja
 
-ninja install &&
+ninja install
 if [ -e /usr/share/doc/libnotify ]; then
   rm -rf /usr/share/doc/libnotify-0.8.8
   mv -v  /usr/share/doc/libnotify{,-0.8.8}

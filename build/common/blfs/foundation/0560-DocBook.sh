@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-install -v -d -m755 /usr/share/xml/docbook/xml-dtd-4.5 &&
-install -v -d -m755 /etc/xml                           &&
+install -v -d -m755 /usr/share/xml/docbook/xml-dtd-4.5
+install -v -d -m755 /etc/xml
 cp -v -af --no-preserve=ownership                      \
     catalog.xml docbook.cat *.dtd ent/ *.mod           \
     /usr/share/xml/docbook/xml-dtd-4.5
@@ -16,7 +16,7 @@ cp -v -af --no-preserve=ownership                      \
 xmlcatalog --noout --add "rewriteSystem"        \
     "http://www.oasis-open.org/docbook/xml/4.5" \
     "file:///usr/share/xml/docbook/xml-dtd-4.5" \
-    /usr/share/xml/docbook/xml-dtd-4.5/catalog.xml &&
+    /usr/share/xml/docbook/xml-dtd-4.5/catalog.xml
 
 xmlcatalog --noout --add "rewriteURI"           \
     "http://www.oasis-open.org/docbook/xml/4.5" \
@@ -25,22 +25,22 @@ xmlcatalog --noout --add "rewriteURI"           \
 
 if [ ! -e /etc/xml/catalog ]; then
     xmlcatalog --noout --create /etc/xml/catalog
-fi &&
+fi
 
 xmlcatalog --noout --add "delegatePublic"                   \
     "-//OASIS//ENTITIES DocBook XML"                        \
     "file:///usr/share/xml/docbook/xml-dtd-4.5/catalog.xml" \
-    /etc/xml/catalog                                        &&
+    /etc/xml/catalog
 
 xmlcatalog --noout --add "delegatePublic"                   \
     "-//OASIS//DTD DocBook XML"                             \
     "file:///usr/share/xml/docbook/xml-dtd-4.5/catalog.xml" \
-    /etc/xml/catalog                                        &&
+    /etc/xml/catalog
 
 xmlcatalog --noout --add "delegateSystem"                   \
     "http://www.oasis-open.org/docbook/"                    \
     "file:///usr/share/xml/docbook/xml-dtd-4.5/catalog.xml" \
-    /etc/xml/catalog                                        &&
+    /etc/xml/catalog
 
 xmlcatalog --noout --add "delegateURI"                      \
     "http://www.oasis-open.org/docbook/"                    \

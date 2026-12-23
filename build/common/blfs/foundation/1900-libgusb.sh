@@ -8,13 +8,13 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
-      -D docs=false       &&
+      -D docs=false
 ninja
 
 if connectos_run_tests; then

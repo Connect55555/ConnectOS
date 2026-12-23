@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure $XORG_CONFIG &&
+./configure $XORG_CONFIG
 make
 
 make install

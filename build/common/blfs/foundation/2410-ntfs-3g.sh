@@ -7,17 +7,17 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./autogen.sh &&
+./autogen.sh
 
 ./configure --prefix=/usr        \
             --disable-static     \
             --with-fuse=internal \
-            --docdir=/usr/share/doc/ntfs-3g-2026.7.7 &&
+            --docdir=/usr/share/doc/ntfs-3g-2026.7.7
 make
 
 make install
 
-ln -svf ../bin/ntfs-3g /usr/sbin/mount.ntfs &&
+ln -svf ../bin/ntfs-3g /usr/sbin/mount.ntfs
 ln -svf ntfs-3g.8 /usr/share/man/man8/mount.ntfs.8
 
 chmod -v 777 /mnt/usb

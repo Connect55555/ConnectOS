@@ -13,17 +13,17 @@ sed -e "s/'elinks'/'lynx'/"                       \
           '-force-html', '-nonumbers', '-stdin'/" \
     -i meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..        \
   --prefix=/usr       \
   --buildtype=release \
-  -D docdir=/usr/share/doc/Linux-PAM-1.7.2 &&
+  -D docdir=/usr/share/doc/Linux-PAM-1.7.2
 
 ninja
 
-install -v -m755 -d /etc/pam.d &&
+install -v -m755 -d /etc/pam.d
 
 cat > /etc/pam.d/other << "EOF"
 auth     required       pam_deny.so
@@ -34,13 +34,13 @@ EOF
 
 rm -fv /etc/pam.d/other
 
-ninja install &&
+ninja install
 chmod -v 4755 /usr/sbin/unix_chkpwd
 
 tar -C / -xvf ../../Linux-PAM-1.7.2-docs.tar.xz
 
-install -vdm755 /etc/pam.d &&
-cat > /etc/pam.d/system-account << "EOF" &&
+install -vdm755 /etc/pam.d
+cat > /etc/pam.d/system-account << "EOF"
 # Begin /etc/pam.d/system-account
 
 account   required    pam_unix.so
@@ -48,7 +48,7 @@ account   required    pam_unix.so
 # End /etc/pam.d/system-account
 EOF
 
-cat > /etc/pam.d/system-auth << "EOF" &&
+cat > /etc/pam.d/system-auth << "EOF"
 # Begin /etc/pam.d/system-auth
 
 auth      required    pam_unix.so
@@ -56,7 +56,7 @@ auth      required    pam_unix.so
 # End /etc/pam.d/system-auth
 EOF
 
-cat > /etc/pam.d/system-session << "EOF" &&
+cat > /etc/pam.d/system-session << "EOF"
 # Begin /etc/pam.d/system-session
 
 session   required    pam_unix.so

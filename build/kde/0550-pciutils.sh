@@ -17,6 +17,6 @@ make PREFIX=/usr                \
 make PREFIX=/usr                \
      SHAREDIR=/usr/share/hwdata \
      SHARED=yes                 \
-     install install-lib        &&
+     install install-lib
 
 chmod -v 755 /usr/lib/libpci.so

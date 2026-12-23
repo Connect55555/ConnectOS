@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D CMAKE_BUILD_TYPE=Release  \
@@ -17,7 +17,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr \
       -D AVIF_CODEC_SVT=SYSTEM     \
       -D AVIF_BUILD_GDK_PIXBUF=OFF \
       -D AVIF_LIBYUV=OFF           \
-      -G Ninja .. &&
+      -G Ninja ..
 ninja
 
 if connectos_run_tests; then

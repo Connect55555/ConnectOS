@@ -8,11 +8,11 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr --disable-static &&
-make &&
+./configure --prefix=/usr --disable-static
+make
 
-make -C doc html                                       &&
-makeinfo --html      -o doc/html       doc/parted.texi &&
+make -C doc html
+makeinfo --html      -o doc/html       doc/parted.texi
 makeinfo --plaintext -o doc/parted.txt doc/parted.texi
 
 if connectos_run_tests; then
@@ -21,10 +21,10 @@ make check
 ) || connectos_warn "test step reported failures (see log)"
 fi
 
-make install &&
-install -v -m755 -d /usr/share/doc/parted-3.7/html &&
+make install
+install -v -m755 -d /usr/share/doc/parted-3.7/html
 install -v -m644    doc/html/* \
-                    /usr/share/doc/parted-3.7/html &&
+                    /usr/share/doc/parted-3.7/html
 install -v -m644    doc/{FAT,API.md,parted.{txt,html}} \
                     /usr/share/doc/parted-3.7
 

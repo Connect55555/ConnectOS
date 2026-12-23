@@ -11,7 +11,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 ./configure --prefix=/usr     \
             --sysconfdir=/etc \
             --disable-static  \
-            --docdir=/usr/share/doc/enchant-2.8.19 &&
+            --docdir=/usr/share/doc/enchant-2.8.19
 make
 
 make install

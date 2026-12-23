@@ -9,14 +9,14 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 sed -i '/^ir_bpf_enabled/s/=.*/= false/' utils/keytable/meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
       -D gconv=disabled   \
-      -D doxygen-doc=disabled &&
+      -D doxygen-doc=disabled
 ninja
 
 ninja install

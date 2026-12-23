@@ -12,14 +12,14 @@ find -type f | xargs touch
 
 patch -Np1 -i ../libvpx-1.16.0-security_fix-1.patch
 
-sed -i 's/cp -p/cp/' build/make/Makefile &&
+sed -i 's/cp -p/cp/' build/make/Makefile
 
-mkdir libvpx-build            &&
-cd    libvpx-build            &&
+mkdir libvpx-build
+cd    libvpx-build
 
 ../configure --prefix=/usr    \
              --enable-shared  \
-             --disable-static &&
+             --disable-static
 make
 
 make install

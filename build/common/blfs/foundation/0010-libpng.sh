@@ -10,8 +10,8 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 zcat ../libpng-1.6.58-apng.patch.gz | patch -p1
 
-./configure --prefix=/usr --disable-static &&
+./configure --prefix=/usr --disable-static
 make
 
-make install &&
+make install
 install -vDm644 README libpng-manual.txt -t /usr/share/doc/libpng-1.6.58

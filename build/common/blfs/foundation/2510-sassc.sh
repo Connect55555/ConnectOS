@@ -8,20 +8,20 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-tar -xf ../libsass-3.6.6.tar.gz &&
-pushd libsass-3.6.6 &&
+tar -xf ../libsass-3.6.6.tar.gz
+pushd libsass-3.6.6
 
-autoreconf -fi &&
+autoreconf -fi
 
-./configure --prefix=/usr --disable-static &&
+./configure --prefix=/usr --disable-static
 make
 
 make install
 
-popd &&
-autoreconf -fi &&
+popd
+autoreconf -fi
 
-./configure --prefix=/usr &&
+./configure --prefix=/usr
 make
 
 make install

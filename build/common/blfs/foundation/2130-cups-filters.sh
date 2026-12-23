@@ -14,7 +14,7 @@ patch -Np1 -i ../cups-filters-2.0.1-security_fix-1.patch
 
 ./configure --prefix=/usr    \
             --disable-static \
-            --docdir=/usr/share/doc/cups-filters-2.0.1 &&
+            --docdir=/usr/share/doc/cups-filters-2.0.1
 make
 
 make install

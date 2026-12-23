@@ -7,7 +7,7 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-cat > user.make << EOF &&
+cat > user.make << EOF
 USE_SYSTEM_BROTLI := yes
 USE_SYSTEM_FREETYPE := yes
 USE_SYSTEM_HARFBUZZ := yes
@@ -23,17 +23,17 @@ USE_SYSTEM_CURL := yes
 USE_SYSTEM_GUMBO := no
 EOF
 
-export XCFLAGS=-fPIC                      &&
-make build=release shared=yes verbose=yes &&
+export XCFLAGS=-fPIC
+make build=release shared=yes verbose=yes
 unset XCFLAGS
 
 make prefix=/usr                         \
      shared=yes                          \
      docdir=/usr/share/doc/mupdf-1.26.12 \
-     install                             &&
+     install
 
-ln -sfv libmupdf.so.26.12 /usr/lib/libmupdf.so.26 &&
-ln -sfv libmupdf.so.26   /usr/lib/libmupdf.so     &&
-chmod 755 /usr/lib/libmupdf.so.26.12              &&
+ln -sfv libmupdf.so.26.12 /usr/lib/libmupdf.so.26
+ln -sfv libmupdf.so.26   /usr/lib/libmupdf.so
+chmod 755 /usr/lib/libmupdf.so.26.12
 
 ln -sfv mupdf-x11 /usr/bin/mupdf

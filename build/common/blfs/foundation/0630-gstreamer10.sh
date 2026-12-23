@@ -7,13 +7,13 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
-      -D gst_debug=false  &&
+      -D gst_debug=false
 ninja
 
 rm -rf /usr/bin/gst-* /usr/{lib,libexec}/gstreamer-1.0

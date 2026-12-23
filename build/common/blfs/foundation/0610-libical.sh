@@ -9,8 +9,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr  \
       -D CMAKE_BUILD_TYPE=Release   \
@@ -19,7 +19,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr  \
       -D LIBICAL_GLIB_VAPI=true     \
       -D LIBICAL_JAVA_BINDINGS=OFF  \
       -D LIBICAL_GOBJECT_INTROSPECTION=true \
-      .. &&
+      ..
 make -j1
 
 if connectos_run_tests; then

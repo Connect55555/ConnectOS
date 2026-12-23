@@ -8,15 +8,15 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-sed -i '/install_man/,$d' meson.build &&
+sed -i '/install_man/,$d' meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..              \
       --prefix=$XORG_PREFIX \
       --buildtype=release   \
-      -D xkb_output_dir=/var/lib/xkb &&
+      -D xkb_output_dir=/var/lib/xkb
 ninja
 
 if connectos_run_tests; then

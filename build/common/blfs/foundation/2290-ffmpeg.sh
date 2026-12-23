@@ -36,19 +36,19 @@ patch -Np1 -i ../ffmpeg-9.0.1-chromium_method-1.patch
             --enable-libdav1d    \
             --enable-libsvtav1   \
             --ignore-tests=enhanced-flv-av1,enhanced-flv-multitrack \
-            --docdir=/usr/share/doc/ffmpeg-9.0.1 &&
+            --docdir=/usr/share/doc/ffmpeg-9.0.1
 
-make &&
+make
 
 gcc tools/qt-faststart.c -o tools/qt-faststart
 
-make install &&
+make install
 
-install -v -m755    tools/qt-faststart /usr/bin &&
-install -v -m755 -d           /usr/share/doc/ffmpeg-9.0.1 &&
+install -v -m755    tools/qt-faststart /usr/bin
+install -v -m755 -d           /usr/share/doc/ffmpeg-9.0.1
 install -v -m644    doc/*.txt /usr/share/doc/ffmpeg-9.0.1
 
 make fate-rsync SAMPLES=fate-suite/
 
-make fate THREADS=N SAMPLES=fate-suite/ | tee ../fate.log &&
+make fate THREADS=N SAMPLES=fate-suite/ | tee ../fate.log
 grep ^TEST ../fate.log | wc -l

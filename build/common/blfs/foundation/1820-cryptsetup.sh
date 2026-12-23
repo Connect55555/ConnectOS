@@ -9,7 +9,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 ./configure --prefix=/usr       \
             --disable-ssh-token \
-            --disable-asciidoc  &&
+            --disable-asciidoc
 make
 
 make install

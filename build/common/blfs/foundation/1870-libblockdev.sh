@@ -16,7 +16,7 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             --without-lvm_dbus \
             --without-nvdimm   \
             --without-tools    \
-            --without-smartmontools &&
+            --without-smartmontools
 make
 
 make install

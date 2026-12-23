@@ -27,23 +27,23 @@ Target or dependency ids not found in the book (fix the target list):
 - `polkit-agent`
 
 Dependency cycles in kde (broken at a recommended edge):
+- glib2 -> shared-mime-info -> glib2
+- make-ca -> p11-kit -> make-ca
+- xorg7-lib -> dbus -> xorg7-lib
+- graphviz -> gegl -> graphviz
+- glib2 -> desktop-file-utils -> glib2
+- gtk3 -> adwaita-icon-theme -> gtk3
+- mesa -> libva -> mesa
 - gcr -> libsecret -> gnome-keyring -> gcr
 - mesa -> vulkan-loader -> mesa
-- gtk3 -> adwaita-icon-theme -> gtk3
-- xorg7-lib -> dbus -> xorg7-lib
-- mesa -> libva -> mesa
-- glib2 -> shared-mime-info -> glib2
-- graphviz -> gegl -> graphviz
-- make-ca -> p11-kit -> make-ca
-- glib2 -> desktop-file-utils -> glib2
 
 Dependency cycles in gnome (broken at a recommended edge):
+- glib2 -> shared-mime-info -> glib2
+- make-ca -> p11-kit -> make-ca
+- xorg7-lib -> dbus -> xorg7-lib
+- graphviz -> gegl -> graphviz
+- glib2 -> desktop-file-utils -> glib2
+- gtk3 -> adwaita-icon-theme -> gtk3
+- mesa -> libva -> mesa
 - gcr -> libsecret -> gnome-keyring -> gcr
 - mesa -> vulkan-loader -> mesa
-- gtk3 -> adwaita-icon-theme -> gtk3
-- xorg7-lib -> dbus -> xorg7-lib
-- mesa -> libva -> mesa
-- glib2 -> shared-mime-info -> glib2
-- graphviz -> gegl -> graphviz
-- make-ca -> p11-kit -> make-ca
-- glib2 -> desktop-file-utils -> glib2

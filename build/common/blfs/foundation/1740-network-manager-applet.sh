@@ -7,15 +7,15 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 meson setup ..            \
       --prefix=/usr       \
       --buildtype=release \
       -D appindicator=no  \
       -D selinux=false    \
-      -D team=false       &&
+      -D team=false
 ninja
 
 ninja install

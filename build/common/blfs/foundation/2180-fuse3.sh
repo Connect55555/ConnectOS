@@ -8,12 +8,12 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-sed -i '/^udev/,$ s/^/#/' util/meson.build &&
+sed -i '/^udev/,$ s/^/#/' util/meson.build
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=/usr --buildtype=release .. &&
+meson setup --prefix=/usr --buildtype=release ..
 ninja
 
 if connectos_run_tests; then
@@ -26,11 +26,11 @@ deactivate
 ) || connectos_warn "test step reported failures (see log)"
 fi
 
-ninja install                  &&
-chmod u+s /usr/bin/fusermount3 &&
+ninja install
+chmod u+s /usr/bin/fusermount3
 
-cd ..                          &&
-cp -Rv doc/html -T /usr/share/doc/fuse-3.18.2  &&
+cd ..
+cp -Rv doc/html -T /usr/share/doc/fuse-3.18.2
 install -v -m644   doc/{README.NFS,kernel.txt} \
                    /usr/share/doc/fuse-3.18.2
 

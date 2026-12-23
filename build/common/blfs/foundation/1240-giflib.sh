@@ -10,6 +10,6 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 make
 
 make PREFIX=/usr \
-     DOCDIR=/usr/share/doc/giflib-6.1.3 install &&
+     DOCDIR=/usr/share/doc/giflib-6.1.3 install
 
 rm -fv /usr/lib/libgif.a

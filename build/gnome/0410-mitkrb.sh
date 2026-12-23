@@ -27,8 +27,8 @@ patch -Np1 -i ../mitkrb-1.22.2-security_fix-1.patch
 
 patch -Np1 -i ../mitkrb-1.22.2-openssl_4_fixes-1.patch
 
-cd src &&
-sed -i -e '/eq 0/{N;s/12 //}' plugins/kdb/db2/libdb2/test/run.test &&
+cd src
+sed -i -e '/eq 0/{N;s/12 //}' plugins/kdb/db2/libdb2/test/run.test
 
 ./configure --prefix=/usr            \
             --sysconfdir=/etc        \
@@ -38,8 +38,8 @@ sed -i -e '/eq 0/{N;s/12 //}' plugins/kdb/db2/libdb2/test/run.test &&
             --with-system-ss         \
             --with-system-verto=no   \
             --enable-dns-for-realm   \
-            --disable-rpath          &&
+            --disable-rpath
 make
 
-make install &&
+make install
 cp -vfr ../doc -T /usr/share/doc/krb5-1.22.2

@@ -7,11 +7,11 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
-meson setup --prefix=$XORG_PREFIX .. &&
+meson setup --prefix=$XORG_PREFIX ..
 ninja
 
-ninja install &&
+ninja install
 mv -v $XORG_PREFIX/share/doc/xorgproto{,-2025.1}

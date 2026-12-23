@@ -12,8 +12,8 @@ patch -Np1 -i ../spidermonkey-140.14.0-python_3.14_fixes-1.patch
 
 mountpoint -q /dev/shm || mount -t tmpfs devshm /dev/shm
 
-mkdir obj &&
-cd    obj &&
+mkdir obj
+cd    obj
 
 MOZBUILD_STATE_PATH=${PWD}/mozbuild          \
 ../js/src/configure --prefix=/usr            \
@@ -23,7 +23,7 @@ MOZBUILD_STATE_PATH=${PWD}/mozbuild          \
                     --enable-rust-simd       \
                     --with-intl-api          \
                     --with-system-icu        \
-                    --with-system-zlib       &&
+                    --with-system-zlib
 make
 
 if connectos_run_tests; then
@@ -37,8 +37,8 @@ fi
 
 rm -fv /usr/lib/libmozjs-140.so
 
-make install &&
-rm -v /usr/lib/libjs_static.ajs &&
+make install
+rm -v /usr/lib/libjs_static.ajs
 sed -i '/@NSPR_CFLAGS@/d' /usr/bin/js140-config
 
 sed '$i#define XP_UNIX' -i /usr/include/mozjs-140/js-config.h

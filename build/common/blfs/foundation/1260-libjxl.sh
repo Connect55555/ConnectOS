@@ -7,8 +7,8 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-mkdir build &&
-cd    build &&
+mkdir build
+cd    build
 
 cmake -D CMAKE_INSTALL_PREFIX=/usr             \
       -D CMAKE_BUILD_TYPE=Release              \
@@ -18,7 +18,7 @@ cmake -D CMAKE_INSTALL_PREFIX=/usr             \
       -D JPEGXL_ENABLE_SJPEG=OFF               \
       -D JPEGXL_ENABLE_PLUGINS=OFF             \
       -D JPEGXL_INSTALL_JARDIR=/usr/share/java \
-      -G Ninja ..                              &&
+      -G Ninja ..
 ninja
 
 ninja install

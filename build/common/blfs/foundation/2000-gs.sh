@@ -12,26 +12,26 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 rm -rf freetype lcms2mt jpeg libpng openjpeg
 
-rm -rf zlib &&
+rm -rf zlib
 
 ./configure --prefix=/usr           \
             --disable-compile-inits \
             --with-system-libtiff   \
-            CFLAGS="${CFLAGS:--g -O3} -fPIC" &&
+            CFLAGS="${CFLAGS:--g -O3} -fPIC"
 make
 
 make so
 
 make install
 
-make soinstall                                     &&
-install -v -m644 base/*.h /usr/include/ghostscript &&
+make soinstall
+install -v -m644 base/*.h /usr/include/ghostscript
 ln -sfvn ghostscript /usr/include/ps
 
-mv -v /usr/share/doc/ghostscript/10.07.1 /usr/share/doc/ghostscript-10.07.1 &&
-rmdir /usr/share/doc/ghostscript                                            &&
+mv -v /usr/share/doc/ghostscript/10.07.1 /usr/share/doc/ghostscript-10.07.1
+rmdir /usr/share/doc/ghostscript
 cp -r examples/ -T /usr/share/ghostscript/10.07.1/examples
 
-tar -xvf ../ghostscript-fonts-std-8.11.tar.gz -C /usr/share/ghostscript --no-same-owner &&
-tar -xvf ../gnu-gs-fonts-other-6.0.tar.gz     -C /usr/share/ghostscript --no-same-owner &&
+tar -xvf ../ghostscript-fonts-std-8.11.tar.gz -C /usr/share/ghostscript --no-same-owner
+tar -xvf ../gnu-gs-fonts-other-6.0.tar.gz     -C /usr/share/ghostscript --no-same-owner
 fc-cache -v /usr/share/ghostscript/fonts/

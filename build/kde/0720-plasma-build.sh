@@ -236,7 +236,7 @@ while read -r line; do
              -D CMAKE_BUILD_TYPE=Release         \
              -D BUILD_QT5=OFF                    \
              -D BUILD_TESTING=OFF                \
-             -W no-author ..  &&
+             -W no-author ..
 
         make
         as_root make install
