@@ -58,6 +58,10 @@ TEST_RE = re.compile(
 
 # Small changes to a section's commands: id -> (old, new, reason).
 SUBST = {
+    "gdm": [("-D run-dir=/run/gdm", "-D run-dir=/run/gdm \\\n      -D default-pam-config=lfs",
+             "GDM chooses its login rules by the distribution's name and does not know ConnectOS"),
+            ("groupadd -g 21 gdm", "getent group gdm >/dev/null || groupadd -g 21 gdm", "can be run again"),
+            ("ln -s /dev/null", "ln -sf /dev/null", "can be run again")],
     "cracklib": [("$(hostname)", "connectos", "the build computer's name does not belong in the image")],
     # TODO(kde): build poppler again after qt6, for Okular's Qt bindings.
     "poppler": [("-D ENABLE_QT5=OFF             \\",

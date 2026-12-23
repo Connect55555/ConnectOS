@@ -90,7 +90,7 @@ the contrast is at least this good.
   the "C" of ConnectOS and a connection between two points
   (`branding/logo/`). It also has a symbolic version for panels.
 * **Wallpapers**: "Aurora" day, night and dusk. Generated vector art (soft
-  light ribbons behind frosted panes), rendered at 3840×2160.
+  light ribbons), rendered at 3840×2160.
 * **Sounds**: a freedesktop sound theme synthesised by `generate-sounds.sh`.
   A rising major-sixth motif for login, falling for logout, soft tones for
   notifications.

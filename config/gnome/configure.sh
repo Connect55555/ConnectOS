@@ -33,8 +33,20 @@ chroot "$ROOT" systemctl disable systemd-networkd.service systemd-networkd.socke
 rm -f "$ROOT/etc/systemd/network/80-connectos-wired.network"
 chroot "$ROOT" systemctl enable NetworkManager.service gdm.service
 
+# Demos and test programs of the libraries stay installed, but out of the menu.
+for app in org.gnome.Adwaita1.Demo org.gtk.Demo4 org.gtk.gtk4.NodeEditor org.gtk.PrintEditor4 \
+  org.gtk.Shaper org.gtk.WidgetFactory4 gtk3-demo gtk3-icon-browser gtk3-widget-factory \
+  org.gnome.Vte.App.Gtk3 org.gnome.Vte.App.Gtk4 org.gnome.Mutter.Mdk; do
+  [ -f "$ROOT/usr/share/applications/$app.desktop" ] || { echo "configure: no menu entry $app" >&2; exit 1; }
+  chroot "$ROOT" desktop-file-edit --set-key=NoDisplay --set-value=true "/usr/share/applications/$app.desktop"
+done
+
 # Caches for files that the branding step added.
 chroot "$ROOT" gtk-update-icon-cache -qtf /usr/share/icons/hicolor
 chroot "$ROOT" update-desktop-database -q /usr/share/applications
 chroot "$ROOT" update-mime-database /usr/share/mime
 chroot "$ROOT" fc-cache -f
+for want in "Inter=Inter Variable" "sans-serif=Inter Variable" "monospace=JetBrains Mono"; do
+  got="$(chroot "$ROOT" fc-match -f '%{family[0]}' "${want%%=*}")"
+  [ "$got" = "${want#*=}" ] || { echo "configure: font ${want%%=*} is $got, not ${want#*=}" >&2; exit 1; }
+done

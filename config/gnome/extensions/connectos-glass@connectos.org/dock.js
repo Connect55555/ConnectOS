@@ -37,7 +37,10 @@ export class Dock {
         this._connect(Main.layoutManager, 'monitors-changed', () => this._place());
         this._connect(settings, 'changed::dock-icon-size', () => this._rebuild());
         this._connect(Main.overview, 'showing', () => this.container.hide());
-        this._connect(Main.overview, 'hidden', () => this.container.show());
+        this._connect(Main.overview, 'hidden', () => {
+            this.container.show();
+            this._place();      // a hidden dock has no size to place it by
+        });
 
         // The session starts in the overview, which has its own dash.
         if (Main.overview.visible)

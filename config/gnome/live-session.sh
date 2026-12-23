@@ -11,6 +11,11 @@ AutomaticLoginEnable=True
 AutomaticLogin=live
 EOF
 
+# "live" has no password that sudo could ask for.
+echo "live ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/90-connectos-live
+chmod 0440 /etc/sudoers.d/90-connectos-live
+visudo -cq
+
 # No screen lock and no blanking while trying or installing ConnectOS.
 cat > /usr/share/glib-2.0/schemas/95_connectos-live.gschema.override << "EOF"
 [org.gnome.desktop.screensaver]

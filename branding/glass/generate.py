@@ -386,8 +386,6 @@ def gnome_css(outdir):
 
 {sel} .popup-menu-content,
 {sel} .quick-settings,
-{sel} .message-list,
-{sel} .calendar,
 {sel} .datemenu-popover,
 {sel} .notification-banner,
 {sel} .switcher-popup,
@@ -403,6 +401,25 @@ def gnome_css(outdir):
 {sel} .quick-toggle:hover {{ background-color: {rgba(p['text'], 0.14)}; }}
 {sel} .quick-toggle:checked {{ background-color: {a['default']}; color: #FFFFFF; }}
 {sel} .quick-toggle:checked:hover {{ background-color: {mix('#FFFFFF', a['default'], 0.12)}; }}
+/* the clock draws its own highlight inside its button */
+{sel} #panel .panel-button.clock-display:hover, {sel} #panel .panel-button.clock-display:active,
+{sel} #panel .panel-button.clock-display:checked {{ background-color: transparent; }}
+/* the calendar and message list sit on the menu's own glass */
+{sel} .message-list, {sel} .calendar {{ background-color: transparent; border: none; box-shadow: none; color: {p['text']}; }}
+{sel} .calendar .calendar-day, {sel} .calendar .calendar-day-heading {{ background-color: transparent; }}
+{sel} .calendar .calendar-day:hover, {sel} .calendar .calendar-day:focus {{ background-color: {rgba(p['text'], 0.10)}; }}
+{sel} .calendar .calendar-day:selected {{ background-color: {rgba(p['text'], 0.16)}; }}
+{sel} .calendar .calendar-today, {sel} .calendar .calendar-today:selected {{ background-color: {a['default']}; color: #FFFFFF; }}
+/* a toggle with a menu is one pill made of two halves */
+{sel} .quick-toggle-has-menu .quick-toggle:ltr {{ border-radius: {R['pill']}px 0 0 {R['pill']}px; }}
+{sel} .quick-toggle-has-menu .quick-toggle:rtl {{ border-radius: 0 {R['pill']}px {R['pill']}px 0; }}
+{sel} .quick-toggle-has-menu .quick-toggle:last-child {{ border-radius: {R['pill']}px; }}
+{sel} .quick-toggle-has-menu .quick-toggle-menu-button {{ background-color: {rgba(p['text'], 0.08)}; color: {p['text']}; }}
+{sel} .quick-toggle-has-menu .quick-toggle-menu-button:ltr {{ border-radius: 0 {R['pill']}px {R['pill']}px 0; }}
+{sel} .quick-toggle-has-menu .quick-toggle-menu-button:rtl {{ border-radius: {R['pill']}px 0 0 {R['pill']}px; }}
+{sel} .quick-toggle-has-menu .quick-toggle-menu-button:hover {{ background-color: {rgba(p['text'], 0.14)}; }}
+{sel} .quick-toggle-has-menu .quick-toggle-menu-button:checked {{ background-color: {a['default']}; color: #FFFFFF; }}
+{sel} .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {{ background-color: {mix('#FFFFFF', a['default'], 0.12)}; }}
 {sel} .message {{ background-color: {rgba(p['glass_tint'], min(1, op + 0.08))}; border-radius: {R['card']}px; color: {p['text']}; }}
 {sel} .search-entry {{ background-color: {rgba(p['glass_tint'], op)}; border: 1px solid {border};
   border-radius: {R['pill']}px; color: {p['text']}; box-shadow: inset 0 1px 0 0 {hi}; }}

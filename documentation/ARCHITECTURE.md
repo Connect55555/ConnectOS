@@ -88,20 +88,16 @@ after the "rather than".
 * **Installed system:** GRUB EFI installed by the installer into the ESP
   (`/boot/efi`), with BIOS GRUB as a fallback for legacy machines.
 
-### D7. Package management: `cpkg` now, binary repository later
-* LFS deliberately has no package manager (book ch. 8.2). ConnectOS adopts the
-  **DESTDIR + archive** strategy the book describes. ConnectOS-specific and
-  BLFS packages are installed through `cpkg` (`config/common/cpkg/cpkg`). It
-  records a manifest per package (`/var/lib/cpkg/<name>/files`), refuses to
-  overwrite files owned by another package, and supports `install`, `remove`,
-  `list`, `files` and `owns`. Packages are `.cpkg.tar.zst` archives with a
-  `.PKGINFO` header.
-* The LFS base (ch. 5–8) is installed directly, as the book does, and is
-  treated as the immutable "base" set. Updating it means rebuilding the
-  common OS.
-* **Next step** (documented, not yet done): build the archives in CI and
-  publish a signed repository, so installed systems can update without
-  rebuilding.
+### D7. Package management: `cpkg`
+* LFS deliberately has no package manager (book ch. 8.2). ConnectOS has its
+  own, `cpkg`: signed package lists, checksums, dependencies, and changes that
+  are applied completely or not at all. See [CPKG.md](CPKG.md),
+  [PACKAGE_FORMAT.md](PACKAGE_FORMAT.md) and [REPOSITORIES.md](REPOSITORIES.md).
+* The LFS and BLFS software of an edition is installed directly, as the books
+  do. `cpkg` knows it as built-in: packages can depend on it, but cannot
+  remove or replace it.
+* The package list lives in a separate repository, `ConnectOS-Update`. It is
+  signed, and has no packages yet.
 
 ### D8. Desktop foundation (BLFS)
 * **Display:** Wayland first (KWin and Mutter are Wayland compositors), with

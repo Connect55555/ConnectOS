@@ -25,20 +25,17 @@ the LFS book.
 | Kernel | Linux 7.1.8, reproducible config (`defconfig` + ConnectOS fragment) |
 | Boot | GRUB 2.14 (BIOS + UEFI, built by ConnectOS), own initramfs with squashfs + overlayfs live boot |
 | Desktop | KDE Plasma 6.7 or GNOME 50, Wayland, PipeWire, NetworkManager (BLFS 13.1) |
-| Installer | Calamares with ConnectOS branding |
-| Packages | `cpkg`: DESTDIR archives with file manifests and conflict checks |
+| Installer | Calamares with ConnectOS branding (planned) |
+| Packages | `cpkg`: signed package lists, dependencies, all-or-nothing changes ([documentation](documentation/CPKG.md)) |
 | Design | ConnectOS Glass: Clear, Frosted and Solid modes, adaptive light/dark, wallpaper-aware accents |
 
 ## Status
 
-**Read [`documentation/ROADMAP.md`](documentation/ROADMAP.md) for exactly
-what is built and tested.** In short: the build system, the LFS-derived
-common OS, the kernel, the boot chain, ConnectOS Glass and all branding are
-in this repository. The BLFS desktop layers (about 300 shared packages, plus
-about 84 for KDE and about 56 for GNOME, already dependency-planned in
-`build/common/blfs/plan/`) are the next stage. Until they build, no
-`ConnectOS-KDE.iso` or `ConnectOS-GNOME.iso` exists, and the build system
-refuses to create images with those names.
+In development. The core system and the GNOME edition are built, and GNOME
+boots to its desktop in QEMU. The KDE Plasma edition, the disk installer, the
+graphical software installer and system updates do not exist yet.
+**[PROJECT_STATUS.md](PROJECT_STATUS.md) says exactly what works and what does
+not.**
 
 ## Quick start
 
@@ -82,7 +79,9 @@ out/                  ISOs, checksums.txt, build-reports/ (ISOs are not committe
 * [Build system internals](documentation/BUILD-SYSTEM.md)
 * [ConnectOS Glass design system](documentation/DESIGN.md)
 * [Testing](documentation/TESTING.md)
-* [Roadmap and status](documentation/ROADMAP.md)
+* [Project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md) and [build log](BUILD_LOG.md)
+* [Packages](documentation/CPKG.md), [repositories](documentation/REPOSITORIES.md), [security](documentation/SECURITY.md) and [updates](documentation/OTA_UPDATES.md)
+* [Roadmap](documentation/ROADMAP.md)
 
 ## License
 

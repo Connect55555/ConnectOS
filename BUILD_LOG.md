@@ -1,0 +1,34 @@
+# ConnectOS build log
+
+Build computer: Ubuntu 24.04 in WSL2, 12 CPUs, 16 GB of memory. It only runs
+the build. Nothing from it ends up in ConnectOS. The log of the core system is
+in [ROADMAP.md](documentation/ROADMAP.md).
+
+## GNOME edition, finished 2026-12-23
+
+| step | result |
+|---|---|
+| shared desktop foundation | 260 of 260 steps built |
+| GNOME | 70 of 70 packages built |
+| branding, edition settings, `cpkg` | done |
+| size | 7.4 GB unpacked |
+
+What failed on the way, and the fix:
+
+| problem | cause | fix |
+|---|---|---|
+| WebKitGTK ran out of memory twice | too many compilers at once | one compiler per 4 GB, and a stopped build continues where it was |
+| Samba would not install | no `/run/lock` in the build environment | created when the environment is set up |
+| GNOME Session would not install | the book moves a manual that is not built | that line is left out |
+| the first image booted to a black screen | GDM picks its login (PAM) rules by looking for a known distribution, found none and installed none | the LFS rules are chosen explicitly (`default-pam-config=lfs`) |
+| text was drawn in Luxi Sans | the font calls itself "Inter Variable", the settings ask for "Inter" | a fontconfig alias, checked on every build |
+| the dock was half off the screen and ignored clicks after start-up | it was placed while hidden, when it has no size | placed again when it is shown |
+
+Wallpapers no longer have glass panels, only the ribbons.
+
+## Rebuilding
+
+```sh
+sudo scripts/connectos-build.sh edition gnome
+sudo scripts/make-iso.sh gnome      # CONNECTOS_ISO_LEVEL=3 makes a larger test image faster
+```

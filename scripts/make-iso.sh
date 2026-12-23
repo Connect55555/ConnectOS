@@ -73,7 +73,8 @@ if [ -f "$PROJECT/config/$ED/live-session.sh" ]; then
 fi
 
 info "[$NAME] squashfs (zstd)"
-mksquashfs "$STAGE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level 19 -b 1M \
+# CONNECTOS_ISO_LEVEL=3 makes a larger image much faster, for test runs.
+mksquashfs "$STAGE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "${CONNECTOS_ISO_LEVEL:-19}" -b 1M \
   -noappend -no-progress -wildcards -e 'boot/initramfs-*.img.tmp' >/dev/null
 cp "$ROOT/boot/vmlinuz-$KVER" "$TREE/boot/vmlinuz"
 cp "$ROOT/boot/initramfs-$KVER.img" "$TREE/boot/initrd.img"

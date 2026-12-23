@@ -25,6 +25,11 @@ Desktop editions add: display manager active, Plasma shell or GNOME Shell
 running, KWin blur effect loaded or the Glass extension ACTIVE, PipeWire
 running, NetworkManager active.
 
+Applications: `tests/desktop-apps.py ISO OUTDIR` starts each application the way
+the desktop does, and clicks the dock icons with a mouse. One passes only if a
+window really appears on the screen. `tests/qemu-window.sh` opens an image in a
+window, to try it by hand.
+
 ## What QEMU cannot prove
 
 These need real hardware or manual testing, and must not be claimed from a

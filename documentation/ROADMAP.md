@@ -4,7 +4,7 @@ Status is recorded honestly. "Done" means built and checked as described.
 "Written" means the code or assets exist but have not run in their final
 environment yet.
 
-_Last updated: 2026-12-22._
+_Last updated: 2026-12-23._
 
 ## Stage overview
 
@@ -15,10 +15,10 @@ _Last updated: 2026-12-22._
 | 3 | System architecture | **done**: `ARCHITECTURE.md` (D1–D11) |
 | 4 | LFS-based build foundation | **done**: book extractor and generator (117 recipes from LFS 13.1), resumable orchestrator, host check, parallel verified downloads, snapshots, reports |
 | 5 | Common OS build | **done**: all stages through `boot` pass; see "Common OS build log" |
-| 6 | KDE and GNOME editions | **planned**: BLFS dependency plan generated (foundation 300, KDE +84, GNOME +56 packages). Recipes not generated yet. Edition configs, look-and-feel, Shell extension written |
-| 7 | ConnectOS Glass | **written and generated**: tokens, generator with contrast enforcement, Plasma themes ×3, colour schemes ×2, Aurorae, KWin mode files, GNOME extension + CSS, mode switcher, accent daemon. Not yet run on a desktop |
+| 6 | KDE and GNOME editions | **GNOME built** (260 foundation steps, 70 GNOME packages) and boots to its desktop. **KDE planned**: recipes generated, not built |
+| 7 | ConnectOS Glass | **in use on GNOME**: Shell extension, dock, wallpapers, fonts. Plasma themes, colour schemes, Aurorae and KWin mode files are written but have not run on a desktop yet |
 | 8 | Branding and utilities | **generated**: logo, 3 wallpapers (4K), 19 sounds, GRUB theme + fonts, Plymouth theme, SDDM theme, KSplash, Calamares branding, `cpkg`, `connectos-appearance`, `connectos-accentd` |
-| 9 | ISO generation | **done for the base image**: `ConnectOS-Base.iso` (391 MB, console only) passes all 13 `verify-iso` checks. KDE/GNOME images need stage 6 |
+| 9 | ISO generation | **done for the base image**: `ConnectOS-Base.iso` (391 MB, console only) passes all 13 `verify-iso` checks. The GNOME image: see `TEST_RESULTS.md`. The KDE image needs stage 6 |
 | 10 | Testing | **done for the base image**: lint passes; `ConnectOS-Base.iso` passes **16/16 checks under BIOS and 17/17 under UEFI** in QEMU/KVM (boot, systemd, 0 failed units, overlay root, network, DNS, time sync, journal, DRM display 1280x800, graphical console, EFI vars). Harness fixes on the way: command markers no longer depend on the console echo, OSC 3008 shell markers are stripped, and the display check uses DRM instead of the legacy `fb0` sysfs node |
 | 11 | Reports and checksums | **done for the base image**: build reports and `out/checksums.txt` |
 | 12 | GitHub | **done**: public repository Connect55555/ConnectOS; website live at https://connect55555.github.io/ConnectOS/ (GitHub Pages via Actions). ISOs are not in git; they will go to GitHub Releases once tested |
@@ -39,25 +39,11 @@ _Last updated: 2026-12-22._
 | boot | passed: `cpkg` installed, 12 MB initramfs |
 | base ISO | 391 MB, sha256 `31bf4152…0308dd`, all 13 checks pass (after fixing two false failures in the verifier) |
 
-## Next: stage 6 (desktop layers)
+## Next
 
-1. `scripts/blfs-generate.py`: turn `blfs-sections.json` into recipes in the
-   plan's order (`foundation`, then `kde`/`gnome`). User and root blocks both
-   run in the chroot. Test blocks are gated as in LFS. `# SOURCE=`/MD5 come
-   from the book.
-2. Resolve the dependency cycles listed in `build/common/blfs/plan/PLAN.md`
-   the way the book does (first pass without the optional feature, rebuild
-   later).
-3. ConnectOS extras (not in BLFS): Inter, JetBrains Mono, Noto fonts,
-   linux-firmware, Plymouth, Flatpak, Calamares (+ its config modules), and
-   per edition Spectacle and xdg-desktop-portal-kde (KDE), or Ptyxis and
-   GNOME Text Editor (GNOME).
-4. Build KDE and GNOME, then `make-iso.sh kde|gnome` and
-   `tests/run-tests.sh kde|gnome`.
-5. GUI for `connectos-appearance` (a System Settings page on KDE, a
-   Settings-style panel on GNOME).
-6. Package repository: publish `cpkg` archives with signed indexes so
-   installed systems can update.
+The current list is in [PROJECT_STATUS.md](../PROJECT_STATUS.md). Results are
+in [TEST_RESULTS.md](../TEST_RESULTS.md), and the desktop build log is in
+[BUILD_LOG.md](../BUILD_LOG.md).
 
 ## Known limitations
 

@@ -10,9 +10,11 @@ import {Dock} from './dock.js';
 
 // Blur radius and dimming per mode. Kept in sync with branding/glass/tokens.json
 // (modes.*.blur_radius_px); 0 disables the blur effect entirely (Solid).
+// The blurred area is a rectangle: dimming it would show square corners behind
+// the rounded surfaces.
 const MODES = {
-    clear:   {radius: 28, brightness: 0.92},
-    frosted: {radius: 56, brightness: 0.86},
+    clear:   {radius: 28, brightness: 1.0},
+    frosted: {radius: 56, brightness: 1.0},
     solid:   {radius: 0,  brightness: 1.0},
 };
 const MODE_NAMES = ['clear', 'frosted', 'solid'];
@@ -75,8 +77,6 @@ export default class ConnectOSGlass extends Extension {
         const dm = Main.panel.statusArea.dateMenu;
         if (dm?.menu?.box)
             this._blur(dm.menu.box);
-        if (Main.messageTray?._bannerBin)
-            this._blur(Main.messageTray._bannerBin);
         if (this._dock)
             this._blur(this._dock.container);
     }
@@ -98,7 +98,7 @@ export default class ConnectOSGlass extends Extension {
         const m = MODES[this.mode];
         const effect = new Shell.BlurEffect({
             radius: m.radius,
-            brightness: dim ? m.brightness * 0.9 : m.brightness,
+            brightness: dim ? m.brightness * 0.8 : m.brightness,
             mode: Shell.BlurMode.BACKGROUND,
         });
         actor.add_effect_with_name('connectos-glass-blur', effect);

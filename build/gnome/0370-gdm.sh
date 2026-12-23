@@ -4,11 +4,14 @@
 # TARBALL=gdm-50.2.tar.xz
 # SOURCE=https://download.gnome.org/sources/gdm/50/gdm-50.2.tar.xz
 # MD5=b6cc3ad55bf918bc3c32e647ce35a531 gdm-50.2.tar.xz
+# DEVIATION: 'groupadd -g 21 gdm' -> 'getent group gdm >/dev/null || groupadd -g 21 gdm': can be run again
+# DEVIATION: '-D run-dir=/run/gdm' -> '-D run-dir=/run/gdm -D default-pam-config=lfs': GDM chooses its login rules by the distribution's name and does not know ConnectOS
+# DEVIATION: 'ln -s /dev/null' -> 'ln -sf /dev/null': can be run again
 # DEVIATION: left out block 'su gdm -s /bin/bash                                         ': the book turns off sleep on AC power; ConnectOS sets its own power defaults
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-groupadd -g 21 gdm
+getent group gdm >/dev/null || groupadd -g 21 gdm
 
 mkdir build
 cd    build
@@ -17,11 +20,12 @@ meson setup ..             \
       --prefix=/usr        \
       --buildtype=release  \
       -D gdm-xsession=true \
-      -D run-dir=/run/gdm
+      -D run-dir=/run/gdm \
+      -D default-pam-config=lfs
 ninja
 
 ninja install
 
-ln -s /dev/null /etc/udev/rules.d/61-gdm.rules
+ln -sf /dev/null /etc/udev/rules.d/61-gdm.rules
 
 systemctl enable gdm
