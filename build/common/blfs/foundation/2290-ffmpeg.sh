@@ -9,7 +9,9 @@
 # DEVIATION: left out block 'doxygen doc/Doxyfile': optional documentation build (needs doc tools ConnectOS does not ship)
 # DEVIATION: left out block 'install -v -m644 doc/*.pdf /usr/share/doc/ffmpeg-9.0.1 &&': installs the output of the optional documentation build left out above
 # DEVIATION: left out block 'install -v -m755 -d /usr/share/doc/ffmpeg-9.0.1/api         ': installs the output of the optional documentation build left out above
+# DEVIATION: left out block 'make fate-rsync SAMPLES=fate-suite/': demonstration or test run, not part of the installation
 # DEVIATION: left out block 'rsync -vrltLW  --delete --timeout=60 --contimeout=60 \': demonstration or test run, not part of the installation
+# DEVIATION: left out block 'make fate THREADS=N SAMPLES=fate-suite/ | tee ../fate.log &&': demonstration or test run, not part of the installation
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -47,8 +49,3 @@ make install
 install -v -m755    tools/qt-faststart /usr/bin
 install -v -m755 -d           /usr/share/doc/ffmpeg-9.0.1
 install -v -m644    doc/*.txt /usr/share/doc/ffmpeg-9.0.1
-
-make fate-rsync SAMPLES=fate-suite/
-
-make fate THREADS=N SAMPLES=fate-suite/ | tee ../fate.log
-grep ^TEST ../fate.log | wc -l

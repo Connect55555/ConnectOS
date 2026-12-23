@@ -4,6 +4,7 @@
 # TARBALL=ruby-4.0.6.tar.xz
 # SOURCE=https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.6.tar.xz
 # MD5=8f4fd877f03cef92dce10c5e16867f2f ruby-4.0.6.tar.xz
+# DEVIATION: left out block 'make capi': Ruby's C API manual (needs Doxygen, which ConnectOS does not ship)
 # DEVIATION: left out block 'cd /path/to/web/app': demonstration or test run, not part of the installation
 
 source /connectos-build/config/common/blfs/blfs-env.sh
@@ -16,7 +17,5 @@ source /connectos-build/config/common/blfs/blfs-env.sh
             ac_cv_func_qsort_r=no \
             --docdir=/usr/share/doc/ruby-4.0.6
 make
-
-make capi
 
 XDG_DATA_HOME=/tmp make install

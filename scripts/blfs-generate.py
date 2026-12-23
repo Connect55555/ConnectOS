@@ -82,7 +82,7 @@ DROP_LINE_RE = re.compile(r"^\s*(bash -e|exit|logout|passwd\b.*)\s*$"
 
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [
-    (re.compile(r"^gs -q -dBATCH|^powerprofilesctl|\bmutter --wayland|enchant-2 -d|rsync://fate-suite"
+    (re.compile(r"^gs -q -dBATCH|^powerprofilesctl|\bmutter --wayland|enchant-2 -d|rsync://fate-suite|^make fate\b|^make fate-rsync"
                 r"|\bbundle update\b", re.M), "demonstration or test run, not part of the installation"),
     (re.compile(r"^make install-(iptables|saslauthd|slapd|krb5|sshd)\s*$"),
      "server unit from BLFS Systemd Units; a desktop does not run it by default"),
@@ -98,6 +98,7 @@ DROP_BLOCK_RES = [
     (re.compile(r"\A\s*--with-thin-check="), "alternative configure switches, not a command"),
     (re.compile(r"\bmake fssum\b|/fsck-tests\.sh|rm -rf tests/fsck-tests"), "test suite"),
     (re.compile(r"cp -rv Documentation/\*"), "libinput's HTML manual, which is not built (needs Doxygen and Sphinx)"),
+    (re.compile(r"\Amake capi\s*\Z"), "Ruby's C API manual (needs Doxygen, which ConnectOS does not ship)"),
     (re.compile(r"/sys/devices/system/cpu/cpufreq"), "changes the CPU governor of the build computer"),
     (re.compile(r"no-dns-update\.conf"), "would stop NetworkManager from passing DNS servers to systemd-resolved"),
     (re.compile(r"~/\.config/gtk-"), "example GTK settings for the user who builds the package"),
