@@ -70,7 +70,9 @@ if ! done_step config; then
         > "$EROOT/etc/sddm.conf.d/10-connectos.conf"
       chroot "$EROOT" systemctl enable sddm.service ;;
     gnome)
-      bash "$PROJECT/config/gnome/configure.sh" "$EROOT" ;;
+      mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT
+      bash "$PROJECT/config/gnome/configure.sh" "$EROOT"
+      umount_vkfs "$EROOT"; trap - EXIT ;;
   esac
   mark config
 fi

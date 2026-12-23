@@ -24,6 +24,8 @@ mount_vkfs() {
   mountpoint -q "$r/proc"    || mount -t proc proc "$r/proc"
   mountpoint -q "$r/sys"     || mount -t sysfs sysfs "$r/sys"
   mountpoint -q "$r/run"     || mount -t tmpfs tmpfs "$r/run"
+  # /var/lock points here; a running system always has it (Samba's install).
+  install -d "$r/run/lock"
   # /etc/resolv.conf in ConnectOS points at systemd-resolved's stub in /run.
   # During the build /run is this tmpfs, so give it the host's resolver
   # settings (needed by cargo and other build-time downloads). Nothing here
