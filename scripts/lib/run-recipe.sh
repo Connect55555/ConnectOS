@@ -34,9 +34,20 @@ if [ -n "$tarball" ]; then
         echo "connectos: ERROR: source tarball $tarball not found in $srcdir" >&2
         exit 2
     fi
-    pkgdir="$( (tar -tf "$tarball" || true) | head -n1 | cut -d/ -f1)"
-    rm -rf -- "$pkgdir"
-    tar -xf "$tarball"
+    case "$tarball" in
+    *.zip)
+        # BLFS: unpack zip files into a new directory (they may have no top one).
+        pkgdir="${tarball%.zip}.unpacked"
+        rm -rf -- "$pkgdir"
+        mkdir -- "$pkgdir"
+        python3 -m zipfile -e "$tarball" "$pkgdir"
+        ;;
+    *)
+        pkgdir="$( (tar -tf "$tarball" || true) | head -n1 | cut -d/ -f1)"
+        rm -rf -- "$pkgdir"
+        tar -xf "$tarball"
+        ;;
+    esac
     cd "$pkgdir"
 fi
 
