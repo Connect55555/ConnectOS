@@ -28,13 +28,13 @@ geoclue2	GeoClue-2.8.2	https://gitlab.freedesktop.org/geoclue/geoclue/-/archive/
 gnome-settings-daemon	gnome-settings-daemon-50.1	https://download.gnome.org/sources/gnome-settings-daemon/50/gnome-settings-daemon-50.1.tar.xz
 libei	libei-1.6.0	https://gitlab.freedesktop.org/libinput/libei/-/archive/1.6.0/libei-1.6.0.tar.bz2
 mutter	Mutter-50.4	https://download.gnome.org/sources/mutter/50/mutter-50.4.tar.xz
-gnome-session	gnome-session-50.1	https://download.gnome.org/sources/gnome-session/50/gnome-session-50.1.tar.xz
-gdm	GDM-50.2	https://download.gnome.org/sources/gdm/50/gdm-50.2.tar.xz
 gnome-autoar	gnome-autoar-0.4.5	https://download.gnome.org/sources/gnome-autoar/0.4/gnome-autoar-0.4.5.tar.xz
 gsound	GSound-1.0.3	https://download.gnome.org/sources/gsound/1.0/gsound-1.0.3.tar.xz
 gnome-bluetooth	gnome-bluetooth-47.2	https://download.gnome.org/sources/gnome-bluetooth/47/gnome-bluetooth-47.2.tar.xz
 gnome-menus	gnome-menus-3.38.1	https://download.gnome.org/sources/gnome-menus/3.38/gnome-menus-3.38.1.tar.xz
 gnome-shell	gnome-shell-50.4	https://download.gnome.org/sources/gnome-shell/50/gnome-shell-50.4.tar.xz
+gnome-session	gnome-session-50.1	https://download.gnome.org/sources/gnome-session/50/gnome-session-50.1.tar.xz
+gdm	GDM-50.2	https://download.gnome.org/sources/gdm/50/gdm-50.2.tar.xz
 blueprint-compiler	blueprint-compiler-0.22.2	https://download.gnome.org/sources/blueprint-compiler/0.22/blueprint-compiler-0.22.2.tar.xz
 colord-gtk	colord-gtk-0.3.1	https://www.freedesktop.org/software/colord/releases/colord-gtk-0.3.1.tar.xz
 libgtop	libgtop-2.41.3	https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.3.tar.xz

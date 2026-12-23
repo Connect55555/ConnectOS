@@ -4,10 +4,14 @@
 # TARBALL=vala-0.56.19.tar.xz
 # SOURCE=https://download.gnome.org/sources/vala/0.56/vala-0.56.19.tar.xz
 # MD5=a2dc825de503fad703584cfb0ed50302 vala-0.56.19.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/vala.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-./configure --prefix=/usr &&
+# DEVIATION: --disable-valadoc. Valadoc needs graphviz, which itself depends on
+# librsvg and so on vala; the book gives this switch for a build without graphviz.
+
+./configure --prefix=/usr --disable-valadoc &&
 make
 
 make install

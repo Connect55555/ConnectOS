@@ -40,10 +40,6 @@ libqalculate	libqalculate-5.12.0	https://github.com/Qalculate/libqalculate/relea
 libnl	libnl-3.12.0	https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz
 xine-lib	xine-lib-1.2.13	https://downloads.sourceforge.net/xine/xine-lib-1.2.13.tar.xz
 opencv	opencv-4.13.0	https://github.com/opencv/opencv/archive/4.13.0/opencv-4.13.0.tar.gz
-liba52	Liba52-0.8.0	https://distfiles.adelielinux.org/source/a52dec/a52dec-0.8.0.tar.gz
-libmad	libmad-0.15.1b	https://downloads.sourceforge.net/mad/libmad-0.15.1b.tar.gz
-vlc	VLC-3.0.23	https://download.videolan.org/vlc/3.0.23/vlc-3.0.23.tar.xz
-phonon-backend-vlc	Phonon-backend-vlc-0.12.0	https://download.kde.org/stable/phonon/phonon-backend-vlc/0.12.0/phonon-backend-vlc-0.12.0.tar.xz
 phonon	Phonon-4.12.0	https://download.kde.org/stable/phonon/4.12.0/phonon-4.12.0.tar.xz
 pulseaudio-qt	pulseaudio-qt-1.8.1	https://download.kde.org/stable/pulseaudio-qt/pulseaudio-qt-1.8.1.tar.xz
 qcoro	qcoro-0.13.0	https://github.com/danvratil/qcoro/archive/v0.13.0/qcoro-0.13.0.tar.gz
@@ -76,6 +72,10 @@ libkexiv2	libkexiv2-26.04.3	https://download.kde.org/stable/release-service/26.0
 kio-extras	kio-extras-26.04.3	https://download.kde.org/stable/release-service/26.04.3/src/kio-extras-26.04.3.tar.xz
 smartmontools	smartmontools-7.5	https://downloads.sourceforge.net/smartmontools/smartmontools-7.5.tar.gz
 plasma-build	Building Plasma	https://download.kde.org/stable/plasma/6.7.4
+liba52	Liba52-0.8.0	https://distfiles.adelielinux.org/source/a52dec/a52dec-0.8.0.tar.gz
+libmad	libmad-0.15.1b	https://downloads.sourceforge.net/mad/libmad-0.15.1b.tar.gz
+vlc	VLC-3.0.23	https://download.videolan.org/vlc/3.0.23/vlc-3.0.23.tar.xz
+phonon-backend-vlc	Phonon-backend-vlc-0.12.0	https://download.kde.org/stable/phonon/phonon-backend-vlc/0.12.0/phonon-backend-vlc-0.12.0.tar.xz
 sddm	sddm-0.21.0	https://github.com/sddm/sddm/archive/v0.21.0/sddm-0.21.0.tar.gz
 konsole	Konsole-26.04.3	https://download.kde.org/stable/release-service/26.04.3/src/konsole-26.04.3.tar.xz
 dolphin	dolphin-26.04.3	https://download.kde.org/stable/release-service/26.04.3/src/dolphin-26.04.3.tar.xz

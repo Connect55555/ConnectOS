@@ -26,42 +26,24 @@ Target or dependency ids not found in the book (fix the target list):
 - `dejavu-fonts`
 - `polkit-agent`
 
-Dependency cycles in kde (broken at the closing edge):
-- linux-pam -> shadow -> linux-pam
-- glib2 -> shared-mime-info -> glib2
-- make-ca -> p11-kit -> make-ca
-- systemd -> linux-pam -> systemd
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- cups -> cups-filters -> libcupsfilters -> cups
-- mesa -> vulkan-loader -> mesa
-- vala -> graphviz -> gegl -> babl -> librsvg -> vala
-- graphviz -> gegl -> graphviz
+Dependency cycles in kde (broken at a recommended edge):
 - gtk3 -> adwaita-icon-theme -> gtk3
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- mesa -> vulkan-loader -> mesa
+- glib2 -> shared-mime-info -> glib2
 - gcr -> libsecret -> gnome-keyring -> gcr
+- make-ca -> p11-kit -> make-ca
 - mesa -> libva -> mesa
-- linux-pam -> libpwquality -> linux-pam
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
 - glib2 -> desktop-file-utils -> glib2
-- phonon -> phonon-backend-vlc -> phonon
+- graphviz -> gegl -> graphviz
 - xorg7-lib -> dbus -> xorg7-lib
 
-Dependency cycles in gnome (broken at the closing edge):
-- linux-pam -> shadow -> linux-pam
-- glib2 -> shared-mime-info -> glib2
-- make-ca -> p11-kit -> make-ca
-- systemd -> linux-pam -> systemd
-- librsvg -> gdk-pixbuf -> glycin -> librsvg
-- cups -> cups-filters -> libcupsfilters -> cups
-- mesa -> vulkan-loader -> mesa
-- vala -> graphviz -> gegl -> babl -> librsvg -> vala
-- graphviz -> gegl -> graphviz
+Dependency cycles in gnome (broken at a recommended edge):
 - gtk3 -> adwaita-icon-theme -> gtk3
-- cups -> cups-filters -> libcupsfilters -> gs -> cups
+- mesa -> vulkan-loader -> mesa
+- glib2 -> shared-mime-info -> glib2
 - gcr -> libsecret -> gnome-keyring -> gcr
+- make-ca -> p11-kit -> make-ca
 - mesa -> libva -> mesa
-- linux-pam -> libpwquality -> linux-pam
-- vala -> graphviz -> gegl -> babl -> librsvg -> gdk-pixbuf -> glycin -> vala
-- gnome-shell -> gdm -> gnome-shell
 - glib2 -> desktop-file-utils -> glib2
+- graphviz -> gegl -> graphviz
 - xorg7-lib -> dbus -> xorg7-lib

@@ -9,10 +9,8 @@ part, and writes a dependency-ordered build list for each.
 usage: blfs-plan.py blfs-sections.json OUTDIR
 writes OUTDIR/{foundation,kde,gnome}.order and OUTDIR/PLAN.md
 
-Cycles (BLFS has a few, e.g. freetype <-> harfbuzz) are broken at a
-recommended edge and reported; the book handles them by rebuilding the first
-package afterwards, which the generated order reproduces (the package is
-listed again after the cycle closes).
+Cycles are broken at a recommended edge, never at a required one, and reported.
+The dependency left out is built right after the package that wanted it.
 """
 import json
 import os
@@ -69,33 +67,82 @@ EXTRA_EDGES = {
 }
 
 
-def closure(targets, secs, missing):
-    seen, order, cycles = set(), [], []
-    state = {}
+# Dependencies the book lists as required or recommended, but which are only
+# needed at run time or are to be built (or rebuilt) after the package. They
+# stay in the plan and are built right after it.
+AFTER_EDGES = {
+    ("linux-pam", "libpwquality"): "a PAM module: it builds against Linux-PAM",
+    ("linux-pam", "shadow"): "the book rebuilds shadow after installing Linux-PAM",
+    ("linux-pam", "systemd"): "the book rebuilds systemd after installing Linux-PAM",
+    ("cups", "cups-filters"): "printing filters used at run time; they build against cups",
+    ("gnome-shell", "gdm"): "run time (screen lock); gdm needs gnome-shell itself",
+    ("phonon", "phonon-backend-vlc"): "run-time backend; it builds against phonon",
+    ("vala", "graphviz"): "only for valadoc, which the vala override turns off",
+    ("librsvg", "gdk-pixbuf"): "gdk-pixbuf loads images through glycin, which needs librsvg",
+}
 
-    def visit(sid, path):
+
+def closure(targets, secs, missing):
+    """Dependency order of targets. Restarts after each cycle that would leave
+    out a required dependency, with a recommended edge of that cycle deferred."""
+    deferred = set(AFTER_EDGES)
+    cycles = []
+    while True:
+        order, open_cycles, bad = walk(targets, secs, missing, deferred)
+        if bad is None:
+            return order, cycles + open_cycles
+        cycles.append(bad)
+        edges = [(a, b) for a, b in zip(bad, bad[1:])
+                 if b in secs[a]["deps"]["recommended"] and b not in secs[a]["deps"]["required"]
+                 and (a, b) not in EXTRA_EDGES]
+        if not edges:
+            sys.exit("blfs-plan: cycle of required dependencies: " + " -> ".join(bad)
+                     + " (add an AFTER_EDGES or SKIP_EDGES entry)")
+        deferred.add(edges[-1])
+
+
+def walk(targets, secs, missing, deferred):
+    order, cycles, state = [], [], {}
+    bad = []
+
+    def visit(sid, path, hard):
+        if bad:
+            return
         if sid not in secs:
             missing.add(sid)
             return
-        st = state.get(sid)
-        if st == "done":
+        if state.get(sid) == "done":
             return
-        if st == "active":
-            cycles.append(path[path.index(sid):] + [sid])
+        if state.get(sid) == "active":
+            cycle = path[path.index(sid):] + [sid]
+            if hard:
+                bad.append(cycle)
+            else:
+                cycles.append(cycle)
             return
         state[sid] = "active"
         d = secs[sid]["deps"]
         extra = [b for (a, b) in EXTRA_EDGES if a == sid]
-        for dep in [x for x in d["required"] + d["recommended"] + extra if (sid, x) not in SKIP_EDGES]:
-            visit(dep, path + [sid])
+        deps = [(x, True) for x in d["required"]] + [(x, False) for x in d["recommended"]] \
+            + [(x, True) for x in extra]
+        deps = [(x, h) for x, h in deps if (sid, x) not in SKIP_EDGES]
+        for dep, h in deps:
+            if (sid, dep) not in deferred:
+                visit(dep, path + [sid], h)
+        if bad:
+            return
         state[sid] = "done"
-        if sid not in seen:
-            seen.add(sid)
-            order.append(sid)
+        order.append(sid)
+        after.extend(x for x, _ in deps if (sid, x) in deferred)
+        # Deferred packages wait until nothing is half-resolved, so that they
+        # cannot run into the package that is still being resolved.
+        while not path and after and not bad:
+            visit(after.pop(0), [], True)
 
+    after = []
     for t in targets:
-        visit(t, [])
-    return order, cycles
+        visit(t, [], True)
+    return order, cycles, (bad[0] if bad else None)
 
 
 def main():
@@ -137,7 +184,7 @@ def main():
                 f.write(f"- `{m}`\n")
         for ed in cyc:
             if cyc[ed]:
-                f.write(f"\nDependency cycles in {ed} (broken at the closing edge):\n")
+                f.write(f"\nDependency cycles in {ed} (broken at a recommended edge):\n")
                 for c in {" -> ".join(x) for x in cyc[ed]}:
                     f.write(f"- {c}\n")
     print(open(os.path.join(out, "PLAN.md")).read())
