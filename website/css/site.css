@@ -243,6 +243,7 @@ h3 { font-size: 21px; font-weight: 700; }
 
 /* beta */
 .shot img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.gallery .shot img { aspect-ratio: 16 / 9; object-fit: contain; background: #0b1020; }
 .beta-row { margin-top: 20px; }
 .sha { overflow-wrap: anywhere; }
 
