@@ -4,6 +4,7 @@
 # TARBALL=ntfs-3g-2026.7.7.tar.gz
 # SOURCE=https://github.com/tuxera/ntfs-3g/archive/2026.7.7/ntfs-3g-2026.7.7.tar.gz
 # MD5=254f0eae638ae2f1f0e24f0b76dd1dfc ntfs-3g-2026.7.7.tar.gz
+# DEVIATION: left out block 'chmod -v 777 /mnt/usb': example for a USB drive mounted by hand
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -19,5 +20,3 @@ make install
 
 ln -svf ../bin/ntfs-3g /usr/sbin/mount.ntfs
 ln -svf ntfs-3g.8 /usr/share/man/man8/mount.ntfs.8
-
-chmod -v 777 /mnt/usb

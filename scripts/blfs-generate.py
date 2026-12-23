@@ -99,6 +99,7 @@ DROP_BLOCK_RES = [
     (re.compile(r"\bmake fssum\b|/fsck-tests\.sh|rm -rf tests/fsck-tests"), "test suite"),
     (re.compile(r"cp -rv Documentation/\*"), "libinput's HTML manual, which is not built (needs Doxygen and Sphinx)"),
     (re.compile(r"\Amake capi\s*\Z"), "Ruby's C API manual (needs Doxygen, which ConnectOS does not ship)"),
+    (re.compile(r"^chmod -v 777 /mnt/usb", re.M), "example for a USB drive mounted by hand"),
     (re.compile(r"/sys/devices/system/cpu/cpufreq"), "changes the CPU governor of the build computer"),
     (re.compile(r"no-dns-update\.conf"), "would stop NetworkManager from passing DNS servers to systemd-resolved"),
     (re.compile(r"~/\.config/gtk-"), "example GTK settings for the user who builds the package"),
