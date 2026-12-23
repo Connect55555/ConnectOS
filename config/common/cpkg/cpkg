@@ -1,76 +1,1438 @@
-#!/bin/bash
-# cpkg - the ConnectOS package tool (see documentation/ARCHITECTURE.md, D7)
-#
-#   cpkg build NAME VERSION DESTDIR [-o DIR]   pack a DESTDIR install into NAME-VERSION.cpkg.tar.zst
-#   cpkg install FILE.cpkg.tar.zst [--root R]  install (refuses to overwrite files owned by others)
-#   cpkg remove NAME [--root R]                remove a package's files
-#   cpkg list [--root R]                        installed packages
-#   cpkg files NAME [--root R]                  files of a package
-#   cpkg owns PATH [--root R]                   which package owns PATH
-#   cpkg info FILE.cpkg.tar.zst                 show package metadata
-set -o errexit -o nounset -o pipefail
-shopt -s nullglob
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""cpkg - the ConnectOS package manager.
 
-ROOT=/
-args=()
-while [ $# -gt 0 ]; do
-  case "$1" in --root) ROOT="$2"; shift 2 ;; *) args+=("$1"); shift ;; esac
-done
-set -- "${args[@]+"${args[@]}"}"
-DB="$ROOT/var/lib/cpkg"
-die() { echo "cpkg: $*" >&2; exit 1; }
+Using packages:
+  cpkg update                    refresh the package lists of all repositories
+  cpkg upgrade [NAME...]         upgrade all (or the named) installed packages
+  cpkg install NAME|FILE...      install packages and what they need
+  cpkg remove NAME...            remove packages
+  cpkg autoremove                remove dependencies nothing needs any more
+  cpkg search WORD...            search names and descriptions
+  cpkg list [--available|--system]   installed, available or built-in packages
+  cpkg info NAME|FILE            describe a package
+  cpkg files NAME                files of an installed package
+  cpkg owns PATH                 which package a file belongs to
+  cpkg verify [NAME...]          compare installed files with their checksums
+  cpkg clean                     delete downloaded package files
+  cpkg repos                     show the configured repositories
 
-cmd="${1:-}"; shift || true
-case "$cmd" in
-  build)
-    name="${1:?name}"; ver="${2:?version}"; dest="${3:?destdir}"; outdir="."
-    [ "${4:-}" = -o ] && outdir="${5:?dir}"
-    [ -d "$dest" ] || die "no such DESTDIR: $dest"
-    cat > "$dest/.PKGINFO" <<EOF
-name = $name
-version = $ver
-arch = x86_64
-builddate = $(date -u +%s)
-size = $(du -sb "$dest" | cut -f1)
-EOF
-    out="$outdir/$name-$ver.cpkg.tar.zst"
-    (cd "$dest" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort \
-       | tar --numeric-owner --owner=0 --group=0 --mtime=@0 --no-recursion -cf - -T -) \
-       | zstd -19 -T0 -q -o "$out" -f
-    rm -f "$dest/.PKGINFO"
-    echo "$out" ;;
-  info)
-    zstd -dc "${1:?file}" | tar -xOf - ./.PKGINFO 2>/dev/null || zstd -dc "$1" | tar -xOf - .PKGINFO ;;
-  install)
-    f="${1:?file}"
-    info="$(zstd -dc "$f" | tar -xOf - .PKGINFO 2>/dev/null || zstd -dc "$f" | tar -xOf - ./.PKGINFO)"
-    name="$(sed -n 's/^name = //p' <<<"$info")"; ver="$(sed -n 's/^version = //p' <<<"$info")"
-    [ -n "$name" ] || die "$f: missing .PKGINFO"
-    mkdir -p "$DB"
-    list="$(zstd -dc "$f" | tar -tf - | sed 's|^\./||' | grep -v '^\.PKGINFO$' | grep -v '/$' || true)"
-    # conflict check: a file owned by another package
-    while IFS= read -r p; do
-      [ -n "$p" ] || continue
-      owner="$(grep -lxF "/$p" "$DB"/*/files 2>/dev/null | head -n1 || true)"
-      if [ -n "$owner" ] && [ "$(basename "$(dirname "$owner")")" != "$name" ]; then
-        die "conflict: /$p is owned by $(basename "$(dirname "$owner")")"
-      fi
-    done <<<"$list"
-    zstd -dc "$f" | tar --exclude=.PKGINFO --exclude=./.PKGINFO -xpf - -C "$ROOT" --keep-directory-symlink
-    mkdir -p "$DB/$name"
-    sed 's|^|/|' <<<"$list" > "$DB/$name/files"
-    printf '%s\n' "$info" > "$DB/$name/info"
-    echo "cpkg: installed $name $ver" ;;
-  remove)
-    name="${1:?name}"; [ -d "$DB/$name" ] || die "$name is not installed"
-    tac "$DB/$name/files" | while IFS= read -r p; do rm -f -- "$ROOT$p"; done
-    rm -rf -- "${DB:?}/$name"
-    echo "cpkg: removed $name" ;;
-  list)
-    for d in "$DB"/*/; do [ -f "$d/info" ] && echo "$(basename "$d") $(sed -n 's/^version = //p' "$d/info")"; done ;;
-  files) cat "$DB/${1:?name}/files" ;;
-  owns)
-    p="$(readlink -m "${1:?path}")"
-    grep -lxF "$p" "$DB"/*/files 2>/dev/null | xargs -r -n1 dirname | xargs -r -n1 basename || true ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
-esac
+Making packages and repositories:
+  cpkg build META.toml DESTDIR [-o DIR]
+  cpkg repo keygen PRIVATE.pem PUBLIC.pem
+  cpkg repo index DIR --name NAME --channel CHANNEL --key PRIVATE.pem
+                  [--serial N] [--days N] [--base-url URL]
+
+Options:
+  -y, --yes      do not ask for confirmation
+  --root DIR     work on the system in DIR instead of /
+  --json         print one JSON event per line (for graphical programs)
+
+Formats and rules: documentation/CPKG.md, PACKAGE_FORMAT.md, REPOSITORIES.md.
+"""
+import base64
+import contextlib
+import fcntl
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import tomllib
+import urllib.error
+import urllib.parse
+import urllib.request
+
+FORMAT = 1
+ARCH = "x86_64"
+SUFFIX = ".cpkg.tar.zst"
+MANIFEST = ".CPKG/manifest.json"
+MAX_INDEX = 64 << 20
+MAX_MANIFEST = 64 << 20
+NAME_RE = re.compile(r"[a-z0-9][a-z0-9+._-]{0,99}\Z")
+VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9+._~]{0,99}\Z")
+DEP_RE = re.compile(r"([a-z0-9][a-z0-9+._-]*?)\s*(?:(>=|<=|=|>|<)\s*([A-Za-z0-9][A-Za-z0-9+._~-]*))?\Z")
+# Where a package may put files.
+ALLOWED_TOP = ("usr", "etc", "opt", "var", "boot")
+FORBIDDEN = ("var/lib/cpkg", "var/cache/cpkg", "var/run", "var/lock", "var/tmp", "usr/local")
+TMP_SUFFIX = ".cpkg-tmp"
+
+
+class Error(Exception):
+    """A problem to report to the user; nothing was changed."""
+
+
+# --------------------------------------------------------------------- output
+class Output:
+    json = False
+    _last = 0.0
+
+    def event(self, kind, **data):
+        if self.json:
+            print(json.dumps({"event": kind, **data}), flush=True)
+
+    def say(self, text):
+        if self.json:
+            self.event("message", text=text)
+        else:
+            print(text, flush=True)
+
+    def warn(self, text):
+        if self.json:
+            self.event("warning", text=text)
+        else:
+            print(f"cpkg: warning: {text}", file=sys.stderr, flush=True)
+
+    def progress(self, phase, name, done, total):
+        now = time.monotonic()
+        if done < total and now - self._last < 0.1:
+            return
+        self._last = now
+        if self.json:
+            self.event("progress", phase=phase, name=name, done=done, total=total)
+        elif sys.stdout.isatty():
+            pct = 100 * done // total if total else 100
+            print(f"\r{phase} {name}: {pct}% of {human(total)}\033[K", end="\n" if done >= total else "", flush=True)
+
+
+out = Output()
+
+
+def human(n):
+    for unit in ("B", "KB", "MB"):
+        if n < 1000:
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+        n /= 1000
+    return f"{n:.1f} GB"
+
+
+# ------------------------------------------------------------------- versions
+def vercmp(a, b):
+    """Compare two versions the way RPM does: -1, 0 or 1. "~" sorts first."""
+    def parts(s):
+        return re.findall(r"~|\d+|[A-Za-z]+", s)
+    if a == b:
+        return 0
+    x, y = parts(a), parts(b)
+    for i in range(max(len(x), len(y))):
+        p = x[i] if i < len(x) else None
+        q = y[i] if i < len(y) else None
+        if p == q:
+            continue
+        if p == "~" or q == "~":
+            return -1 if p == "~" else 1
+        if p is None or q is None:
+            return -1 if p is None else 1
+        if p.isdigit() != q.isdigit():
+            return 1 if p.isdigit() else -1
+        if p.isdigit():
+            if int(p) == int(q):
+                continue
+            return 1 if int(p) > int(q) else -1
+        return 1 if p > q else -1
+    return 0
+
+
+def evr_cmp(a, b):
+    """Compare VERSION or VERSION-RELEASE; a missing release matches any."""
+    av, _, ar = a.partition("-")
+    bv, _, br = b.partition("-")
+    c = vercmp(av, bv)
+    return c if c or not ar or not br else vercmp(ar, br)
+
+
+def parse_dep(text):
+    m = DEP_RE.match(text) if isinstance(text, str) else None
+    if not m:
+        raise Error(f"invalid dependency {text!r}")
+    return m.groups()
+
+
+def version_ok(have, op, want):
+    if op is None:
+        return True
+    c = evr_cmp(have, want)
+    return {">=": c >= 0, "<=": c <= 0, "=": c == 0, ">": c > 0, "<": c < 0}[op]
+
+
+def evr(p):
+    return f"{p['version']}-{p['release']}"
+
+
+def label(p):
+    return f"{p['name']} {evr(p)}"
+
+
+def provided(p):
+    """(name, version) pairs a package offers."""
+    yield p["name"], evr(p)
+    for text in p.get("provides", []):
+        name, _, ver = parse_dep(text)
+        yield name, ver
+
+
+def satisfies(p, dep):
+    name, op, want = parse_dep(dep)
+    return any(n == name and (op is None or (v is not None and version_ok(v, op, want)))
+               for n, v in provided(p))
+
+
+# ----------------------------------------------------------------- validation
+def check_meta(m, where):
+    """Validate package metadata from a manifest or an index."""
+    if not isinstance(m, dict):
+        raise Error(f"{where}: metadata is not an object")
+    if not isinstance(m.get("name"), str) or not NAME_RE.match(m["name"]):
+        raise Error(f"{where}: invalid package name {m.get('name')!r}")
+    if not isinstance(m.get("version"), str) or not VERSION_RE.match(m["version"]):
+        raise Error(f"{where}: invalid version {m.get('version')!r}")
+    if type(m.get("release")) is not int or m["release"] < 1:
+        raise Error(f"{where}: invalid release {m.get('release')!r}")
+    if m.get("arch") not in (ARCH, "any"):
+        raise Error(f"{where}: made for {m.get('arch')!r}, this system is {ARCH}")
+    for key in ("description", "homepage", "license", "category"):
+        if not isinstance(m.get(key, ""), str):
+            raise Error(f"{where}: {key} must be text")
+    for key in ("depends", "provides", "conflicts"):
+        if not isinstance(m.get(key, []), list):
+            raise Error(f"{where}: {key} must be a list")
+        for d in m.get(key, []):
+            parse_dep(d)
+    if type(m.get("installed_size", 0)) is not int or m.get("installed_size", 0) < 0:
+        raise Error(f"{where}: invalid installed_size")
+
+
+def check_path(p, where):
+    if not isinstance(p, str) or not p or p.startswith("/") or "\0" in p or "\n" in p:
+        raise Error(f"{where}: unsafe path {p!r}")
+    parts = p.split("/")
+    if any(x in ("", ".", "..") for x in parts):
+        raise Error(f"{where}: unsafe path {p!r}")
+    if parts[0] not in ALLOWED_TOP or any(p == f or p.startswith(f + "/") for f in FORBIDDEN):
+        raise Error(f"{where}: packages may not install {'/' + p!r}")
+    if p.endswith(TMP_SUFFIX):
+        raise Error(f"{where}: reserved file name {p!r}")
+
+
+def check_files(files, where):
+    if not isinstance(files, dict):
+        raise Error(f"{where}: no file list")
+    for p, f in files.items():
+        check_path(p, where)
+        if not isinstance(f, dict) or f.get("type") not in ("file", "dir", "link"):
+            raise Error(f"{where}: invalid entry for {p!r}")
+        if f["type"] == "link":
+            if not isinstance(f.get("target"), str) or not f["target"] or "\0" in f["target"]:
+                raise Error(f"{where}: invalid link {p!r}")
+        elif type(f.get("mode")) is not int or not 0 <= f["mode"] <= 0o7777:
+            raise Error(f"{where}: invalid mode for {p!r}")
+        if f["type"] == "file" and (type(f.get("size")) is not int or f["size"] < 0
+                                    or not re.fullmatch("[0-9a-f]{64}", str(f.get("sha256")))):
+            raise Error(f"{where}: no checksum for {p!r}")
+        parent = os.path.dirname(p)
+        while parent:
+            if parent in files and files[parent]["type"] != "dir":
+                raise Error(f"{where}: {p!r} lies below something that is not a directory")
+            parent = os.path.dirname(parent)
+
+
+# ----------------------------------------------------------------- signatures
+def openssl(*args):
+    env = {"PATH": "/usr/bin:/bin", "LC_ALL": "C"}
+    try:
+        return subprocess.run(["openssl", *args], env=env, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except FileNotFoundError:
+        raise Error("openssl is not installed; signatures cannot be checked") from None
+
+
+def key_id(public_pem):
+    r = openssl("pkey", "-pubin", "-in", public_pem, "-outform", "DER")
+    # An Ed25519 public key in DER form is a fixed 12-byte header and the key.
+    if r.returncode or len(r.stdout) != 44 or r.stdout[:12] != bytes.fromhex("302a300506032b6570032100"):
+        raise Error(f"{public_pem}: not an Ed25519 public key")
+    return hashlib.sha256(r.stdout).hexdigest()[:16]
+
+
+def verify_envelope(raw, keys, where):
+    """Return the payload of a signed envelope, or raise. keys: PEM paths."""
+    try:
+        env = json.loads(raw)
+        payload = base64.b64decode(env["payload"], validate=True)
+        sigs = {s["keyid"]: base64.b64decode(s["sig"], validate=True) for s in env["signatures"]}
+    except (ValueError, KeyError, TypeError):
+        raise Error(f"{where}: not a signed ConnectOS file") from None
+    if not keys:
+        raise Error(f"{where}: no trusted key is configured")
+    known = False
+    for pem in keys:
+        kid = key_id(pem)
+        if kid not in sigs:
+            continue
+        known = True
+        with tempfile.TemporaryDirectory(prefix="cpkg-") as t:
+            with open(f"{t}/data", "wb") as f:
+                f.write(payload)
+            with open(f"{t}/sig", "wb") as f:
+                f.write(sigs[kid])
+            if openssl("pkeyutl", "-verify", "-pubin", "-inkey", pem, "-rawin",
+                       "-in", f"{t}/data", "-sigfile", f"{t}/sig").returncode == 0:
+                return payload
+    if known:
+        raise Error(f"{where}: BAD SIGNATURE. The file was changed after it was signed.")
+    raise Error(f"{where}: not signed by a trusted key")
+
+
+def sign_envelope(payload, private_pem):
+    with tempfile.TemporaryDirectory(prefix="cpkg-") as t:
+        with open(f"{t}/data", "wb") as f:
+            f.write(payload)
+        r = openssl("pkey", "-in", private_pem, "-pubout", "-out", f"{t}/pub")
+        if r.returncode:
+            raise Error(f"{private_pem}: cannot read the private key")
+        kid = key_id(f"{t}/pub")
+        r = openssl("pkeyutl", "-sign", "-inkey", private_pem, "-rawin", "-in", f"{t}/data", "-out", f"{t}/sig")
+        if r.returncode:
+            raise Error("signing failed: " + r.stderr.decode(errors="replace").strip())
+        with open(f"{t}/sig", "rb") as f:
+            sig = f.read()
+    return json.dumps({"payload": base64.b64encode(payload).decode(),
+                       "signatures": [{"keyid": kid, "sig": base64.b64encode(sig).decode()}]},
+                      indent=1).encode() + b"\n"
+
+
+# ------------------------------------------------------------------ downloads
+def check_url(url):
+    u = urllib.parse.urlsplit(url)
+    local = u.hostname in ("127.0.0.1", "::1", "localhost")
+    if not (u.scheme == "https" or u.scheme == "file" or (u.scheme == "http" and local)):
+        raise Error(f"refusing {url}: repositories must use https")
+
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme == "file":
+            raise Error(f"refusing redirect to {newurl}")
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def open_url(url, start=0):
+    check_url(url)
+    req = urllib.request.Request(url, headers={"User-Agent": "cpkg"})
+    if start:
+        req.add_header("Range", f"bytes={start}-")
+    return urllib.request.build_opener(SafeRedirect).open(req, timeout=30)
+
+
+def fetch_small(url, limit):
+    try:
+        with open_url(url) as r:
+            data = r.read(limit + 1)
+    except (OSError, urllib.error.URLError) as e:
+        raise Error(f"cannot download {url}: {getattr(e, 'reason', e)}") from None
+    if len(data) > limit:
+        raise Error(f"{url}: file is too large")
+    return data
+
+
+def sha256_file(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def fetch_package(url, dest, size, sha256, name):
+    """Download to dest, continuing a partial download; verify size and hash."""
+    if os.path.exists(dest):
+        if os.path.getsize(dest) == size and sha256_file(dest) == sha256:
+            return
+        os.unlink(dest)
+    part = dest + ".part"
+    problem = "download failed"
+    fresh_retry = False
+    for attempt in range(4):
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        if have > size:
+            os.unlink(part)
+            have = 0
+        try:
+            if have < size:
+                with open_url(url, have) as r:
+                    # A server that ignores the range sends the whole file again.
+                    if have and getattr(r, "status", None) != 206:
+                        have = 0
+                    with open(part, "ab" if have else "wb") as f:
+                        while chunk := r.read(1 << 18):
+                            have += len(chunk)
+                            if have > size:
+                                raise Error(f"{url}: larger than the repository says")
+                            f.write(chunk)
+                            out.progress("Downloading", name, have, size)
+                        f.flush()
+                        os.fsync(f.fileno())
+        except (OSError, urllib.error.URLError) as e:
+            problem = str(getattr(e, "reason", e))
+            if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 404, 410):
+                break
+            time.sleep(min(attempt, 2))
+            continue
+        except Error:
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(part)
+            raise
+        if have < size:
+            problem = "the connection was closed early"
+            continue
+        if sha256_file(part) == sha256:
+            os.replace(part, dest)
+            return
+        os.unlink(part)
+        if fresh_retry:
+            raise Error(f"{name}: CHECKSUM MISMATCH. The downloaded file is damaged or was changed; it was deleted.")
+        fresh_retry = True      # perhaps a bad resumed part: once more from the start
+    raise Error(f"cannot download {name}: {problem}. Run the command again to continue.")
+
+
+# -------------------------------------------------------------- package files
+def open_package(path):
+    import compression.zstd as zstd
+    return tarfile.open(fileobj=zstd.open(path, "rb"), mode="r|")
+
+
+PKG_ERRORS = (tarfile.TarError, EOFError, OSError, ValueError, UnicodeError)
+
+
+def pkg_errors():
+    import compression.zstd as zstd
+    return PKG_ERRORS + (zstd.ZstdError,)
+
+
+def read_manifest(path):
+    where = os.path.basename(path)
+    try:
+        with open_package(path) as t:
+            m = t.next()
+            if m is None or m.name != MANIFEST or not m.isfile() or m.size > MAX_MANIFEST:
+                raise Error(f"{where}: not a ConnectOS package")
+            man = json.loads(t.extractfile(m).read())
+    except pkg_errors() as e:
+        raise Error(f"{where}: damaged package ({e})") from None
+    if not isinstance(man, dict) or man.get("format") != FORMAT:
+        raise Error(f"{where}: package format {man.get('format') if isinstance(man, dict) else '?'} "
+                    f"is not supported by this cpkg")
+    check_meta(man, where)
+    check_files(man.get("files"), where)
+    return man
+
+
+# ------------------------------------------------------------- installed state
+class System:
+    def __init__(self, root):
+        self.root = os.path.realpath(root)
+        self.db = self.path("var/lib/cpkg")
+        self.cache = self.path("var/cache/cpkg")
+        self.txn = os.path.join(self.db, "transaction")
+        self._lock = None
+
+    def path(self, p):
+        return os.path.join(self.root, p)
+
+    def lock(self):
+        try:
+            for d in ("installed", "repos"):
+                os.makedirs(os.path.join(self.db, d), exist_ok=True)
+            os.makedirs(self.cache, exist_ok=True)
+            self._lock = open(os.path.join(self.db, "lock"), "w")
+        except PermissionError:
+            raise Error("this needs administrator rights (use sudo)") from None
+        try:
+            fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Error("another cpkg is running; try again when it has finished") from None
+        recover(self)
+
+    def installed(self):
+        res = {}
+        d = os.path.join(self.db, "installed")
+        for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if n.endswith(".json"):
+                with open(os.path.join(d, n)) as f:
+                    p = json.load(f)
+                res[p["name"]] = p
+        return res
+
+    def builtin(self):
+        """Components that belong to the ConnectOS system image itself."""
+        res = {}
+        try:
+            with open(self.path("usr/lib/cpkg/system.json")) as f:
+                for name, ver in json.load(f)["components"].items():
+                    res[name] = {"name": name, "version": ver, "release": 1, "system": True}
+        except FileNotFoundError:
+            pass
+        with contextlib.suppress(FileNotFoundError):
+            with open(self.path("usr/lib/os-release")) as f:
+                m = re.search(r'^VERSION_ID="?([^"\n]+)', f.read(), re.M)
+            if m:
+                res["connectos"] = {"name": "connectos", "version": m[1], "release": 1, "system": True}
+        return res
+
+    # repositories -------------------------------------------------------
+    def config(self):
+        try:
+            with open(self.path("etc/cpkg/cpkg.toml"), "rb") as f:
+                return tomllib.load(f)
+        except FileNotFoundError:
+            return {}
+        except tomllib.TOMLDecodeError as e:
+            raise Error(f"/etc/cpkg/cpkg.toml: {e}") from None
+
+    def repos(self):
+        channel = self.config().get("channel", "stable")
+        if channel not in ("stable", "testing"):
+            raise Error(f"/etc/cpkg/cpkg.toml: unknown channel {channel!r}")
+        res = []
+        d = self.path("etc/cpkg/repos.d")
+        for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not n.endswith(".toml"):
+                continue
+            try:
+                with open(os.path.join(d, n), "rb") as f:
+                    c = tomllib.load(f)
+                r = {"name": c["name"], "url": c["url"].replace("{channel}", channel).rstrip("/"),
+                     "channel": c.get("channel", channel), "priority": int(c.get("priority", 500)),
+                     "enabled": bool(c.get("enabled", True)),
+                     "keys": [self.path(k.lstrip("/")) for k in c["keys"]]}
+            except (tomllib.TOMLDecodeError, KeyError, TypeError, ValueError, AttributeError) as e:
+                raise Error(f"/etc/cpkg/repos.d/{n}: invalid ({e!r})") from None
+            if not NAME_RE.match(r["name"]) or any(x["name"] == r["name"] for x in res):
+                raise Error(f"/etc/cpkg/repos.d/{n}: invalid or repeated name {r['name']!r}")
+            check_url(r["url"])
+            res.append(r)
+        return res
+
+    def index_path(self, repo):
+        return os.path.join(self.db, "repos", f"{repo['name']}.{repo['channel']}.json")
+
+    def load_index(self, repo, raw=None):
+        """Verify and parse an index. The stored copy is verified again on every use."""
+        where = f"repository {repo['name']}"
+        if raw is None:
+            try:
+                with open(self.index_path(repo), "rb") as f:
+                    raw = f.read()
+            except FileNotFoundError:
+                return None
+        try:
+            ix = json.loads(verify_envelope(raw, repo["keys"], where))
+        except ValueError:
+            raise Error(f"{where}: unreadable package list") from None
+        if ix.get("type") != "cpkg-index" or ix.get("format") != FORMAT:
+            raise Error(f"{where}: unsupported package list (a newer cpkg may be needed)")
+        for key, want in (("repo", repo["name"]), ("channel", repo["channel"]), ("arch", ARCH)):
+            if ix.get(key) != want:
+                raise Error(f"{where}: the package list is for {key} {ix.get(key)!r}, not {want!r}")
+        if type(ix.get("serial")) is not int or type(ix.get("created")) is not int or type(ix.get("expires")) is not int:
+            raise Error(f"{where}: incomplete package list")
+        for p in ix.get("packages", []):
+            check_meta(p, where)
+            if "/" in p.get("file", "/") or not p["file"].endswith(SUFFIX) or type(p.get("size")) is not int \
+                    or not re.fullmatch("[0-9a-f]{64}", str(p.get("sha256"))):
+                raise Error(f"{where}: invalid entry for {p['name']}")
+        return ix
+
+    def available(self):
+        """name -> best candidates first. Only valid, unexpired lists count."""
+        res = {}
+        repos = [r for r in self.repos() if r["enabled"]]
+        for r in sorted(repos, key=lambda r: -r["priority"]):
+            ix = self.load_index(r)
+            if ix is None:
+                out.warn(f"repository {r['name']} has no package list yet; run: cpkg update")
+                continue
+            if ix["expires"] < time.time():
+                out.warn(f"repository {r['name']}: the package list is out of date and is not used; run: cpkg update")
+                continue
+            base = ix.get("base_url") or r["url"] + "/packages"
+            check_url(base)
+            for p in ix["packages"]:
+                # Only the repository with the highest priority offers a name.
+                if res.get(p["name"]) and res[p["name"]][0]["_priority"] > r["priority"]:
+                    continue
+                res.setdefault(p["name"], []).append(
+                    {**p, "_repo": r["name"], "_priority": r["priority"],
+                     "_url": base.rstrip("/") + "/" + urllib.parse.quote(p["file"])})
+        import functools
+        for c in res.values():
+            c.sort(key=functools.cmp_to_key(lambda a, b: evr_cmp(evr(b), evr(a))))
+        return res
+
+
+# ------------------------------------------------------------------- resolving
+def resolve(sysm, requests, avail, upgrade=()):
+    """Return the packages to install (in order) for requests and upgrades.
+
+    Greedy: takes the best candidate for each need, then checks the whole
+    result. It never removes a package to make another one fit."""
+    installed, builtin = sysm.installed(), sysm.builtin()
+    chosen, order = {}, []
+
+    def state():
+        return [*chosen.values(), *(p for n, p in installed.items() if n not in chosen), *builtin.values()]
+
+    def pick(p, why):
+        if p["name"] in builtin:
+            raise Error(f"{p['name']} is part of the ConnectOS system; it is updated with system updates")
+        if p["name"] in chosen:
+            return
+        chosen[p["name"]] = {**p, "_auto": why is not None and p["name"] not in installed}
+        for d in p.get("depends", []):
+            need(d, p)
+        order.append(chosen[p["name"]])
+
+    def need(dep, wanted_by):
+        if any(satisfies(p, dep) for p in state()):
+            return
+        name = parse_dep(dep)[0]
+        cands = [p for p in avail.get(name, []) if satisfies(p, dep)]
+        cands += [p for c in avail.values() for p in c if p["name"] != name and satisfies(p, dep)]
+        cands = [p for p in cands if p["name"] not in chosen]
+        if not cands:
+            raise Error(f"{label(wanted_by)} needs {dep}, which no repository offers")
+        pick(cands[0], wanted_by)
+
+    for r in requests:
+        if isinstance(r, dict):
+            pick(r, None)
+            continue
+        name, op, want = parse_dep(r)
+        if name in builtin:
+            raise Error(f"{name} is part of the ConnectOS system and already present")
+        cands = [p for p in avail.get(name, []) if version_ok(evr(p), op, want)]
+        if not cands:
+            if name in avail:
+                raise Error(f"no repository offers {r} (newest is {evr(avail[name][0])})")
+            raise Error(f"package {name} not found; try: cpkg search {name}")
+        old = installed.get(name)
+        if old and (version_ok(evr(old), op, want) if op else evr_cmp(evr(cands[0]), evr(old)) <= 0):
+            out.say(f"{label(old)} is already installed")
+            old.setdefault("auto", False)
+            if old["auto"]:
+                chosen_marks.append(name)
+            continue
+        pick(cands[0], None)
+    for name in upgrade:
+        c = avail.get(name)
+        if c and evr_cmp(evr(c[0]), evr(installed[name])) > 0:
+            pick(c[0], None)
+
+    final = state()
+    for p in final:
+        for d in p.get("depends", []):
+            if not any(satisfies(q, d) for q in final):
+                raise Error(f"{label(p)} needs {d}; that would no longer be there")
+        for d in p.get("conflicts", []):
+            for q in final:
+                if q["name"] != p["name"] and satisfies(q, d):
+                    raise Error(f"{label(p)} conflicts with {label(q)}")
+    return order
+
+
+chosen_marks = []       # installed as dependencies, now asked for by name
+
+
+# ---------------------------------------------------------------- transactions
+def write_atomic(path, data):
+    tmp = path + ".new"
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def recover(sysm):
+    """Undo a transaction that a crash, power cut or kill left unfinished.
+
+    plan.json exists exactly as long as a transaction can be undone. Removing
+    it is the commit: one atomic step. The backups are deleted only after it."""
+    if not os.path.isdir(sysm.txn):
+        return
+    if os.path.exists(os.path.join(sysm.txn, "plan.json")):
+        out.warn("the last operation was interrupted; restoring the previous state")
+        rollback(sysm)
+    else:
+        run_triggers(sysm, None)        # it was finished, but perhaps not these
+    shutil.rmtree(sysm.txn)
+
+
+def rollback(sysm):
+    with open(os.path.join(sysm.txn, "plan.json")) as f:
+        plan = json.load(f)
+    for op in reversed(plan):
+        full = sysm.path(op["path"])
+        if op["do"] == "mkdir":
+            with contextlib.suppress(OSError):
+                os.rmdir(full)
+            continue
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(full + TMP_SUFFIX)
+        if op["backup"] is None:            # nothing was there before
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(full)
+        else:
+            b = os.path.join(sysm.txn, op["backup"])
+            if os.path.lexists(b):
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                os.replace(b, full)
+    os.sync()
+    os.unlink(os.path.join(sysm.txn, "plan.json"))
+    os.sync()
+
+
+def below_symlink(sysm, p):
+    parent = os.path.dirname(p)
+    while parent:
+        if os.path.islink(sysm.path(parent)):
+            return parent
+        parent = os.path.dirname(parent)
+    return None
+
+
+def is_config(p):
+    return p.startswith("etc/")
+
+
+def unchanged(full, entry):
+    """Is the file on disk still the one the package installed?"""
+    if entry["type"] == "link":
+        return os.path.islink(full) and os.readlink(full) == entry["target"]
+    return not os.path.islink(full) and os.path.isfile(full) and sha256_file(full) == entry["sha256"]
+
+
+def apply_changes(sysm, installs, removals):
+    """installs: [(package file, manifest, auto, repo)], removals: [name].
+    Either everything happens or nothing does."""
+    installed = sysm.installed()
+    new = {m["name"]: m for _, m, _, _ in installs}
+    gone = set(removals)
+    owner = {}
+    for n, p in installed.items():
+        if n not in gone and n not in new:
+            for f, e in p["files"].items():
+                if e["type"] != "dir":
+                    owner[f] = n
+    # Files of replaced or removed packages: free to take over.
+    old_files = {f: e for n, p in installed.items() if n in gone or n in new
+                 for f, e in p["files"].items() if e["type"] != "dir"}
+
+    # 1. Check everything before touching anything.
+    target = {}     # path -> manifest entry
+    dirs, need_bytes = {}, 0
+    for n, m in new.items():
+        for f, e in m["files"].items():
+            if e["type"] == "dir":
+                dirs.setdefault(f, e)
+                continue
+            if f in target:
+                raise Error(f"file conflict: two packages of this installation contain /{f}")
+            if f in owner:
+                raise Error(f"file conflict: /{f} of {label(m)} belongs to {owner[f]}")
+            target[f] = e
+            need_bytes += e.get("size", 0)
+    for f in [*dirs, *target]:
+        link = below_symlink(sysm, f)
+        if link:
+            raise Error(f"/{f} would be written through the symbolic link /{link}")
+        full = sysm.path(f)
+        isdir = os.path.isdir(full) and not os.path.islink(full)
+        if f in dirs:
+            if f in target or (os.path.lexists(full) and not isdir):
+                raise Error(f"/{f} should be a directory but is not")
+        elif isdir:
+            raise Error(f"/{f} is a directory and cannot be replaced")
+        elif os.path.lexists(full) and f not in old_files:
+            raise Error(f"file conflict: /{f} already exists and belongs to no package (it is part of the system)")
+    free = shutil.disk_usage(sysm.root).free
+    if need_bytes * 1.05 + (16 << 20) > free:
+        raise Error(f"not enough disk space: {human(need_bytes)} needed, {human(free)} free")
+
+    # 2. Plan. Changed configuration files are kept; the new one goes beside it.
+    plan, notes, rename = [], [], {}
+    implied = set()
+    for f in [*dirs, *target]:
+        d = f if f in dirs else os.path.dirname(f)
+        while d:
+            implied.add(d)
+            d = os.path.dirname(d)
+    for d in sorted(implied):
+        if not os.path.isdir(sysm.path(d)):
+            plan.append({"do": "mkdir", "path": d, "mode": dirs[d]["mode"] if d in dirs else 0o755})
+    backups = 0
+
+    def add(do, f, **kw):
+        nonlocal backups
+        b = None
+        if os.path.lexists(sysm.path(f)):
+            b = f"backup.{backups}"
+            backups += 1
+        plan.append({"do": do, "path": f, "backup": b, **kw})
+
+    for f, e in target.items():
+        full = sysm.path(f)
+        dest = f
+        if is_config(f) and f in old_files and os.path.lexists(full) and not unchanged(full, old_files[f]):
+            if e.get("sha256") == old_files[f].get("sha256") and e["type"] == old_files[f]["type"]:
+                rename[f] = None        # new version has the same default: keep the user's file
+                continue
+            if not unchanged(full, e):
+                dest = f + ".cpkgnew"
+                notes.append(f"/{f} was changed by you and is kept; the new default is /{dest}")
+        rename[f] = dest
+        add("write", dest)
+    for f, e in old_files.items():
+        full = sysm.path(f)
+        if f in target or not os.path.lexists(full):
+            continue
+        if is_config(f) and not unchanged(full, e):
+            if os.path.lexists(full + ".cpkgsave"):
+                add("delete", f + ".cpkgsave")
+            plan.append({"do": "save", "path": f + ".cpkgsave", "backup": None})
+            notes.append(f"/{f} was changed by you; it is kept as /{f}.cpkgsave")
+        add("delete", f)
+    for n in gone:
+        add("delete", f"var/lib/cpkg/installed/{n}.json")
+    records = {}
+    for pkgfile, m, auto, repo in installs:
+        f = f"var/lib/cpkg/installed/{m['name']}.json"
+        old = installed.get(m["name"])
+        rec = {**m, "auto": old.get("auto", False) if old and m["name"] not in chosen_marks else auto,
+               "repo": repo, "installed_at": int(time.time())}
+        records[f] = json.dumps(rec, separators=(",", ":")).encode()
+        add("write", f)
+    for n in chosen_marks:
+        if n in installed and n not in new and n not in gone:
+            f = f"var/lib/cpkg/installed/{n}.json"
+            records[f] = json.dumps({**installed[n], "auto": False}, separators=(",", ":")).encode()
+            add("write", f)
+    if not plan:
+        return
+
+    # 3. Carry it out. From here on every failure rolls back.
+    if os.path.isdir(sysm.txn):
+        shutil.rmtree(sysm.txn)
+    os.mkdir(sysm.txn, 0o700)
+    write_atomic(os.path.join(sysm.txn, "plan.json"), json.dumps(plan).encode())
+    os.sync()
+    try:
+        for op in plan:
+            if op["do"] == "mkdir":
+                os.mkdir(sysm.path(op["path"]))
+                os.chmod(sysm.path(op["path"]), op["mode"])
+        for pkgfile, m, _, _ in installs:
+            unpack(sysm, pkgfile, m, rename)
+        for f, data in records.items():
+            with open(sysm.path(f) + TMP_SUFFIX, "wb") as fh:
+                fh.write(data)
+        for op in plan:
+            if op["do"] != "mkdir" and op["backup"]:
+                backup(sysm.path(op["path"]), os.path.join(sysm.txn, op["backup"]))
+        os.sync()
+        for op in plan:
+            full = sysm.path(op.get("path"))
+            if op["do"] == "write":
+                os.replace(full + TMP_SUFFIX, full)
+            elif op["do"] == "save":
+                backup(full.removesuffix(".cpkgsave"), full)
+            elif op["do"] == "delete":
+                with contextlib.suppress(FileNotFoundError):
+                    os.unlink(full)
+        os.sync()
+    except BaseException:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        rollback(sysm)
+        shutil.rmtree(sysm.txn)
+        out.say("The operation failed; the previous state was restored.")
+        raise
+    os.unlink(os.path.join(sysm.txn, "plan.json"))      # the commit, see recover()
+    os.sync()
+    # 4. Tidy up: directories only the old versions had, if they are empty.
+    keep = {f for n, p in sysm.installed().items() for f, e in p["files"].items() if e["type"] == "dir"}
+    for n, p in installed.items():
+        if n in gone or n in new:
+            for d in sorted((f for f, e in p["files"].items() if e["type"] == "dir" and f not in keep), reverse=True):
+                with contextlib.suppress(OSError):
+                    os.rmdir(sysm.path(d))
+    for n in notes:
+        out.say(n)
+    run_triggers(sysm, {*target, *old_files})
+    shutil.rmtree(sysm.txn)
+
+
+def backup(src, dst):
+    try:
+        os.link(src, dst, follow_symlinks=False)
+    except OSError:
+        shutil.copy2(src, dst + ".part", follow_symlinks=False)
+        if not os.path.islink(src):
+            st = os.stat(src)
+            os.chown(dst + ".part", st.st_uid, st.st_gid)
+            os.chmod(dst + ".part", stat.S_IMODE(st.st_mode))
+        os.replace(dst + ".part", dst)
+
+
+def unpack(sysm, pkgfile, m, rename):
+    """Write a package's files beside their final names, checking each one."""
+    where = label(m)
+    left = {f for f, e in m["files"].items() if e["type"] != "dir"}
+    total, done = sum(e.get("size", 0) for e in m["files"].values()), 0
+    root = os.geteuid() == 0
+    try:
+        with open_package(pkgfile) as t:
+            t.next()                            # the manifest
+            while (ti := t.next()) is not None:
+                e = m["files"].get(ti.name)
+                if e is None:
+                    raise Error(f"{where}: contains {ti.name!r}, which its manifest does not list")
+                kind = "file" if ti.isreg() else "dir" if ti.isdir() else "link" if ti.issym() else "other"
+                if kind != e["type"]:
+                    raise Error(f"{where}: {ti.name!r} is not the {e['type']} its manifest lists")
+                if kind == "dir":
+                    continue
+                if ti.name not in left:
+                    raise Error(f"{where}: contains {ti.name!r} twice")
+                left.discard(ti.name)
+                dest = rename[ti.name]
+                if kind == "link":
+                    if ti.linkname != e["target"]:
+                        raise Error(f"{where}: {ti.name!r} points to an unlisted target")
+                    if dest:
+                        os.symlink(e["target"], sysm.path(dest) + TMP_SUFFIX)
+                    continue
+                if ti.size != e["size"]:
+                    raise Error(f"{where}: {ti.name!r} has the wrong size")
+                src, h = t.extractfile(ti), hashlib.sha256()
+                fd = os.open(sysm.path(dest) + TMP_SUFFIX, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600) if dest else os.open(os.devnull, os.O_WRONLY)
+                with open(fd, "wb") as f:
+                    while chunk := src.read(1 << 20):
+                        h.update(chunk)
+                        f.write(chunk)
+                        done += len(chunk)
+                        out.progress("Installing", m["name"], done, total)
+                    if h.hexdigest() != e["sha256"]:
+                        raise Error(f"{where}: {ti.name!r} does not match its checksum")
+                    if dest:
+                        if root:
+                            os.fchown(f.fileno(), 0, 0)
+                        os.fchmod(f.fileno(), e["mode"])
+                        os.utime(f.fileno(), (ti.mtime, ti.mtime))
+    except (tarfile.TarError, EOFError) as e:
+        raise Error(f"{where}: damaged package ({e})") from None
+    if left:
+        raise Error(f"{where}: {min(left)!r} is missing from the package")
+
+
+# Packages carry no scripts. cpkg itself refreshes the caches their files need.
+TRIGGERS = [
+    (r"usr/lib/sysusers\.d/", ["/usr/bin/systemd-sysusers"]),
+    (r"usr/lib/tmpfiles\.d/", ["/usr/bin/systemd-tmpfiles", "--create"]),
+    (r"usr/lib/[^/]*\.so|etc/ld\.so\.conf", ["/usr/sbin/ldconfig"]),
+    (r"usr/share/glib-2\.0/schemas/", ["/usr/bin/glib-compile-schemas", "/usr/share/glib-2.0/schemas"]),
+    (r"usr/share/icons/hicolor/", ["/usr/bin/gtk-update-icon-cache", "-qtf", "/usr/share/icons/hicolor"]),
+    (r"usr/share/applications/", ["/usr/bin/update-desktop-database", "-q", "/usr/share/applications"]),
+    (r"usr/share/mime/", ["/usr/bin/update-mime-database", "/usr/share/mime"]),
+    (r"usr/share/fonts/", ["/usr/bin/fc-cache"]),
+]
+
+
+def run_triggers(sysm, paths):
+    """Refresh the caches for these paths (None: all of them)."""
+    for rx, cmd in TRIGGERS:
+        if paths is not None and not any(re.match(rx, p) for p in paths) or not os.path.exists(sysm.path(cmd[0][1:])):
+            continue
+        full = cmd if sysm.root == "/" else ["chroot", sysm.root, *cmd]
+        r = subprocess.run(full, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if r.returncode:
+            out.warn(f"{cmd[0]} failed: {r.stdout.decode(errors='replace').strip()[-300:]}")
+
+
+# -------------------------------------------------------------------- commands
+class Options:
+    yes = False
+
+
+opts = Options()
+
+
+def confirm():
+    if opts.yes:
+        return
+    if out.json or not sys.stdin.isatty():
+        raise Error("not confirmed; use --yes to go ahead without a question")
+    if input("Continue? [Y/n] ").strip().lower() not in ("", "y", "yes"):
+        raise Error("cancelled")
+
+
+def run_install(sysm, requests, upgrade=()):
+    avail = sysm.available()
+    files, reqs = {}, []
+    for r in requests:
+        if r.endswith(SUFFIX) and os.path.exists(r):
+            m = read_manifest(r)
+            files[m["name"]] = r
+            reqs.append(m)
+            out.warn(f"{r}: a local file, not checked against any repository signature")
+        else:
+            reqs.append(r)
+    todo = resolve(sysm, reqs, avail, upgrade)
+    if not todo:
+        if chosen_marks:
+            apply_changes(sysm, [], [])
+        out.say("Nothing to do.")
+        out.event("done", changed=[])
+        return
+    inst = sysm.installed()
+    size = sum(p.get("size", 0) for p in todo)
+    for p in todo:
+        old = inst.get(p["name"])
+        out.say(f"  {'upgrade' if old else 'install'}  {label(p)}" + (f"  (from {evr(old)})" if old else "")
+                + ("  [dependency]" if p["_auto"] else ""))
+    if size:
+        out.say(f"Download size: {human(size)}")
+    out.event("plan", packages=[{"name": p["name"], "version": evr(p), "dependency": p["_auto"],
+                                 "from": evr(inst[p["name"]]) if p["name"] in inst else None} for p in todo],
+              download=size)
+    confirm()
+    installs = []
+    for p in todo:
+        if p["name"] in files:
+            path, repo = files[p["name"]], "local file"
+        else:
+            path, repo = os.path.join(sysm.cache, p["file"]), p["_repo"]
+            fetch_package(p["_url"], path, p["size"], p["sha256"], p["name"])
+        m = read_manifest(path)
+        for key in ("name", "version", "release", "arch"):
+            if m[key] != p[key]:
+                raise Error(f"{p['name']}: the package's {key} differs from the package list")
+        for key in ("depends", "provides", "conflicts"):
+            if m.get(key, []) != p.get(key, []):
+                raise Error(f"{p['name']}: the package's {key} differ from the package list")
+        out.event("verified", name=p["name"])
+        installs.append((path, m, p["_auto"], repo))
+    apply_changes(sysm, installs, [])
+    out.say("Done: " + ", ".join(label(p) for p in todo))
+    out.event("done", changed=[p["name"] for p in todo])
+
+
+def cmd_update(sysm, args):
+    sysm.lock()
+    repos = [r for r in sysm.repos() if r["enabled"]]
+    if not repos:
+        raise Error("no repository is configured (see /etc/cpkg/repos.d)")
+    failed = 0
+    for r in repos:
+        try:
+            raw = fetch_small(r["url"] + "/index.json", MAX_INDEX)
+            ix = sysm.load_index(r, raw)
+            if ix["expires"] < time.time():
+                raise Error(f"repository {r['name']}: the server's package list has expired; it may be an old copy")
+            # The newest serial ever seen is remembered separately, so an old
+            # (validly signed) list cannot be replayed.
+            serial_file = sysm.index_path(r) + ".serial"
+            seen = 0
+            with contextlib.suppress(FileNotFoundError):
+                with open(serial_file) as f:
+                    seen = int(f.read())
+            if ix["serial"] < seen:
+                raise Error(f"repository {r['name']}: the server sent an older package list "
+                            f"({ix['serial']}) than the one already seen ({seen}); refused")
+            write_atomic(serial_file, str(ix["serial"]).encode())
+            write_atomic(sysm.index_path(r), raw)
+            out.say(f"{r['name']} ({r['channel']}): {len(ix['packages'])} packages, list {ix['serial']}, signature OK")
+        except Error as e:
+            failed += 1
+            out.event("error", text=str(e))
+            print(f"cpkg: {e}", file=sys.stderr)
+    if failed:
+        raise Error(f"{failed} of {len(repos)} repositories could not be updated; the previous lists are kept")
+    inst, avail = sysm.installed(), sysm.available()
+    ups = [n for n, p in inst.items() if avail.get(n) and evr_cmp(evr(avail[n][0]), evr(p)) > 0]
+    out.say(f"{len(ups)} upgrades available" + (": " + ", ".join(ups) if ups else ""))
+    out.event("done", upgrades=ups)
+
+
+def cmd_install(sysm, args):
+    if not args:
+        raise Error("which package? cpkg install NAME")
+    sysm.lock()
+    run_install(sysm, args)
+
+
+def cmd_upgrade(sysm, args):
+    sysm.lock()
+    inst = sysm.installed()
+    for n in args:
+        if n not in inst:
+            raise Error(f"{n} is not installed")
+    run_install(sysm, [], args or list(inst))
+
+
+def do_remove(sysm, names):
+    inst = sysm.installed()
+    for n in names:
+        out.say(f"  remove  {label(inst[n])}")
+    out.event("plan", remove=names)
+    confirm()
+    apply_changes(sysm, [], names)
+    out.say("Removed: " + ", ".join(names))
+    out.event("done", changed=names)
+
+
+def cmd_remove(sysm, args):
+    if not args:
+        raise Error("which package? cpkg remove NAME")
+    sysm.lock()
+    inst, builtin = sysm.installed(), sysm.builtin()
+    names = list(dict.fromkeys(args))
+    for n in names:
+        if n not in inst:
+            raise Error(f"{n} is part of the ConnectOS system and cannot be removed" if n in builtin
+                        else f"{n} is not installed")
+    rest = [p for n, p in inst.items() if n not in names] + list(builtin.values())
+    for p in rest:
+        for d in p.get("depends", []):
+            if not any(satisfies(q, d) for q in rest):
+                raise Error(f"{p['name']} needs {d}; remove {p['name']} too, or keep both")
+    do_remove(sysm, names)
+
+
+def cmd_autoremove(sysm, args):
+    sysm.lock()
+    inst = sysm.installed()
+    keep = {n for n, p in inst.items() if not p.get("auto")}
+    todo = list(keep)
+    while todo:
+        for d in inst[todo.pop()].get("depends", []):
+            for n, q in inst.items():
+                if n not in keep and satisfies(q, d):
+                    keep.add(n)
+                    todo.append(n)
+    names = [n for n in inst if n not in keep]
+    if not names:
+        out.say("Nothing to remove.")
+        out.event("done", changed=[])
+        return
+    do_remove(sysm, names)
+
+
+def brief(p, state=""):
+    return f"{p['name']} {evr(p)}{state}" + (f" - {p['description']}" if p.get("description") else "")
+
+
+def public(p, inst):
+    d = {k: v for k, v in p.items() if not k.startswith("_") and k != "files"}
+    d["repo"] = p.get("_repo", p.get("repo"))
+    d["installed"] = evr(inst[p["name"]]) if p["name"] in inst else None
+    return d
+
+
+def cmd_search(sysm, args):
+    if not args:
+        raise Error("search for what? cpkg search WORD")
+    inst, found = sysm.installed(), 0
+    local = {n: [p] for n, p in inst.items()}
+    for n, c in sorted((local | sysm.available()).items()):
+        text = f"{n} {c[0].get('description', '')} {c[0].get('category', '')}".lower()
+        if all(w.lower() in text for w in args):
+            found += 1
+            out.say(brief(c[0], " [installed]" if n in inst else "")) if not out.json else \
+                out.event("package", **public(c[0], inst))
+    if not found:
+        out.say("Nothing found.")
+
+
+def cmd_list(sysm, args):
+    inst = sysm.installed()
+    if args == ["--available"]:
+        items = [c[0] for _, c in sorted(sysm.available().items())]
+    elif args == ["--system"]:
+        items = [p for _, p in sorted(sysm.builtin().items())]
+    elif not args:
+        items = list(inst.values())
+    else:
+        raise Error("use: cpkg list [--available|--system]")
+    for p in items:
+        if out.json:
+            out.event("package", **public(p, inst))
+        elif p.get("system"):
+            print(p["name"], p["version"])
+        else:
+            print(brief(p, " [installed]" if args and p["name"] in inst else ""))
+
+
+def cmd_info(sysm, args):
+    if len(args) != 1:
+        raise Error("use: cpkg info NAME")
+    inst = sysm.installed()
+    if args[0].endswith(SUFFIX) and os.path.exists(args[0]):
+        p = read_manifest(args[0])
+    else:
+        c = sysm.available().get(args[0])
+        p = c[0] if c else inst.get(args[0]) or sysm.builtin().get(args[0])
+    if not p:
+        raise Error(f"package {args[0]} not found")
+    if out.json:
+        out.event("package", **public(p, inst))
+        return
+    rows = [("Name", p["name"]), ("Version", p["version"] if p.get("system") else evr(p)),
+            ("Installed", "part of the ConnectOS system" if p.get("system") else
+             evr(inst[p["name"]]) if p["name"] in inst else "no"),
+            ("Repository", p.get("_repo", p.get("repo"))), ("Description", p.get("description")),
+            ("Homepage", p.get("homepage")), ("License", p.get("license")), ("Category", p.get("category")),
+            ("Needs", ", ".join(p.get("depends", []))), ("Provides", ", ".join(p.get("provides", []))),
+            ("Conflicts", ", ".join(p.get("conflicts", []))),
+            ("Download", human(p["size"]) if "size" in p else None),
+            ("Disk space", human(p["installed_size"]) if "installed_size" in p else None)]
+    for k, v in rows:
+        if v:
+            print(f"{k + ':':13}{v}")
+
+
+def cmd_files(sysm, args):
+    inst = sysm.installed()
+    for n in args:
+        if n not in inst:
+            raise Error(f"{n} is not installed")
+        for f, e in inst[n]["files"].items():
+            if e["type"] != "dir":
+                print("/" + f)
+
+
+def cmd_owns(sysm, args):
+    for a in args:
+        p = os.path.normpath("/" + a if sysm.root != "/" else os.path.abspath(a)).lstrip("/")
+        p = os.path.relpath(os.path.join(os.path.realpath(sysm.path(os.path.dirname(p))), os.path.basename(p)), sysm.root)
+        who = [n for n, q in sysm.installed().items() if q["files"].get(p, {}).get("type") in ("file", "link")]
+        if not who:
+            raise Error(f"no package owns /{p}")
+        print(f"/{p}: {who[0]}")
+
+
+def cmd_verify(sysm, args):
+    inst, bad = sysm.installed(), 0
+    for n in args or inst:
+        if n not in inst:
+            raise Error(f"{n} is not installed")
+        for f, e in inst[n]["files"].items():
+            full = sysm.path(f)
+            if e["type"] == "dir":
+                ok = os.path.isdir(full)
+            else:
+                ok = os.path.lexists(full) and unchanged(full, e)
+            if not ok:
+                state = "changed" if os.path.lexists(full) else "missing"
+                note = " (configuration file)" if is_config(f) else ""
+                out.say(f"{n}: /{f} is {state}{note}")
+                bad += not is_config(f)
+    if bad:
+        raise Error(f"{bad} files are damaged")
+    out.say("All package files are intact.")
+
+
+def cmd_clean(sysm, args):
+    sysm.lock()
+    n = 0
+    for f in os.listdir(sysm.cache):
+        os.unlink(os.path.join(sysm.cache, f))
+        n += 1
+    out.say(f"Deleted {n} downloaded files.")
+
+
+def cmd_repos(sysm, args):
+    for r in sysm.repos():
+        ix = sysm.load_index(r)
+        state = "off" if not r["enabled"] else "no package list yet" if ix is None else \
+            f"{len(ix['packages'])} packages, list {ix['serial']} of {time.strftime('%Y-%m-%d', time.gmtime(ix['created']))}"
+        if out.json:
+            out.event("repo", name=r["name"], url=r["url"], channel=r["channel"], priority=r["priority"],
+                      enabled=r["enabled"], serial=ix and ix["serial"])
+        else:
+            print(f"{r['name']} ({r['channel']}, priority {r['priority']}): {r['url']} - {state}")
+
+
+# --------------------------------------------------- packages and repositories
+def take(args, name, default=None):
+    if name in args:
+        i = args.index(name)
+        if i + 1 >= len(args):
+            raise Error(f"{name} needs a value")
+        v = args[i + 1]
+        del args[i:i + 2]
+        return v
+    return default
+
+
+def cmd_build(sysm, args):
+    outdir = take(args, "-o", ".")
+    if len(args) != 2:
+        raise Error("use: cpkg build META.toml DESTDIR [-o DIR]")
+    try:
+        with open(args[0], "rb") as f:
+            meta = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise Error(f"{args[0]}: {e}") from None
+    allowed = {"name", "version", "release", "arch", "description", "homepage", "license", "category",
+               "depends", "provides", "conflicts"}
+    if set(meta) - allowed:
+        raise Error(f"{args[0]}: unknown field {min(set(meta) - allowed)}")
+    man = {"format": FORMAT, "release": 1, "arch": ARCH, **meta}
+    dest = args[1]
+    files = {}
+    for d, subdirs, names in os.walk(dest):
+        subdirs.sort()
+        for n in sorted(names + subdirs):
+            full = os.path.join(d, n)
+            rel = os.path.relpath(full, dest)
+            st = os.lstat(full)
+            if stat.S_ISLNK(st.st_mode):
+                files[rel] = {"type": "link", "target": os.readlink(full)}
+            elif stat.S_ISDIR(st.st_mode):
+                files[rel] = {"type": "dir", "mode": stat.S_IMODE(st.st_mode)}
+            elif stat.S_ISREG(st.st_mode):
+                files[rel] = {"type": "file", "mode": stat.S_IMODE(st.st_mode), "size": st.st_size,
+                              "sha256": sha256_file(full)}
+            else:
+                raise Error(f"{full}: only files, directories and symbolic links can be packaged")
+    # The top directories belong to the system, not to a package.
+    for top in ("usr", "etc", "opt", "var", "boot"):
+        files.pop(top, None)
+    man["files"] = dict(sorted(files.items()))
+    man["installed_size"] = sum(e.get("size", 0) for e in files.values())
+    check_meta(man, args[0])
+    check_files(man["files"], args[0])
+    if not files:
+        raise Error(f"{dest}: nothing to package")
+    epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
+    import compression.zstd as zstd
+    os.makedirs(outdir, exist_ok=True)
+    path = os.path.join(outdir, f"{man['name']}-{evr(man)}-{man['arch']}{SUFFIX}")
+    with zstd.open(path + ".part", "wb", level=19) as z, \
+            tarfile.open(fileobj=z, mode="w|", format=tarfile.PAX_FORMAT) as t:
+        data = json.dumps(man, indent=1, sort_keys=True).encode()
+        ti = tarfile.TarInfo(MANIFEST)
+        ti.size, ti.mode, ti.mtime = len(data), 0o644, epoch
+        t.addfile(ti, io.BytesIO(data))
+        for rel, e in man["files"].items():
+            ti = tarfile.TarInfo(rel)
+            ti.mtime = epoch
+            if e["type"] == "link":
+                ti.type, ti.linkname, ti.mode = tarfile.SYMTYPE, e["target"], 0o777
+                t.addfile(ti)
+            elif e["type"] == "dir":
+                ti.type, ti.mode = tarfile.DIRTYPE, e["mode"]
+                t.addfile(ti)
+            else:
+                ti.size, ti.mode = e["size"], e["mode"]
+                with open(os.path.join(dest, rel), "rb") as f:
+                    t.addfile(ti, f)
+    os.replace(path + ".part", path)
+    out.say(path)
+
+
+def cmd_repo(sysm, args):
+    if len(args) == 3 and args[0] == "keygen":
+        if os.path.exists(args[1]) or os.path.exists(args[2]):
+            raise Error("a key file with that name already exists")
+        old = os.umask(0o077)
+        r = openssl("genpkey", "-algorithm", "ed25519", "-out", args[1])
+        os.umask(old)
+        if r.returncode or openssl("pkey", "-in", args[1], "-pubout", "-out", args[2]).returncode:
+            raise Error("could not create the key: " + r.stderr.decode(errors="replace").strip())
+        out.say(f"Key {key_id(args[2])}. Keep {args[1]} secret and back it up; {args[2]} is public.")
+        return
+    if not args or args[0] != "index":
+        raise Error("use: cpkg repo keygen|index (see cpkg --help)")
+    args = args[1:]
+    name, channel, key = take(args, "--name"), take(args, "--channel"), take(args, "--key")
+    serial, days = take(args, "--serial"), int(take(args, "--days", "30"))
+    base = take(args, "--base-url")
+    if len(args) != 1 or not (name and channel and key):
+        raise Error("use: cpkg repo index DIR --name NAME --channel CHANNEL --key PRIVATE.pem")
+    pkgdir = os.path.join(args[0], "packages")
+    entries = []
+    for f in sorted(os.listdir(pkgdir)):
+        if not f.endswith(SUFFIX):
+            continue
+        path = os.path.join(pkgdir, f)
+        m = read_manifest(path)
+        m.pop("files")
+        m.pop("format")
+        entries.append({**m, "file": f, "size": os.path.getsize(path), "sha256": sha256_file(path)})
+    now = int(time.time())
+    ix = {"type": "cpkg-index", "format": FORMAT, "repo": name, "channel": channel, "arch": ARCH,
+          "serial": int(serial) if serial else now, "created": now, "expires": now + days * 86400,
+          "packages": entries}
+    if base:
+        ix["base_url"] = base
+    write_atomic(os.path.join(args[0], "index.json"), sign_envelope(json.dumps(ix, sort_keys=True).encode(), key))
+    out.say(f"{len(entries)} packages, list {ix['serial']}, valid for {days} days")
+
+
+COMMANDS = {n[4:]: f for n, f in list(globals().items()) if n.startswith("cmd_")}
+
+
+def main(argv):
+    args, root = [], "/"
+    it = iter(argv)
+    for a in it:
+        if a in ("-y", "--yes"):
+            opts.yes = True
+        elif a == "--json":
+            out.json = True
+        elif a == "--root":
+            root = next(it, None)
+            if not root or not os.path.isdir(root):
+                raise Error("--root needs an existing directory")
+        elif a in ("-h", "--help"):
+            args = ["help"]
+            break
+        else:
+            args.append(a)
+    if not args or args[0] == "help":
+        print(__doc__.strip())
+        return 0 if args else 2
+    if args[0] not in COMMANDS:
+        raise Error(f"unknown command {args[0]!r}; see: cpkg --help")
+    os.umask(0o022)
+    COMMANDS[args[0]](System(root), args[1:])
+    return 0
+
+
+if __name__ == "__main__":
+    def _stop(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, _stop)
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Error as e:
+        out.event("error", text=str(e))
+        print(f"cpkg: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        out.event("error", text="stopped")
+        print("\ncpkg: stopped", file=sys.stderr)
+        sys.exit(130)
+    except BrokenPipeError:
+        os._exit(1)
+    except PermissionError as e:
+        print(f"cpkg: {e.strerror}: {e.filename} (use sudo?)", file=sys.stderr)
+        sys.exit(1)

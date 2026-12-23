@@ -1,0 +1,6 @@
+# The official ConnectOS package repository.
+name = "connectos"
+url = "https://raw.githubusercontent.com/Connect55555/ConnectOS-Update/main/{channel}"
+keys = ["/etc/cpkg/keys/connectos.pem"]
+priority = 500
+enabled = true

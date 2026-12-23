@@ -8,12 +8,12 @@ fail=0
 while IFS= read -r f; do
   bash -n "$f" 2>&1 || { echo "FAIL bash -n $f"; fail=1; }
 done < <( { find scripts tests branding build -name '*.sh'; \
-            echo config/common/cpkg/cpkg; echo config/common/initramfs/init; \
+            echo config/common/initramfs/init; \
             echo config/common/initramfs/connectos-mkinitramfs; } | sort )
 while IFS= read -r f; do
   python3 -I -m py_compile "$f" 2>&1 || { echo "FAIL python $f"; fail=1; }
 done < <( { find scripts tests branding -name '*.py'; \
-            echo config/common/tools/connectos-appearance; echo config/common/tools/connectos-accentd; \
+            echo config/common/cpkg/cpkg; echo config/common/tools/connectos-appearance; echo config/common/tools/connectos-accentd; \
             echo config/common/initramfs/connectos-cpio; } | sort )
 find . -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null
 while IFS= read -r f; do

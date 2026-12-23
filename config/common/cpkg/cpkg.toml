@@ -1,0 +1,3 @@
+# cpkg settings (documentation/REPOSITORIES.md)
+# "stable" for tested packages, "testing" for new ones.
+channel = "stable"

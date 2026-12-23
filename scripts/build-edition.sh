@@ -61,6 +61,7 @@ fi
 
 if ! done_step config; then
   info "[$ED] applying edition configuration"
+  python3 -I "$PROJECT/scripts/install-cpkg.py" "$EROOT" "$ED" "$STATEDIR" "$EST"
   case "$ED" in
     kde)
       install -d "$EROOT/etc/xdg"

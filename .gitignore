@@ -23,3 +23,5 @@ __pycache__/
 .env
 *.pem
 *.key
+# (the public half of the repository key is meant to be public)
+!/config/common/cpkg/keys/connectos.pem
