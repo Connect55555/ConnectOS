@@ -5,6 +5,7 @@
 # SOURCE=https://poppler.freedesktop.org/poppler-26.08.0.tar.xz
 # MD5=0c7953c55c449f20d97adbe355bcf49d poppler-26.08.0.tar.xz
 # SOURCE=https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz
+# DEVIATION: '-D ENABLE_QT5=OFF \' -> '-D ENABLE_QT5=OFF $([ -d /usr/lib/cmake/Qt6Core ] || echo -D ENABLE_QT6=OFF) \': Qt bindings only where Qt is installed (KDE edition)
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
@@ -15,6 +16,7 @@ cmake -D CMAKE_BUILD_TYPE=Release   \
       -D CMAKE_INSTALL_PREFIX=/usr  \
       -D TESTDATADIR=$PWD/testfiles \
       -D ENABLE_QT5=OFF             \
+      $([ -d /usr/lib/cmake/Qt6Core ] || echo -D ENABLE_QT6=OFF) \
       -D ENABLE_UNSTABLE_API_ABI_HEADERS=ON \
       -G Ninja ..
 ninja

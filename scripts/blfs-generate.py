@@ -59,6 +59,11 @@ TEST_RE = re.compile(
 # Small changes to a section's commands: id -> (old, new, reason).
 SUBST = {
     "cracklib": [("$(hostname)", "connectos", "the build computer's name does not belong in the image")],
+    # TODO(kde): build poppler again after qt6, for Okular's Qt bindings.
+    "poppler": [("-D ENABLE_QT5=OFF             \\",
+                 "-D ENABLE_QT5=OFF             \\\n"
+                 "      $([ -d /usr/lib/cmake/Qt6Core ] || echo -D ENABLE_QT6=OFF) \\",
+                 "Qt bindings only where Qt is installed (KDE edition)")],
     "cups": [("#firefox#", "#xdg-open#", "opens the CUPS page in whichever browser the edition ships")],
     "accountsservice": [
         ("admin_group=adm", "admin_group=wheel", "administrators are the wheel group, as for sudo"),
@@ -274,7 +279,8 @@ def write_recipe(path, s, overrides):
         for old, new, why in SUBST.get(sid, []):
             if old in text:
                 text = text.replace(old, new)
-                deviations.append(f"'{old}' -> '{new}': {why}")
+                shown = " ".join(new.replace("\\\n", " ").split())
+                deviations.append(f"'{' '.join(old.split())}' -> '{shown}': {why}")
         if PROSE_RE.search(text):
             continue
         reason = next((why for rx, why in DROP_BLOCK_RES if rx.search(text)), None)
