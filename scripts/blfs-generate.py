@@ -217,6 +217,10 @@ def write_recipe(path, s, overrides):
         elif ref.endswith((".patch", ".patch.gz", ".patch.xz")):
             sources.append((PATCH_BASE + ref, None))
         # anything else is produced by an earlier command of the same recipe
+    # ... or by any other path (speex: 'cd .. && tar -xf speexdsp-...')
+    for name, u in extra.items():
+        if name in all_text and all(u != src for src, _ in sources):
+            sources.append((u, None))
 
     items = []              # (is_test, text)
     dropped_doc = False
@@ -254,6 +258,12 @@ def write_recipe(path, s, overrides):
         if group:
             text = fix_group_fetch(text)
         if not text.strip():
+            continue
+        # Perl modules: 'perl Makefile.PL && make && make test' in one block.
+        # The first part is the build, only the last line is a test.
+        m = re.fullmatch(r"(perl Makefile\.PL.*?\bmake)\s*&&\s*(make test)", text.strip(), re.S)
+        if m:
+            items += [(False, m.group(1)), (True, m.group(2))]
             continue
         # Build options such as '-D tests=disabled' are not test steps, and a
         # group build loop (the Xorg ones define do_test but run do_install)

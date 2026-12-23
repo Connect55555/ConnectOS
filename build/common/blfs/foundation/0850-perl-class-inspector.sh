@@ -7,10 +7,11 @@
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+perl Makefile.PL &&
+make
+
 if connectos_run_tests; then
 ( set +e
-perl Makefile.PL &&
-make             &&
 make test
 ) || connectos_warn "test step reported failures (see log)"
 fi

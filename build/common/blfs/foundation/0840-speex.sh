@@ -4,6 +4,7 @@
 # TARBALL=speex-1.2.1.tar.gz
 # SOURCE=https://downloads.xiph.org/releases/speex/speex-1.2.1.tar.gz
 # MD5=fe7bf610883ff202092b92c72fe0fe3e speex-1.2.1.tar.gz
+# SOURCE=https://downloads.xiph.org/releases/speex/speexdsp-1.2.1.tar.gz
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 

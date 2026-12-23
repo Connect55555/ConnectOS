@@ -4,6 +4,7 @@
 # TARBALL=cracklib-2.10.3.tar.xz
 # SOURCE=https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-2.10.3.tar.xz
 # MD5=e8ea2b86de774fc09fdd0f2829680b19 cracklib-2.10.3.tar.xz
+# SOURCE=https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-words-2.10.3.xz
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
