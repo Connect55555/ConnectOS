@@ -4,9 +4,13 @@
 # TARBALL=AppStream-1.1.6.tar.xz
 # SOURCE=https://www.freedesktop.org/software/appstream/releases/AppStream-1.1.6.tar.xz
 # MD5=cc07d222289ec963be208c3757bde6a9 AppStream-1.1.6.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/appstream.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+# Override: the book ends by describing the system as "Linux From Scratch" in
+# the software catalogue. This writes a ConnectOS entry instead, from
+# os-release, and checks it. The build commands are the book's.
 mkdir build
 cd    build
 
@@ -18,57 +22,34 @@ meson setup --prefix=/usr            \
 ninja
 
 ninja install
+rm -rf /usr/share/doc/appstream-1.1.6
 mv -v /usr/share/doc/appstream{,-1.1.6}
 
-install -vdm755 /usr/share/metainfo
-cat > /usr/share/metainfo/org.linuxfromscratch.lfs.xml << EOF
+# AppStream looks the system up as <reversed HOME_URL host>.<ID>.
+( source /etc/os-release
+  host="${HOME_URL#*://}"
+  host="${host%%/*}"
+  [ "$host" = github.com ] || { echo "HOME_URL host is '$host', update the component id" >&2; exit 1; }
+  install -vdm755 /usr/share/metainfo
+  cat > "/usr/share/metainfo/com.github.$ID.metainfo.xml" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="operating-system">
-  <id>org.linuxfromscratch.lfs</id>
-  <name>Linux From Scratch</name>
-  <summary>A customized Linux system built entirely from source</summary>
+  <id>com.github.$ID</id>
+  <name>$NAME</name>
+  <summary>Independent desktop Linux system built from source</summary>
   <description>
     <p>
-      Linux From Scratch (LFS) is a project that provides you with
-      step-by-step instructions for building your own customized Linux
-      system entirely from source.
+      ConnectOS is an independent Linux operating system for desktop
+      computers, built from source.
     </p>
   </description>
-  <url type="homepage">https://www.linuxfromscratch.org/lfs/</url>
+  <url type="homepage">$HOME_URL</url>
   <metadata_license>MIT</metadata_license>
-  <developer id='linuxfromscratch.org'>
-    <name>The Linux From Scratch Editors</name>
+  <developer id="com.github.$ID">
+    <name>ConnectOS</name>
   </developer>
-
-  <releases>
-    <release version="13.1" type="stable" date="2026-09-03">
-      <description>
-        <p>Now contains Binutils 2.47, GCC-16.2.0, Glibc-2.44,
-        Linux kernel 7.1.8, and numerous security updates.</p>
-      </description>
-    </release>
-
-  <releases>
-    <release version="13.0" type="stable" date="2026-03-05">
-      <description>
-        <p>Now contains Binutils 2.46.0, GCC-15.2.0, Glibc-2.43,
-        Linux kernel 6.18, and six security updates.</p>
-      </description>
-    </release>
-
-    <release version="12.4" type="stable" date="2025-09-01">
-      <description>
-        <p>Now contains Binutils 2.45, GCC-15.2.0, Glibc-2.42,
-        Linux kernel 6.16, and twelve security updates.</p>
-      </description>
-    </release>
-
-    <release version="12.3" type="stable" date="2025-03-05">
-      <description>
-        <p>Now contains Binutils 2.44, GCC-14.2.0, Glibc-2.41, and
-        Linux Kernel 6.13, and three security updates.</p>
-      </description>
-    </release>
-  </releases>
 </component>
 EOF
+)
+ldconfig
+appstreamcli validate --no-net /usr/share/metainfo/com.github.connectos.metainfo.xml

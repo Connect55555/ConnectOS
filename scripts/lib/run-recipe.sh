@@ -43,7 +43,12 @@ if [ -n "$tarball" ]; then
         python3 -m zipfile -e "$tarball" "$pkgdir"
         ;;
     *)
-        pkgdir="$( (tar -tf "$tarball" || true) | head -n1 | cut -d/ -f1)"
+        # Some archives list their files as "./name/...".
+        # ("|| true": tar and sed get SIGPIPE when head has its line.)
+        pkgdir="$( (tar -tf "$tarball" | sed -n 's|^\(\./\)*||; /./p' || true) | head -n1 | cut -d/ -f1)"
+        case "$pkgdir" in
+        ''|.|..) echo "connectos: ERROR: no top directory found in $tarball" >&2; exit 2 ;;
+        esac
         rm -rf -- "$pkgdir"
         tar -xf "$tarball"
         ;;
