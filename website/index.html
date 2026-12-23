@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ConnectOS","operatingSystem":"Linux","applicationCategory":"OperatingSystem","softwareVersion":"0.1.0 (pre-alpha, in development)","license":"https://www.gnu.org/licenses/gpl-3.0.html","codeRepository":"https://github.com/Connect55555/ConnectOS","url":"https://connect55555.github.io/ConnectOS/"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ConnectOS","operatingSystem":"Linux","applicationCategory":"OperatingSystem","softwareVersion":"0.1.0 (beta, in development)","license":"https://www.gnu.org/licenses/gpl-3.0.html","codeRepository":"https://github.com/Connect55555/ConnectOS","url":"https://connect55555.github.io/ConnectOS/"}
 </script>
 <script>
   /* apply the saved theme before paint to avoid a flash */
@@ -57,6 +57,7 @@
       <li><a href="#editions">Editions</a></li>
       <li><a href="#gallery">Gallery</a></li>
       <li><a href="#progress">Progress</a></li>
+      <li><a href="#beta">Beta</a></li>
       <li><a href="#download">Download</a></li>
     </ul>
     <div class="nav-actions">
@@ -81,10 +82,10 @@
     <h1>An operating system,<br><span class="grad">built from the ground up.</span></h1>
     <p class="lede">ConnectOS is an independent Linux distribution compiled from source, not a remix of another one. Two desktop editions, KDE Plasma and GNOME, share one core system and one design language: <strong>ConnectOS Glass</strong>.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="#progress">See development progress</a>
+      <a class="btn btn-primary" href="#beta">Try the beta</a>
       <a class="btn btn-glass" href="https://github.com/Connect55555/ConnectOS" rel="noopener">View source on GitHub</a>
     </div>
-    <p class="note">No release yet. Downloads appear here once tested ISO images exist.</p>
+    <p class="note">A beta of the GNOME edition is out. There is no stable release yet.</p>
   </div>
 
   <div class="hero-visual reveal" aria-label="Design concept of the ConnectOS Glass desktop (illustration, not a screenshot)">
@@ -104,7 +105,7 @@
       <div class="c-card glass-strong"><b>Glass mode</b><div class="seg"><span>Clear</span><span class="on">Frosted</span><span>Solid</span></div></div>
       <div class="c-dock glass-strong"><i></i><i></i><i class="hl"></i><i></i><i></i></div>
     </div>
-    <p class="caption">Design concept. Real screenshots will replace this once the desktop runs.</p>
+    <p class="caption">Design concept. <a href="#beta">See a real screenshot</a>.</p>
   </div>
 </section>
 
@@ -146,11 +147,11 @@
     <article class="feature glass reveal"><span class="tag t-done">Built</span><h3>systemd core</h3><p>systemd for services, logging and networking (systemd-networkd and resolved), on Linux From Scratch 13.1.</p></article>
     <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>BIOS and UEFI boot</h3><p>GRUB for legacy BIOS and UEFI, a ConnectOS initramfs and a hybrid ISO image. Boot tests pass under both in QEMU; real hardware isn't tested yet.</p></article>
     <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>Live environment</h3><p>Boots a read-only squashfs image with a writable layer in memory, so you can try it without installing.</p></article>
-    <article class="feature glass reveal"><span class="tag t-done">Built</span><h3>cpkg packages</h3><p>A small ConnectOS package tool that tracks what each package installed and can cleanly remove it.</p></article>
-    <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>ConnectOS Glass</h3><p>Clear, Frosted and Solid surfaces, light and dark, with text contrast checked against WCAG 4.5:1.</p></article>
+    <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>cpkg packages</h3><p>The ConnectOS package manager: signed package lists, dependencies, and changes that are applied completely or not at all. The repository has no packages yet.</p></article>
+    <article class="feature glass reveal"><span class="tag t-progress">On GNOME</span><h3>ConnectOS Glass</h3><p>Clear, Frosted and Solid surfaces, light and dark, with text contrast checked against WCAG 4.5:1.</p></article>
     <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>Wallpaper-aware accent</h3><p>A small service that picks an accent colour from the wallpaper, keeping it readable.</p></article>
     <article class="feature glass reveal"><span class="tag t-planned">Planned</span><h3>Graphical installer</h3><p>Calamares with ConnectOS branding for partitioning, users and bootloader setup.</p></article>
-    <article class="feature glass reveal"><span class="tag t-planned">Planned</span><h3>Networking and audio</h3><p>NetworkManager on the desktops and PipeWire for sound, built in the desktop stage.</p></article>
+    <article class="feature glass reveal"><span class="tag t-done">Built</span><h3>Networking and audio</h3><p>NetworkManager and PipeWire run in the GNOME edition. Networking is tested in QEMU; audible sound isn't tested yet.</p></article>
   </div>
 </section>
 
@@ -159,7 +160,7 @@
   <div class="section-head reveal">
     <p class="kicker">Editions</p>
     <h2>Choose your desktop</h2>
-    <p>Both editions will ship the same core system, branding and design language. Neither has been built yet.</p>
+    <p>Both editions will ship the same core system, branding and design language. GNOME is available as a beta. KDE hasn't been built yet.</p>
   </div>
   <div class="editions">
     <article class="edition glass reveal" id="kde">
@@ -184,7 +185,7 @@
         <div class="mini-dock glass-strong"><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="ed-body">
-        <span class="tag t-planned">Planned</span>
+        <span class="tag t-progress">Beta</span>
         <h3>ConnectOS GNOME</h3>
         <p class="ed-sub">GNOME 50</p>
         <p>A GNOME Shell extension adds glass to the top bar, overview, dock, notifications and quick settings, with live background blur for each glass mode.</p>
@@ -203,11 +204,11 @@
   <div class="section-head reveal">
     <p class="kicker">Gallery</p>
     <h2>Screenshots</h2>
-    <p>Screenshots will be taken from real builds running in QEMU. Until then these spaces stay empty, because no image here shows a system that doesn't exist yet.</p>
+    <p>Taken from real builds running in QEMU. Spaces stay empty until that part of the system exists.</p>
   </div>
   <div class="gallery">
     <figure class="shot glass reveal"><div class="ph ph-1"><span>Screenshot pending</span></div><figcaption>KDE Plasma desktop</figcaption></figure>
-    <figure class="shot glass reveal"><div class="ph ph-2"><span>Screenshot pending</span></div><figcaption>GNOME overview</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/gnome-overview.jpg" width="1280" height="800" loading="lazy" alt="GNOME overview on ConnectOS with search, workspace and dash"><figcaption>GNOME overview</figcaption></figure>
     <figure class="shot glass reveal"><div class="ph ph-3"><span>Screenshot pending</span></div><figcaption>Glass modes: Clear, Frosted, Solid</figcaption></figure>
     <figure class="shot glass reveal"><div class="ph ph-4"><span>Screenshot pending</span></div><figcaption>Installer</figcaption></figure>
   </div>
@@ -238,6 +239,31 @@
   </div>
 </section>
 
+<!-- BETA -->
+<section class="section" id="beta">
+  <div class="section-head reveal">
+    <p class="kicker">Beta</p>
+    <h2>ConnectOS 0.1.0 Aurora Beta</h2>
+    <p>The first ConnectOS you can try: the GNOME edition, as a live image. It runs from the ISO and doesn't change your computer.</p>
+  </div>
+  <figure class="shot glass reveal"><img src="assets/gnome-desktop.jpg" width="1280" height="800" alt="ConnectOS GNOME desktop with the Aurora wallpaper, the top bar and the dock"><figcaption>Real screenshot, taken in QEMU</figcaption></figure>
+  <div class="downloads beta-row">
+    <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS GNOME</h3>
+      <span class="file">ConnectOS-GNOME.iso · 1.8 GB</span>
+      <span class="file sha">SHA-256 ec7dc3d716d776832e092aa67b54a4799c03a1c5478de39e2741f1fd0edb621b</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta/ConnectOS-GNOME.iso">Download the beta</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta" rel="noopener">Release notes and checksums</a></article>
+    <article class="dl glass"><h3>Before you try it</h3>
+      <ul class="ticks">
+        <li>All 13 app and dock tests and all start-up checks passed in QEMU.</li>
+        <li>Only tested in a virtual machine (QEMU), not on real computers.</li>
+        <li>It can't be installed on a disk yet, and nothing you save is kept.</li>
+        <li>No Firefox, VLC, text editor or graphical software installer yet.</li>
+        <li>Secure Boot has to be off.</li>
+      </ul></article>
+  </div>
+</section>
+
 <!-- DOWNLOAD -->
 <section class="section" id="download">
   <div class="section-head reveal">
@@ -247,8 +273,8 @@
   <div class="notice glass reveal" role="status">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
     <div>
-      <b>No downloads are available yet.</b>
-      <p>ConnectOS hasn't produced an ISO image yet. Tested images will be published on <a href="https://github.com/Connect55555/ConnectOS/releases" rel="noopener">GitHub Releases</a> with SHA-256 checksums, and will appear below.</p>
+      <b>There is no stable release yet.</b>
+      <p>You can try the <a href="#beta">beta of the GNOME edition</a>. Finished images will be published on <a href="https://github.com/Connect55555/ConnectOS/releases" rel="noopener">GitHub Releases</a> with SHA-256 checksums, and will appear below.</p>
     </div>
   </div>
   <div class="downloads" id="downloads"></div>

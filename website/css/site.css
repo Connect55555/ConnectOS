@@ -241,6 +241,11 @@ h3 { font-size: 21px; font-weight: 700; }
 .ph span { position: relative; z-index: 1; font-size: 14px; font-weight: 600; color: var(--text-2); padding: 6px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border); }
 .shot figcaption { padding: 12px 6px 4px; font-weight: 600; font-size: 15px; }
 
+/* beta */
+.shot img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.beta-row { margin-top: 20px; }
+.sha { overflow-wrap: anywhere; }
+
 /* progress */
 .progress-wrap { border-radius: var(--r-lg); padding: 32px; }
 .meter-top { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 10px; }

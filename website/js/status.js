@@ -12,7 +12,7 @@ window.CONNECTOS_STATUS = {
   updated: "2026-12-23",
   version: "0.1.0",
   codename: "Aurora",
-  phase: "Pre-alpha: the core OS boots in QEMU; the desktop foundation is built and GNOME itself is now compiling",
+  phase: "Beta: the GNOME edition boots to its desktop in QEMU; the KDE edition isn't built yet",
 
   stages: [
     { name: "Build foundation", state: "done",
@@ -27,18 +27,22 @@ window.CONNECTOS_STATUS = {
       detail: "Linux 7.1.8-connectos, the ConnectOS initramfs and GRUB for BIOS and UEFI are built. Nine requested kernel options were not applied yet (Hyper-V, VirtualBox, Thunderbolt drivers)." },
     { name: "Bootable test image", state: "done",
       detail: "A 391 MB console-only test ISO passes all automated tests in QEMU: 16/16 under BIOS and 17/17 under UEFI, including networking and graphics. It's for testing only and isn't published." },
-    { name: "ConnectOS Glass", state: "written",
-      detail: "Design tokens, Plasma and GNOME Shell themes, window decorations and mode switcher are generated; not yet run on a live desktop." },
-    { name: "Branding", state: "written",
-      detail: "Logo, wallpapers, sounds, boot splash, login screen and installer branding are generated." },
+    { name: "ConnectOS Glass", state: "progress",
+      detail: "Runs on the GNOME desktop: top bar, dock, overview and menus. The Plasma themes are written but haven't run on a desktop yet." },
+    { name: "Branding", state: "progress",
+      detail: "Logo, wallpapers and fonts are in use on GNOME. Sounds, boot splash and installer branding are made but not tested yet." },
     { name: "KDE Plasma edition", state: "planned",
       detail: "Recipes generated from Beyond Linux From Scratch (352 packages, sharing the desktop foundation with GNOME). Not built yet; follows the GNOME edition." },
-    { name: "GNOME edition", state: "progress",
-      detail: "Recipes generated from Beyond Linux From Scratch: 259 shared desktop-foundation packages plus 70 GNOME packages. All 260 build steps of the shared foundation are finished, including the Mesa graphics drivers, GTK 4, PipeWire, NetworkManager, CUPS printing and FFmpeg, and the fonts are installed. The 70 GNOME packages are compiling now. No desktop has booted yet." },
+    { name: "GNOME edition", state: "done",
+      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. Firefox, VLC, a text editor and a system monitor are still missing." },
     { name: "Graphical installer", state: "planned",
       detail: "Calamares with ConnectOS branding (branding written, installer not built yet)." },
+    { name: "Package manager (cpkg)", state: "done",
+      detail: "Signed package lists, dependencies, resumable downloads and all-or-nothing changes, tested by stopping it at every step of an upgrade. The package repository exists but has no packages yet." },
+    { name: "Software installer and system updates", state: "planned",
+      detail: "A graphical software installer on top of cpkg, and signed system updates from the ConnectOS-Update repository. The design is written, not the programs." },
     { name: "Public release", state: "planned",
-      detail: "ISO images will be published through GitHub Releases once they build and pass testing." }
+      detail: "The first beta of the GNOME edition is on GitHub Releases. A stable release needs a disk installer and tests on real computers." }
   ],
 
   /* Set "available: true" and fill in url/size/sha256 only when the ISO

@@ -8,7 +8,7 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | part | state |
 |---|---|
 | Core system (LFS 13.1, systemd) | built and tested in QEMU |
-| GNOME edition | built, boots to the desktop in QEMU |
+| GNOME edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta) |
 | KDE Plasma edition | recipes generated, **not built** |
 | ConnectOS Glass and branding | in use on GNOME, written for KDE but not yet run there |
 | `cpkg` package manager | rewritten and tested ([CPKG.md](documentation/CPKG.md)) |
