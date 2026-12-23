@@ -31,7 +31,7 @@ the LFS book.
 
 ## Status
 
-In development. The core system and the GNOME edition are built, and GNOME
+Public beta. The core system and the GNOME edition are built, and GNOME
 boots to its desktop in QEMU. The KDE Plasma edition, the disk installer, the
 graphical software installer and system updates do not exist yet.
 **[PROJECT_STATUS.md](PROJECT_STATUS.md) says exactly what works and what does
