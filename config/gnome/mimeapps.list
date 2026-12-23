@@ -1,0 +1,21 @@
+# ConnectOS GNOME edition: which program opens what, until the user chooses.
+[Default Applications]
+text/html=connectos-browser.desktop
+application/xhtml+xml=connectos-browser.desktop
+x-scheme-handler/http=connectos-browser.desktop
+x-scheme-handler/https=connectos-browser.desktop
+text/plain=org.gnome.TextEditor.desktop
+inode/directory=org.gnome.Nautilus.desktop
+application/pdf=org.gnome.Evince.desktop
+image/png=org.gnome.Loupe.desktop
+image/jpeg=org.gnome.Loupe.desktop
+image/webp=org.gnome.Loupe.desktop
+image/svg+xml=org.gnome.Loupe.desktop
+video/mp4=org.gnome.Showtime.desktop
+video/webm=org.gnome.Showtime.desktop
+video/x-matroska=org.gnome.Showtime.desktop
+audio/mpeg=vlc.desktop
+audio/flac=vlc.desktop
+audio/ogg=vlc.desktop
+application/zip=org.gnome.FileRoller.desktop
+application/x-compressed-tar=org.gnome.FileRoller.desktop

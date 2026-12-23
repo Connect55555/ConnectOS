@@ -26,7 +26,7 @@ COMMON_TARGETS = [
     "wpa_supplicant",       # run-time dependency of NetworkManager: Wi-Fi
 ]
 EDITION_TARGETS = {
-    # Firefox is the KDE edition's browser; GNOME ships GNOME Web (epiphany).
+    # The browser is in "kde" here and in APP_TARGETS for GNOME (ConnectOS Browser).
     # Kept out of the shared foundation so the GNOME build does not pay for it.
     "kde": ["plasma-build", "sddm", "kf6-frameworks", "konsole", "dolphin", "kate", "okular",
             "gwenview", "ark", "breeze-icons", "firefox"],
@@ -42,9 +42,8 @@ APP_TARGETS = {
     "gnome": ["nano", "xdg-user-dirs", "gnome-system-monitor", "gnome-calculator", "baobab",
               "gnome-logs", "gnome-disk-utility", "gucharmap", "gnome-weather", "gnome-maps",
               "snapshot", "gst-plugins-rs", "gst10-libav", "showtime", "seahorse", "simple-scan",
-              # Firefox: not here yet. The book builds it with Mozilla's name and
-              # logo, which may not be distributed that way.
-              "vlc"],               # last: its window needs Qt, which takes long to build
+              "vlc",                # its window needs Qt, which takes long to build
+              "firefox"],           # as ConnectOS Browser, see overrides/firefox.sh
 }
 # Not in BLFS 13.1: built from ConnectOS recipes (build/common/extras, build/<edition>).
 EXTRAS = {

@@ -2,7 +2,7 @@
 
 [org.gnome.shell]
 enabled-extensions=['connectos-glass@connectos.org']
-favorite-apps=['org.gnome.Nautilus.desktop', 'org.gnome.Epiphany.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Settings.desktop']
+favorite-apps=['org.gnome.Nautilus.desktop', 'connectos-browser.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Settings.desktop']
 # GNOME Tour is not part of ConnectOS, so do not offer it at the first login.
 welcome-dialog-last-shown-version='999'
 

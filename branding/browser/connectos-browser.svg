@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- ConnectOS Browser: a glass globe with the Aurora ribbon as its orbit. Original artwork. -->
+  <defs>
+    <linearGradient id="globe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cc4ff"/><stop offset=".5" stop-color="#3d7bff"/><stop offset="1" stop-color="#3a2fb8"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddbc0"/><stop offset="1" stop-color="#e8f6ff"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="96" fill="url(#globe)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="6">
+    <ellipse cx="128" cy="128" rx="42" ry="93"/>
+    <path d="M44 92h168M44 164h168"/>
+  </g>
+  <ellipse cx="128" cy="82" rx="74" ry="44" fill="url(#shine)"/>
+  <path d="M34 176C2 214 70 214 140 160S254 44 222 40" fill="none" stroke="url(#ribbon)" stroke-width="18" stroke-linecap="round"/>
+</svg>

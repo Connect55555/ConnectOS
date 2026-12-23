@@ -26,6 +26,13 @@ sed -n "s/^favorite-apps=//p" "$HERE/glib-2.0/schemas/90_connectos.gschema.overr
   [ -f "$ROOT/usr/share/applications/$app" ] || { echo "configure: favourite $app is not installed" >&2; exit 1; }
 done
 
+# Which program opens what. Every program named must be installed.
+install -Dm644 "$HERE/mimeapps.list" "$ROOT/etc/xdg/mimeapps.list"
+sed -n 's/^[^#=]*=//p' "$HERE/mimeapps.list" | sort -u | while read -r app; do
+  [ -f "$ROOT/usr/share/applications/$app" ] || { echo "configure: default program $app is not installed" >&2; exit 1; }
+done
+install -Dm644 "$HERE/../common/browser/policies.json" "$ROOT/usr/lib/connectos-browser/distribution/policies.json"
+
 # NetworkManager runs the network; the common OS used systemd-networkd.
 chroot "$ROOT" systemctl disable systemd-networkd.service systemd-networkd.socket \
   systemd-networkd-varlink.socket systemd-networkd-varlink-metrics.socket \

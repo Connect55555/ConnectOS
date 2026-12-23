@@ -8,6 +8,6 @@ source /connectos-build/config/common/blfs/blfs-env.sh
 
 mkdir build
 cd    build
-meson setup --prefix=/usr --buildtype=release -D docs=false ..
+meson setup --prefix=/usr --buildtype=release -D docs=false -D sysprof=false ..
 ninja
 ninja install

@@ -34,6 +34,7 @@ ninja
 ninja install
 
 find /usr/lib -maxdepth 1 -name 'libQt6*.prl' -exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} \;
+ln -sfv /usr/lib/qt6/bin/qmake6 /usr/bin/qmake6     # VLC looks for this name
 for t in moc uic rcc qmake lupdate lrelease; do
   for d in /usr/lib/qt6/bin /usr/lib/qt6/libexec; do
     if [ -x $d/$t ]; then ln -sfv $d/$t /usr/bin/$t-qt6; fi

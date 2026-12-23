@@ -28,6 +28,10 @@ spec.loader.exec_module(qt)
 
 DEFAULT = ["org.gnome.Nautilus", "org.gnome.Epiphany", "org.gnome.Terminal", "org.gnome.Settings",
            "org.gnome.Loupe", "org.gnome.Evince", "org.gnome.FileRoller", "org.gnome.tweaks",
+           "connectos-browser", "vlc", "org.gnome.TextEditor", "org.gnome.SystemMonitor", "org.gnome.Calculator",
+           "org.gnome.clocks", "org.gnome.Weather", "org.gnome.Maps", "org.gnome.Showtime", "org.gnome.Snapshot",
+           "org.gnome.baobab", "org.gnome.DiskUtility", "org.gnome.Logs", "org.gnome.seahorse.Application",
+           "org.gnome.SimpleScan", "gucharmap",
            "dock:Files", "dock:Web", "dock:Terminal", "dock:Settings", "dock:Apps"]
 # Where the icons of the untouched dock are on a 1280x800 screen.
 DOCK = {"Files": 550, "Web": 598, "Terminal": 646, "Settings": 694, "Apps": 736}
