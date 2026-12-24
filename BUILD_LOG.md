@@ -26,6 +26,19 @@ What failed on the way, and the fix:
 
 Wallpapers no longer have glass panels, only the ribbons.
 
+## Applications for Beta 2, finished 2026-12-24
+
+45 more packages, from nano to Qt 6, VLC and the browser (`build/gnome-apps`).
+
+| problem | cause | fix |
+|---|---|---|
+| gtkmm and git would not install | the book moves manuals that are not built | those lines are left out |
+| VLC had no window | its build did not find Qt's `qmake6` and left the interface out silently | a link to it, and the recipe now fails if the plugin is missing |
+| image too large for GitHub | debugging data | removed from the image (`scripts/lib/strip-root.sh`) |
+| blank and leftover pieces in the browser | with QEMU's accelerated graphics, the browser's partial clears wiped neighbouring areas | `gfx.webrender.scissored-cache-clears.enabled` is off |
+| square corners behind the dock | GNOME Shell only blurs rectangles | a patch that rounds the blurred area |
+| no Documents or Pictures folder | the service that creates them was not enabled | enabled for every user |
+
 ## Rebuilding
 
 ```sh

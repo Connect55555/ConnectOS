@@ -1,6 +1,6 @@
 # ConnectOS project status
 
-Version 0.1.0 "Aurora", in development. Last updated 2026-12-23.
+Version 0.1.0 "Aurora", in development. Last updated 2026-12-24.
 
 What was tested, and how, is in [TEST_RESULTS.md](TEST_RESULTS.md). What went
 wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
@@ -8,7 +8,7 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | part | state |
 |---|---|
 | Core system (LFS 13.1, systemd) | built and tested in QEMU |
-| GNOME edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta) |
+| GNOME edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta 2](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.2) |
 | KDE Plasma edition | recipes generated, **not built** |
 | ConnectOS Glass and branding | in use on GNOME, written for KDE but not yet run there |
 | `cpkg` package manager | rewritten and tested ([CPKG.md](documentation/CPKG.md)) |
@@ -22,23 +22,23 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 
 | wanted | GNOME edition | KDE edition |
 |---|---|---|
-| Firefox, as the default browser | missing. GNOME Web is there for now | not built |
-| VLC | missing | not built |
-| nano | missing. vim is there | not built |
+| Firefox, as the default browser | **ConnectOS Browser**: Firefox 153.2 ESR built here without Mozilla's name and logo. GNOME Web is there too | not built |
+| VLC | VLC 3.0.23. It opens; playing files is not tested yet | not built |
+| nano | nano 9.2 | not built |
 | File manager | Files (Nautilus) | not built |
-| Text editor | missing. GNOME Text Editor has no recipe in the BLFS book | not built |
+| Text editor | GNOME Text Editor | not built |
 | Terminal | GNOME Terminal | not built |
-| Screenshot tool | part of GNOME Shell (Print key), not tested yet | not built |
+| Screenshot tool | part of GNOME Shell (Print key) | not built |
 | Archive manager | File Roller | not built |
-| System monitor | missing | not built |
+| System monitor | System Monitor | not built |
 | ConnectOS Software Installer and Updater | not written | not written |
 
-Recipes for nano, GNOME Text Editor, System Monitor, VLC and about ten more
-GNOME applications are written (`build/gnome-apps`) and being built. They are
-not in the published beta.
+Also in the GNOME edition: Calculator, Clocks, Weather, Maps, Video Player,
+Camera, Document Scanner, Disks, Disk Usage, Logs, Passwords and Keys, and
+Character Map.
 
-Firefox waits for a decision: a copy built by ConnectOS may not be distributed
-with Mozilla's name and logo without its permission.
+A copy of Firefox built by ConnectOS may not be distributed with Mozilla's name
+and logo without its permission, so the browser has its own.
 
 ## Known limits
 
@@ -50,12 +50,15 @@ with Mozilla's name and logo without its permission.
 * The package list expires on purpose and has to be signed again regularly
   ([SECURITY.md](documentation/SECURITY.md)).
 * RealtimeKit is not included, so PipeWire runs at normal priority.
+* The browser has no Google keys: no Safe Browsing warnings and no location.
+  `connectos-browser --version` still prints the upstream name.
+* The image is close to GitHub's 2 GiB limit for one file. It still contains
+  Node.js, which only the browser build needed.
 
 ## Next
 
 1. Fill the package repository, starting with nano.
-2. Firefox, VLC, a text editor and a system monitor in the GNOME edition.
-3. The graphical software installer on top of `cpkg --json`.
-4. System updates and the updater window.
-5. The KDE Plasma edition.
-6. The disk installer (Calamares).
+2. The graphical software installer on top of `cpkg --json`.
+3. System updates and the updater window.
+4. The KDE Plasma edition.
+5. The disk installer (Calamares).

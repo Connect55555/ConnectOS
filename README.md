@@ -31,8 +31,8 @@ the LFS book.
 
 ## Status
 
-Public beta. The core system and the GNOME edition are built, and GNOME
-boots to its desktop in QEMU. The KDE Plasma edition, the disk installer, the
+Public beta: [ConnectOS 0.1.0 Aurora Beta 2](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.2). The GNOME edition
+boots to its desktop in QEMU, with a browser, VLC and the everyday programs. The KDE Plasma edition, the disk installer, the
 graphical software installer and system updates do not exist yet.
 **[PROJECT_STATUS.md](PROJECT_STATUS.md) says exactly what works and what does
 not.**
