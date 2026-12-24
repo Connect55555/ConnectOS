@@ -72,6 +72,9 @@ if [ -f "$PROJECT/config/$ED/live-session.sh" ]; then
   rm -f "$STAGE/tmp/live-session.sh"
 fi
 
+info "[$NAME] removing debugging data"
+bash "$PROJECT/scripts/lib/strip-root.sh" "$STAGE"
+
 info "[$NAME] squashfs (zstd)"
 # CONNECTOS_ISO_LEVEL=3 makes a larger image much faster, for test runs.
 mksquashfs "$STAGE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "${CONNECTOS_ISO_LEVEL:-19}" -b 1M \
@@ -175,6 +178,11 @@ xorriso -as mkisofs \
 
 info "[$NAME] verifying"
 bash "$PROJECT/tests/verify-iso.sh" "$ISO" "$LABEL"
+
+# GitHub Releases takes files below 2 GiB.
+if [ "$(stat -c %s "$ISO")" -ge 2147483648 ]; then
+  warn "$NAME.iso is $(du -h "$ISO" | cut -f1): too large for a GitHub release (limit 2 GiB)"
+fi
 
 mkdir -p "$OUT_WIN"
 cp "$ISO" "$OUT_WIN/$NAME.iso"
