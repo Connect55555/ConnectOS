@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -10,8 +11,8 @@ import {Dock} from './dock.js';
 
 // Blur radius and dimming per mode. Kept in sync with branding/glass/tokens.json
 // (modes.*.blur_radius_px); 0 disables the blur effect entirely (Solid).
-// The blurred area is a rectangle: dimming it would show square corners behind
-// the rounded surfaces.
+// The blurred area follows the rounded corners of the surface it belongs to
+// (config/gnome/patches/gnome-shell-rounded-blur.patch).
 const MODES = {
     clear:   {radius: 28, brightness: 1.0},
     frosted: {radius: 56, brightness: 1.0},
@@ -102,22 +103,42 @@ export default class ConnectOSGlass extends Extension {
             mode: Shell.BlurMode.BACKGROUND,
         });
         actor.add_effect_with_name('connectos-glass-blur', effect);
-        this._blurred.push({actor, effect});
+        const entry = {actor, effect, styleId: 0};
+        if (actor instanceof St.Widget) {
+            const follow = () => {
+                if (!actor.get_stage())
+                    return;
+                const node = actor.get_theme_node();
+                const top = node.get_border_radius(St.Corner.TOPLEFT);
+                const bottom = node.get_border_radius(St.Corner.BOTTOMLEFT);
+                effect.corner_radius = bottom;
+                effect.square_top = top === 0;
+            };
+            entry.styleId = actor.connect('style-changed', follow);
+            follow();
+        }
+        this._blurred.push(entry);
     }
 
     _unblur(actor) {
         this._blurred = this._blurred.filter(b => {
             if (b.actor !== actor)
                 return true;
-            b.actor.remove_effect(b.effect);
+            this._remove(b);
             return false;
         });
+    }
+
+    _remove(b) {
+        if (b.styleId)
+            b.actor.disconnect(b.styleId);
+        b.actor.remove_effect(b.effect);
     }
 
     _clearBlur() {
         for (const b of this._blurred) {
             try {
-                b.actor.remove_effect(b.effect);
+                this._remove(b);
             } catch (e) {
                 // actor already destroyed
             }

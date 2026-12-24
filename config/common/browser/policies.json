@@ -2,6 +2,11 @@
   "policies": {
     "DisableTelemetry": true,
     "DisableFirefoxStudies": true,
-    "DontCheckDefaultBrowser": true
+    "DontCheckDefaultBrowser": true,
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredStories": false,
+      "SponsoredPocket": false
+    }
   }
 }

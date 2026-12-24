@@ -4,8 +4,12 @@
 # TARBALL=gnome-shell-50.4.tar.xz
 # SOURCE=https://download.gnome.org/sources/gnome-shell/50/gnome-shell-50.4.tar.xz
 # MD5=4ab5141867b8639e793aa66fb38dc066 gnome-shell-50.4.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/gnome-shell.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
+
+# As in the book, plus rounded corners for the blur behind the glass surfaces.
+patch -Np1 -i /connectos-build/config/gnome/patches/gnome-shell-rounded-blur.patch
 
 sed -e '/(ICalProperty/s/ICalProperty/const &/' \
     -i src/calendar-server/gnome-shell-calendar-server.c
@@ -21,7 +25,7 @@ ninja
 
 if connectos_run_tests; then
 ( set +e
-meson configure -D tests=true &&
+meson configure -D tests=true
 ninja test
 ) || connectos_warn "test step reported failures (see log)"
 fi

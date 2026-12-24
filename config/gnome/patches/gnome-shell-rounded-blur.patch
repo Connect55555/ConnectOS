@@ -1,0 +1,152 @@
+ConnectOS: Shell.BlurEffect blurs a rectangle, which shows square corners behind
+rounded glass surfaces. Add two properties, corner-radius and square-top, that
+trim the blurred area. Both are off by default, so nothing else changes.
+
+--- a/src/shell-blur-effect.c	2026-08-03 00:23:45.000000000 +0700
++++ b/src/shell-blur-effect.c	2026-12-24 17:09:21.361922113 +0700
+@@ -45,10 +45,20 @@
+  */
+ 
+ static const gchar *brightness_glsl_declarations =
+-"uniform float brightness;                                                 \n";
++"uniform float brightness;                                                 \n"
++"uniform vec2 corner_area;                                                 \n"
++"uniform float corner_radius;                                              \n"
++"uniform float corner_top;                                                 \n";
+ 
+ static const gchar *brightness_glsl =
+-"  cogl_color_out.rgb *= brightness;                                       \n";
++"  cogl_color_out.rgb *= brightness;                                       \n"
++"  if (corner_radius > 0.0)                                                \n"
++"    {                                                                     \n"
++"      vec2 pos = (cogl_tex_coord0_in.st - vec2 (0.5)) * corner_area;      \n"
++"      vec2 q = abs (pos) - corner_area * 0.5 + vec2 (corner_radius);      \n"
++"      if (q.x > 0.0 && q.y > 0.0 && (pos.y > 0.0 || corner_top > 0.5))    \n"
++"        cogl_color_out *= clamp (corner_radius - length (q) + 0.5, 0.0, 1.0); \n"
++"    }                                                                     \n";
+ 
+ #define MIN_DOWNSCALE_SIZE 256.f
+ #define MAX_RADIUS 12.f
+@@ -82,11 +92,16 @@
+   FramebufferData background_fb;
+   FramebufferData brightness_fb;
+   int brightness_uniform;
++  int corner_area_uniform;
++  int corner_radius_uniform;
++  int corner_top_uniform;
+ 
+   ShellBlurMode mode;
+   float downscale_factor;
+   float brightness;
+   int radius;
++  float corner_radius;
++  gboolean square_top;
+ };
+ 
+ G_DEFINE_TYPE (ShellBlurEffect, shell_blur_effect, CLUTTER_TYPE_EFFECT)
+@@ -96,6 +111,8 @@
+   PROP_RADIUS,
+   PROP_BRIGHTNESS,
+   PROP_MODE,
++  PROP_CORNER_RADIUS,
++  PROP_SQUARE_TOP,
+   N_PROPS
+ };
+ 
+@@ -169,6 +186,23 @@
+                                     self->brightness_uniform,
+                                     self->brightness);
+     }
++
++  if (self->corner_radius_uniform > -1)
++    {
++      float area[2] = { 0.f, 0.f };
++
++      clutter_actor_get_size (self->actor, &area[0], &area[1]);
++      cogl_pipeline_set_uniform_float (self->brightness_fb.pipeline,
++                                       self->corner_area_uniform,
++                                       2, 1, area);
++      cogl_pipeline_set_uniform_1f (self->brightness_fb.pipeline,
++                                    self->corner_radius_uniform,
++                                    MIN (self->corner_radius,
++                                         MIN (area[0], area[1]) / 2.f));
++      cogl_pipeline_set_uniform_1f (self->brightness_fb.pipeline,
++                                    self->corner_top_uniform,
++                                    self->square_top ? 0.f : 1.f);
++    }
+ }
+ 
+ static void
+@@ -739,6 +773,14 @@
+       g_value_set_enum (value, self->mode);
+       break;
+ 
++    case PROP_CORNER_RADIUS:
++      g_value_set_float (value, self->corner_radius);
++      break;
++
++    case PROP_SQUARE_TOP:
++      g_value_set_boolean (value, self->square_top);
++      break;
++
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+     }
+@@ -766,6 +808,26 @@
+       shell_blur_effect_set_mode (self, g_value_get_enum (value));
+       break;
+ 
++    case PROP_CORNER_RADIUS:
++      if (self->corner_radius == g_value_get_float (value))
++        break;
++      self->corner_radius = g_value_get_float (value);
++      self->cache_flags &= ~BLUR_APPLIED;
++      if (self->actor)
++        clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
++      g_object_notify_by_pspec (object, pspec);
++      break;
++
++    case PROP_SQUARE_TOP:
++      if (self->square_top == g_value_get_boolean (value))
++        break;
++      self->square_top = g_value_get_boolean (value);
++      self->cache_flags &= ~BLUR_APPLIED;
++      if (self->actor)
++        clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
++      g_object_notify_by_pspec (object, pspec);
++      break;
++
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+     }
+@@ -802,6 +864,17 @@
+                        SHELL_BLUR_MODE_ACTOR,
+                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
+ 
++  /* ConnectOS: trim the blurred area to rounded corners */
++  properties[PROP_CORNER_RADIUS] =
++    g_param_spec_float ("corner-radius", NULL, NULL,
++                        0.f, G_MAXFLOAT, 0.f,
++                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
++
++  properties[PROP_SQUARE_TOP] =
++    g_param_spec_boolean ("square-top", NULL, NULL,
++                          FALSE,
++                          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
++
+   g_object_class_install_properties (object_class, N_PROPS, properties);
+ }
+ 
+@@ -817,6 +890,12 @@
+   self->brightness_fb.pipeline = create_brightness_pipeline ();
+   self->brightness_uniform =
+     cogl_pipeline_get_uniform_location (self->brightness_fb.pipeline, "brightness");
++  self->corner_area_uniform =
++    cogl_pipeline_get_uniform_location (self->brightness_fb.pipeline, "corner_area");
++  self->corner_radius_uniform =
++    cogl_pipeline_get_uniform_location (self->brightness_fb.pipeline, "corner_radius");
++  self->corner_top_uniform =
++    cogl_pipeline_get_uniform_location (self->brightness_fb.pipeline, "corner_top");
+ }
+ 
+ ShellBlurEffect *

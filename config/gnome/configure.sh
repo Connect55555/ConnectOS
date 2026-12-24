@@ -32,6 +32,7 @@ sed -n 's/^[^#=]*=//p' "$HERE/mimeapps.list" | sort -u | while read -r app; do
   [ -f "$ROOT/usr/share/applications/$app" ] || { echo "configure: default program $app is not installed" >&2; exit 1; }
 done
 install -Dm644 "$HERE/../common/browser/policies.json" "$ROOT/usr/lib/connectos-browser/distribution/policies.json"
+install -Dm644 "$HERE/../common/browser/connectos.js" "$ROOT/usr/lib/connectos-browser/browser/defaults/preferences/connectos.js"
 
 # NetworkManager runs the network; the common OS used systemd-networkd.
 chroot "$ROOT" systemctl disable systemd-networkd.service systemd-networkd.socket \
@@ -39,6 +40,8 @@ chroot "$ROOT" systemctl disable systemd-networkd.service systemd-networkd.socke
   systemd-networkd-resolve-hook.socket systemd-networkd-wait-online.service
 rm -f "$ROOT/etc/systemd/network/80-connectos-wired.network"
 chroot "$ROOT" systemctl enable NetworkManager.service gdm.service
+# Documents, Pictures, Music and the other folders in every home.
+chroot "$ROOT" systemctl --global enable xdg-user-dirs.service
 
 # Demos and test programs of the libraries stay installed, but out of the menu.
 for app in org.gnome.Adwaita1.Demo org.gtk.Demo4 org.gtk.gtk4.NodeEditor org.gtk.PrintEditor4 \
