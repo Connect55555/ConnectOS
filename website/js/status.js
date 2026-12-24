@@ -9,7 +9,7 @@
  *   "planned"     not started
  */
 window.CONNECTOS_STATUS = {
-  updated: "2026-12-23",
+  updated: "2026-12-24",
   version: "0.1.0",
   codename: "Aurora",
   phase: "Beta: the GNOME edition boots to its desktop in QEMU; the KDE edition isn't built yet",
@@ -34,7 +34,7 @@ window.CONNECTOS_STATUS = {
     { name: "KDE Plasma edition", state: "planned",
       detail: "Recipes generated from Beyond Linux From Scratch (352 packages, sharing the desktop foundation with GNOME). Not built yet; follows the GNOME edition." },
     { name: "GNOME edition", state: "done",
-      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. The next image gets more applications: a text editor, system monitor, calculator, clocks, video player, VLC and others are being built now. They are not in the beta." },
+      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. Beta 2 adds ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. All 24 programs tested open a window." },
     { name: "Graphical installer", state: "planned",
       detail: "Calamares with ConnectOS branding (branding written, installer not built yet)." },
     { name: "Package manager (cpkg)", state: "done",
@@ -42,7 +42,7 @@ window.CONNECTOS_STATUS = {
     { name: "Software installer and system updates", state: "planned",
       detail: "A graphical software installer on top of cpkg, and signed system updates from the ConnectOS-Update repository. The design is written, not the programs." },
     { name: "Public release", state: "planned",
-      detail: "The first beta of the GNOME edition is on GitHub Releases. A stable release needs a disk installer and tests on real computers." }
+      detail: "Aurora Beta 2 of the GNOME edition is on GitHub Releases. A stable release needs a disk installer and tests on real computers." }
   ],
 
   /* Set "available: true" and fill in url/size/sha256 only when the ISO
