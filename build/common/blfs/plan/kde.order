@@ -32,6 +32,7 @@ qcoro	qcoro-0.13.0	https://github.com/danvratil/qcoro/archive/v0.13.0/qcoro-0.13
 qtkeychain	qtkeychain-0.16.0	https://github.com/frankosterfeld/qtkeychain/archive/0.16.0/qtkeychain-0.16.0.tar.gz
 utfcpp	utfcpp-4.1.1	https://github.com/nemtrif/utfcpp/archive/v4.1.1/utfcpp-4.1.1.tar.gz
 taglib	Taglib-2.3.1	https://taglib.org/releases/taglib-2.3.1.tar.gz
+leptonica	leptonica-1.87.0	https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz
 tesseract	tesseract-5.5.3	https://github.com/tesseract-ocr/tesseract/archive/5.5.3/tesseract-5.5.3.tar.gz
 xdotool	xdotool-4.20260303.1	https://github.com/jordansissel/xdotool/archive/v4.20260303.1/xdotool-4.20260303.1.tar.gz
 lm_sensors	lm-sensors-3-6-2	https://github.com/hramrach/lm-sensors/archive/V3-6-2/lm-sensors-3-6-2.tar.gz

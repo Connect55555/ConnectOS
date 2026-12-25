@@ -105,6 +105,7 @@ EXTRA_EDGES = {
     ("NetworkManager", "polkit"): "listed as run time, but its build looks for polkit too",
     ("accountsservice", "json-c"): "required by its meson.build; missing from the book's list",
     ("glycin", "gdk-pixbuf"):"its SVG loader links to gdk-pixbuf",
+    ("tesseract", "leptonica"): "required by its configure; missing from the book's list",
     ("xdotool", "xkeyboard-config"): "keyboard layouts, for every desktop: keeps them in the shared foundation",
     ("libcanberra", "gtk3"): "gdm needs libcanberra built after gtk3 (its GTK module)",
 }

@@ -6,12 +6,12 @@ in dependency order. Source: BLFS 13.1-systemd.
 | layer | packages |
 |---|---|
 | foundation | 263 |
-| kde | 65 |
+| kde | 66 |
 | gnome | 70 |
 | kde-apps | 15 |
 | gnome-apps | 40 |
 
-KDE edition total: 327 packages; GNOME edition total: 333 packages.
+KDE edition total: 328 packages; GNOME edition total: 333 packages.
 
 Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g, wpa_supplicant
 
@@ -32,23 +32,23 @@ Target or dependency ids not found in the book (fix the target list):
 - `polkit-agent`
 
 Dependency cycles in kde (broken at a recommended edge):
-- make-ca -> p11-kit -> make-ca
-- gcr -> libsecret -> gnome-keyring -> gcr
-- graphviz -> gegl -> graphviz
-- glib2 -> desktop-file-utils -> glib2
 - glib2 -> shared-mime-info -> glib2
+- mesa -> vulkan-loader -> mesa
 - gtk3 -> adwaita-icon-theme -> gtk3
 - xorg7-lib -> dbus -> xorg7-lib
+- make-ca -> p11-kit -> make-ca
 - mesa -> libva -> mesa
-- mesa -> vulkan-loader -> mesa
+- glib2 -> desktop-file-utils -> glib2
+- graphviz -> gegl -> graphviz
+- gcr -> libsecret -> gnome-keyring -> gcr
 
 Dependency cycles in gnome (broken at a recommended edge):
-- make-ca -> p11-kit -> make-ca
-- gcr -> libsecret -> gnome-keyring -> gcr
-- graphviz -> gegl -> graphviz
-- glib2 -> desktop-file-utils -> glib2
 - glib2 -> shared-mime-info -> glib2
+- mesa -> vulkan-loader -> mesa
 - gtk3 -> adwaita-icon-theme -> gtk3
 - xorg7-lib -> dbus -> xorg7-lib
+- make-ca -> p11-kit -> make-ca
 - mesa -> libva -> mesa
-- mesa -> vulkan-loader -> mesa
+- glib2 -> desktop-file-utils -> glib2
+- graphviz -> gegl -> graphviz
+- gcr -> libsecret -> gnome-keyring -> gcr
