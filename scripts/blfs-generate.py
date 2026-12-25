@@ -39,6 +39,7 @@ LAYER_DIRS = {
     "foundation": "build/common/blfs/foundation",
     "gnome": "build/gnome",
     "gnome-apps": "build/gnome-apps",
+    "kde-apps": "build/kde-apps",
     "kde": "build/kde",
 }
 
@@ -64,7 +65,6 @@ SUBST = {
             ("groupadd -g 21 gdm", "getent group gdm >/dev/null || groupadd -g 21 gdm", "can be run again"),
             ("ln -s /dev/null", "ln -sf /dev/null", "can be run again")],
     "cracklib": [("$(hostname)", "connectos", "the build computer's name does not belong in the image")],
-    # TODO(kde): build poppler again after qt6, for Okular's Qt bindings.
     "poppler": [("-D ENABLE_QT5=OFF             \\",
                  "-D ENABLE_QT5=OFF             \\\n"
                  "      $([ -d /usr/lib/cmake/Qt6Core ] || echo -D ENABLE_QT6=OFF) \\",

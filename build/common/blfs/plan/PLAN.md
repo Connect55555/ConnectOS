@@ -6,11 +6,12 @@ in dependency order. Source: BLFS 13.1-systemd.
 | layer | packages |
 |---|---|
 | foundation | 263 |
-| kde | 93 |
+| kde | 65 |
 | gnome | 70 |
+| kde-apps | 15 |
 | gnome-apps | 40 |
 
-KDE edition total: 356 packages; GNOME edition total: 333 packages.
+KDE edition total: 327 packages; GNOME edition total: 333 packages.
 
 Common targets: mesa, xwayland, pipewire, wireplumber, NetworkManager, network-manager-applet, polkit, accountsservice, upower, udisks2, bluez, cups, fontconfig, libinput, power-profiles-daemon, xdg-desktop-portal, ffmpeg, gstreamer10, gst10-plugins-good, sudo, efibootmgr, dosfstools, parted, cryptsetup, lvm2, btrfs-progs, ntfs-3g, wpa_supplicant
 
@@ -18,11 +19,12 @@ kde targets: plasma-build, sddm, kf6-frameworks, konsole, dolphin, kate, okular,
 
 gnome targets: gnome-shell, gdm, gnome-session, gnome-control-center, nautilus, epiphany, gnome-tweaks, loupe, evince, file-roller, gnome-shell-extensions, xdg-desktop-portal-gnome, adwaita-icon-theme, gnome-terminal, bolt
 
+kde applications: nano, xdg-user-dirs, git, libadwaita1, gtkmm4
+
 gnome applications: nano, xdg-user-dirs, gnome-system-monitor, gnome-calculator, baobab, gnome-logs, gnome-disk-utility, gucharmap, gnome-weather, gnome-maps, snapshot, gst-plugins-rs, gst10-libav, showtime, seahorse, simple-scan, vlc, firefox
 
 Not in BLFS, provided by ConnectOS recipes:
 - foundation: Adwaita fonts (done), Inter font (done), JetBrains Mono font (done), Noto fonts, linux-firmware, Plymouth, Flatpak, Calamares installer
-- kde: Spectacle, xdg-desktop-portal-kde
 - gnome: GNOME Text Editor
 
 Target or dependency ids not found in the book (fix the target list):
@@ -30,23 +32,23 @@ Target or dependency ids not found in the book (fix the target list):
 - `polkit-agent`
 
 Dependency cycles in kde (broken at a recommended edge):
-- gcr -> libsecret -> gnome-keyring -> gcr
 - make-ca -> p11-kit -> make-ca
-- mesa -> libva -> mesa
-- glib2 -> shared-mime-info -> glib2
+- gcr -> libsecret -> gnome-keyring -> gcr
+- graphviz -> gegl -> graphviz
 - glib2 -> desktop-file-utils -> glib2
+- glib2 -> shared-mime-info -> glib2
 - gtk3 -> adwaita-icon-theme -> gtk3
 - xorg7-lib -> dbus -> xorg7-lib
+- mesa -> libva -> mesa
 - mesa -> vulkan-loader -> mesa
-- graphviz -> gegl -> graphviz
 
 Dependency cycles in gnome (broken at a recommended edge):
-- gcr -> libsecret -> gnome-keyring -> gcr
 - make-ca -> p11-kit -> make-ca
-- mesa -> libva -> mesa
-- glib2 -> shared-mime-info -> glib2
+- gcr -> libsecret -> gnome-keyring -> gcr
+- graphviz -> gegl -> graphviz
 - glib2 -> desktop-file-utils -> glib2
+- glib2 -> shared-mime-info -> glib2
 - gtk3 -> adwaita-icon-theme -> gtk3
 - xorg7-lib -> dbus -> xorg7-lib
+- mesa -> libva -> mesa
 - mesa -> vulkan-loader -> mesa
-- graphviz -> gegl -> graphviz

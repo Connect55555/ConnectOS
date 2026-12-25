@@ -39,6 +39,9 @@ EDITION_TARGETS = {
 # Applications on top of a finished edition, in the order they are built. A
 # layer of their own, so that adding one never renumbers or rebuilds the desktop.
 APP_TARGETS = {
+    "kde": ["nano", "xdg-user-dirs", "git",
+            "libadwaita1",          # the Software app
+            "gtkmm4"],              # Transmission, from the package repository
     "gnome": ["nano", "xdg-user-dirs", "gnome-system-monitor", "gnome-calculator", "baobab",
               "gnome-logs", "gnome-disk-utility", "gucharmap", "gnome-weather", "gnome-maps",
               "snapshot", "gst-plugins-rs", "gst10-libav", "showtime", "seahorse", "simple-scan",
@@ -49,7 +52,6 @@ APP_TARGETS = {
 EXTRAS = {
     "foundation": ["Adwaita fonts (done)", "Inter font (done)", "JetBrains Mono font (done)",
                    "Noto fonts", "linux-firmware", "Plymouth", "Flatpak", "Calamares installer"],
-    "kde": ["Spectacle", "xdg-desktop-portal-kde"],
     "gnome": ["GNOME Text Editor"],
 }
 
@@ -68,6 +70,27 @@ SKIP_EDGES = {
     ("libnotify", "xfce4-notifyd"): "run-time alternative; GNOME Shell and Plasma show notifications",
     ("libnotify", "lxqt-notificationd"): "run-time alternative; GNOME Shell and Plasma show notifications",
     ("poppler", "qt6"): "Qt bindings are only used by KDE's Okular; built in the KDE layer",
+    ("kf6-frameworks", "kf6-intro"): "sets up /opt/kf6; ConnectOS installs KDE in /usr",
+    ("kf6-frameworks", "oxygen-icons"): "a second, older icon set; Breeze is the one in use",
+    ("plasma-build", "oxygen-icons"): "a second, older icon set; Breeze is the one in use",
+    ("kf6-frameworks", "wget"): "the recipes get their sources before the build",
+    ("kf6-frameworks", "doxygen"): "documentation for programmers is not built",
+    ("kf6-frameworks", "doxypypy"): "documentation for programmers is not built",
+    ("kf6-frameworks", "doxyqml"): "documentation for programmers is not built",
+    ("kf6-frameworks", "requests"): "only for kapidox, which writes documentation",
+    ("kdsoap-ws-discovery-client", "doxygen"): "documentation for programmers is not built",
+    ("libproxy", "gi-docgen"): "documentation for programmers is not built",
+    ("plasma-build", "xorg-evdev-driver"): "for the X11 session; ConnectOS uses Wayland",
+    ("plasma-build", "xorg-wacom-driver"): "for the X11 session; ConnectOS uses Wayland",
+    ("plasma-build", "libpcap"): "only for per-program network figures; also in the package repository",
+    ("plasma-build", "psutil"): "only for DrKonqi",
+    ("plasma-build", "pygdbmi"): "only for DrKonqi",
+    ("plasma-build", "sentry-sdk"): "only for DrKonqi, which sends crash reports to KDE",
+    ("plasma-build", "urllib3"): "only for DrKonqi",
+    ("opencv", "xine-lib"): "Spectacle uses OpenCV for pictures, not for video",
+    ("ark", "seven-zip"): "Ark uses 7-Zip once it is installed from the package repository",
+    ("ark", "unrar"): "not free software; 7-Zip reads RAR files",
+    ("ark", "zip"): "Ark handles ZIP files itself (libzip or libarchive)",
 }
 
 
@@ -82,6 +105,7 @@ EXTRA_EDGES = {
     ("NetworkManager", "polkit"): "listed as run time, but its build looks for polkit too",
     ("accountsservice", "json-c"): "required by its meson.build; missing from the book's list",
     ("glycin", "gdk-pixbuf"):"its SVG loader links to gdk-pixbuf",
+    ("xdotool", "xkeyboard-config"): "keyboard layouts, for every desktop: keeps them in the shared foundation",
     ("libcanberra", "gtk3"): "gdm needs libcanberra built after gtk3 (its GTK module)",
 }
 
@@ -104,6 +128,13 @@ AFTER_EDGES = {
 REBUILDS = {
     # gdk-pixbuf without glycin -> librsvg -> glycin -> gdk-pixbuf with glycin
     "glycin": ["gdk-pixbuf"],
+}
+
+
+# Foundation packages that one edition builds again, right after the package given:
+# with it, they can do more.
+EDITION_REBUILDS = {
+    "kde": {"qt6": ["poppler"]},    # Qt bindings for Okular
 }
 
 
@@ -188,6 +219,10 @@ def main():
         full, c = closure(COMMON_TARGETS + EDITION_TARGETS[ed] + tg, secs, missing)
         cyc[ed] += [x for x in c if x not in cyc[ed]]
         files[f"{ed}-apps"] = [s for s in full if s not in set(orders[ed])]
+    for ed, again in EDITION_REBUILDS.items():
+        for sid, extra in again.items():
+            i = files[ed].index(sid) + 1
+            files[ed][i:i] = extra
     for name, ids in files.items():
         with open(os.path.join(out, f"{name}.order"), "w", newline="\n") as f:
             for sid in ids:
