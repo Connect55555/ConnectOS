@@ -1,0 +1,21 @@
+# ConnectOS KDE edition: which program opens what, until the user chooses.
+[Default Applications]
+text/html=connectos-browser.desktop
+application/xhtml+xml=connectos-browser.desktop
+x-scheme-handler/http=connectos-browser.desktop
+x-scheme-handler/https=connectos-browser.desktop
+text/plain=org.kde.kate.desktop
+inode/directory=org.kde.dolphin.desktop
+application/pdf=org.kde.okular.desktop
+image/png=org.kde.gwenview.desktop
+image/jpeg=org.kde.gwenview.desktop
+image/webp=org.kde.gwenview.desktop
+image/svg+xml=org.kde.gwenview.desktop
+video/mp4=vlc.desktop
+video/webm=vlc.desktop
+video/x-matroska=vlc.desktop
+audio/mpeg=vlc.desktop
+audio/flac=vlc.desktop
+audio/ogg=vlc.desktop
+application/zip=org.kde.ark.desktop
+application/x-compressed-tar=org.kde.ark.desktop

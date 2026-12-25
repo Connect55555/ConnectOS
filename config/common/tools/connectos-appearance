@@ -68,7 +68,6 @@ def apply(mode, modes):
         kw = kde_tool("kwriteconfig")
         on = "true" if v["kwin_blur_strength"] > 0 else "false"
         run(kw, "--file", "kwinrc", "--group", "Plugins", "--key", "blurEnabled", on)
-        run(kw, "--file", "kwinrc", "--group", "Plugins", "--key", "contrastEnabled", on)
         run(kw, "--file", "kwinrc", "--group", "Effect-blur", "--key", "BlurStrength",
             str(max(1, v["kwin_blur_strength"])))
         run(kw, "--file", "kwinrc", "--group", "Effect-blur", "--key", "NoiseStrength",

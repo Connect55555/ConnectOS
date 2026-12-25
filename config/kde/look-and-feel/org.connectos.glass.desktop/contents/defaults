@@ -11,8 +11,8 @@ Theme=breeze-dark
 name=ConnectOS-Glass-Frosted
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.kwin.aurorae
-theme=__aurorae__svg__ConnectOS-Glass
+library=org.kde.kwin.aurorae.v2
+theme=__aurorae__svg__ConnectOS-Glass-Dark
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

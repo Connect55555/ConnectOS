@@ -26,22 +26,7 @@ sed -n "s/^favorite-apps=//p" "$HERE/glib-2.0/schemas/90_connectos.gschema.overr
   [ -f "$ROOT/usr/share/applications/$app" ] || { echo "configure: favourite $app is not installed" >&2; exit 1; }
 done
 
-# Which program opens what. Every program named must be installed.
-install -Dm644 "$HERE/mimeapps.list" "$ROOT/etc/xdg/mimeapps.list"
-sed -n 's/^[^#=]*=//p' "$HERE/mimeapps.list" | sort -u | while read -r app; do
-  [ -f "$ROOT/usr/share/applications/$app" ] || { echo "configure: default program $app is not installed" >&2; exit 1; }
-done
-install -Dm644 "$HERE/../common/browser/policies.json" "$ROOT/usr/lib/connectos-browser/distribution/policies.json"
-install -Dm644 "$HERE/../common/browser/connectos.js" "$ROOT/usr/lib/connectos-browser/browser/defaults/preferences/connectos.js"
-
-# NetworkManager runs the network; the common OS used systemd-networkd.
-chroot "$ROOT" systemctl disable systemd-networkd.service systemd-networkd.socket \
-  systemd-networkd-varlink.socket systemd-networkd-varlink-metrics.socket \
-  systemd-networkd-resolve-hook.socket systemd-networkd-wait-online.service
-rm -f "$ROOT/etc/systemd/network/80-connectos-wired.network"
-chroot "$ROOT" systemctl enable NetworkManager.service gdm.service
-# Documents, Pictures, Music and the other folders in every home.
-chroot "$ROOT" systemctl --global enable xdg-user-dirs.service
+chroot "$ROOT" systemctl enable gdm.service
 
 # Demos and test programs of the libraries stay installed, but out of the menu.
 for app in org.gnome.Adwaita1.Demo org.gtk.Demo4 org.gtk.gtk4.NodeEditor org.gtk.PrintEditor4 \
@@ -51,12 +36,4 @@ for app in org.gnome.Adwaita1.Demo org.gtk.Demo4 org.gtk.gtk4.NodeEditor org.gtk
   chroot "$ROOT" desktop-file-edit --set-key=NoDisplay --set-value=true "/usr/share/applications/$app.desktop"
 done
 
-# Caches for files that the branding step added.
-chroot "$ROOT" gtk-update-icon-cache -qtf /usr/share/icons/hicolor
-chroot "$ROOT" update-desktop-database -q /usr/share/applications
-chroot "$ROOT" update-mime-database /usr/share/mime
-chroot "$ROOT" fc-cache -f
-for want in "Inter=Inter Variable" "sans-serif=Inter Variable" "monospace=JetBrains Mono"; do
-  got="$(chroot "$ROOT" fc-match -f '%{family[0]}' "${want%%=*}")"
-  [ "$got" = "${want#*=}" ] || { echo "configure: font ${want%%=*} is $got, not ${want#*=}" >&2; exit 1; }
-done
+bash "$HERE/../common/configure-desktop.sh" "$ROOT" "$HERE"

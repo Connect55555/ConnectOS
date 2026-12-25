@@ -71,9 +71,11 @@ chroot "$STAGE" /bin/bash -e -c '
 '
 if [ -f "$PROJECT/config/$ED/live-session.sh" ]; then
   info "[$NAME] edition live-session hook"
-  install -m 0755 "$PROJECT/config/$ED/live-session.sh" "$STAGE/tmp/live-session.sh"
-  chroot "$STAGE" /bin/bash -e /tmp/live-session.sh
-  rm -f "$STAGE/tmp/live-session.sh"
+  for hook in common "$ED"; do
+    install -m 0755 "$PROJECT/config/$hook/live-session.sh" "$STAGE/tmp/live-session.sh"
+    chroot "$STAGE" /bin/bash -e /tmp/live-session.sh
+    rm -f "$STAGE/tmp/live-session.sh"
+  done
 fi
 
 info "[$NAME] removing debugging data"

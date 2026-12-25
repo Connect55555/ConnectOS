@@ -5,7 +5,7 @@ Reads tokens.json and writes native theme files for both editions:
 
   kde/plasma/desktoptheme/ConnectOS-Glass-{Clear,Frosted,Solid}/   Plasma Svg themes
   kde/color-schemes/ConnectOSGlass{Light,Dark}.colors               KDE color schemes
-  kde/aurorae/themes/ConnectOS-Glass/                               window decoration
+  kde/aurorae/themes/ConnectOS-Glass-{Light,Dark}/                  window decoration
   kde/kwin/connectos-glass-{mode}.kwinrc                            blur settings per mode
   gnome/connectos-glass@connectos.org/stylesheet-{light,dark}.css   Shell styles per mode
   shared/glass-modes.json                                           mode table for connectos-appearance
@@ -230,7 +230,7 @@ def kde_colors(outdir, scheme):
                 f"ForegroundNeutral={kde_rgb(a['neutral'])}\nForegroundNormal={kde_rgb(fg)}\n"
                 f"ForegroundPositive={kde_rgb(a['positive'])}\nForegroundVisited={kde_rgb(a['visited'])}\n")
     s = [f"[General]\nColorScheme={name}\nName=ConnectOS Glass {scheme.capitalize()}\n"
-         "shadeSortColumn=true\nAccentColorFromWallpaper=true\n",
+         "shadeSortColumn=true\naccentColorFromWallpaper=true\n",
          "[KDE]\ncontrast=4\n",
          "[ColorEffects:Disabled]\nColor=56,56,56\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\n"
          "ContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n",
@@ -255,17 +255,24 @@ def kde_colors(outdir, scheme):
 
 
 # ------------------------------------------------------------------ Aurorae decoration
-def aurorae(outdir):
-    root = os.path.join(outdir, "kde", "aurorae", "themes", "ConnectOS-Glass")
+def aurorae(outdir, scheme):
+    """Window frame for one colour scheme: title and button colours are fixed in
+    an Aurorae theme, so light and dark each have their own."""
+    name = f"ConnectOS-Glass-{scheme.capitalize()}"
+    p = T["palette"][scheme]
+    glyph = p["text"]
+    root = os.path.join(outdir, "kde", "aurorae", "themes", name)
     os.makedirs(root, exist_ok=True)
     R = T["radius"]["window"]
     md = T["modes"][T["default_mode"]]
     title_h = 34
     # decoration.svg: 9-slice frame, active/inactive, translucent titlebar area
     # that KWin blurs (Aurorae exposes the same mask convention as Plasma).
-    act = frame_svg(R, effective_opacity("light", T["default_mode"]), md["border_opacity"]["light"],
-                    md["highlight_opacity"], prefix="decoration")
-    inact = frame_svg(R, 0.90, md["border_opacity"]["light"], 0.2, prefix="decoration-inactive",
+    act = frame_svg(R, effective_opacity(scheme, T["default_mode"]), md["border_opacity"][scheme],
+                    md["highlight_opacity"] * (1 if scheme == "light" else 0.35), prefix="decoration")
+    # Aurorae looks for the blur mask under "mask-...", without the frame's prefix.
+    act = act.replace('id="mask-decoration-', 'id="mask-')
+    inact = frame_svg(R, 0.90, md["border_opacity"][scheme], 0.1, prefix="decoration-inactive",
                       with_mask=False)
     # merge the two frames into one document
     inner_inact = inact.split("\n", 2)[2].rsplit("</svg>", 1)[0]
@@ -289,20 +296,19 @@ def aurorae(outdir):
         hover = a["negative"] if btn == "close" else a["default"]
         states = []
         for st, circ, circ_op, glyph_col, glyph_op in (
-                ("active", "#FFFFFF", 0.0, "#3A4252", 0.85),
+                ("active", "#FFFFFF", 0.0, glyph, 0.85),
                 ("hover", hover, 0.95, "#FFFFFF", 1.0),
                 ("pressed", hover, 0.75, "#FFFFFF", 1.0),
-                ("inactive", "#FFFFFF", 0.0, "#3A4252", 0.40),
-                ("deactivated", "#FFFFFF", 0.0, "#3A4252", 0.25)):
-            states.append(f'<g id="{st}"><rect width="24" height="24" style="fill:none"/>'
+                ("inactive", "#FFFFFF", 0.0, glyph, 0.40),
+                ("deactivated", "#FFFFFF", 0.0, glyph, 0.25)):
+            states.append(f'<g id="{st}-center"><rect width="24" height="24" style="fill:none"/>'
                           f'<circle cx="12" cy="12" r="10" style="fill:{circ};fill-opacity:{circ_op}"/>'
                           f'<path d="{g}" style="fill:none;stroke:{glyph_col};stroke-opacity:{glyph_op};'
                           'stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/></g>')
         with open(os.path.join(root, f"{btn}.svg"), "w", newline="\n") as f:
             f.write('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'
                     + "".join(states) + "</svg>\n")
-    p = T["palette"]["light"]
-    with open(os.path.join(root, "ConnectOS-Glassrc"), "w", newline="\n") as f:
+    with open(os.path.join(root, f"{name}rc"), "w", newline="\n") as f:
         f.write(f"""[General]
 ActiveTextColor={kde_rgb(p['text'])}
 InactiveTextColor={kde_rgb(p['text_secondary'])}
@@ -336,7 +342,7 @@ PaddingRight=0
 PaddingLeft=0
 """)
     with open(os.path.join(root, "metadata.desktop"), "w", newline="\n") as f:
-        f.write("[Desktop Entry]\nName=ConnectOS Glass\nX-KDE-PluginInfo-Name=ConnectOS-Glass\n"
+        f.write(f"[Desktop Entry]\nName=ConnectOS Glass {scheme.capitalize()}\nX-KDE-PluginInfo-Name={name}\n"
                 "X-KDE-PluginInfo-Author=ConnectOS Project\nX-KDE-PluginInfo-License=CC-BY-SA-4.0\n"
                 "X-KDE-PluginInfo-Version=1.0\nX-KDE-ServiceTypes=KWin/AuroraeTheme\n")
 
@@ -348,7 +354,7 @@ def kwin_modes(outdir):
         md = T["modes"][m]
         on = "true" if md["kwin_blur_strength"] > 0 else "false"
         with open(os.path.join(d, f"connectos-glass-{m}.kwinrc"), "w", newline="\n") as f:
-            f.write(f"[Plugins]\nblurEnabled={on}\ncontrastEnabled={on}\n\n"
+            f.write(f"[Plugins]\nblurEnabled={on}\n\n"
                     f"[Effect-blur]\nBlurStrength={max(1, md['kwin_blur_strength'])}\n"
                     f"NoiseStrength={md['kwin_noise_strength']}\n")
 
@@ -483,7 +489,8 @@ def main():
         plasma_theme(out, m)
     for s in ("light", "dark"):
         kde_colors(out, s)
-    aurorae(out)
+    for scheme in ("light", "dark"):
+        aurorae(out, scheme)
     kwin_modes(out)
     gnome_css(out)
     modes_table(out)

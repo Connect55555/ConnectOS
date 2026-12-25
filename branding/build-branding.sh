@@ -120,8 +120,10 @@ png -w 144 -h 144 "$B/logo/connectos-logo.svg" -o "$L/logo.png"
 
 echo "==> KDE look-and-feel + splash"
 LF="$S/plasma/look-and-feel/org.connectos.glass.desktop"
-mkdir -p "$LF"
-cp -r "$PROJECT/config/kde/look-and-feel/org.connectos.glass.desktop/." "$LF/"
+mkdir -p "$S/plasma/look-and-feel"
+cp -r "$PROJECT/config/kde/look-and-feel/." "$S/plasma/look-and-feel/"
+# The light one has the same panel layout.
+cp -r "$LF/contents/layouts" "$S/plasma/look-and-feel/org.connectos.glass.light.desktop/contents/"
 mkdir -p "$LF/contents/splash/images"
 png -w 1920 -h 1080 "$TMP/wp/aurora-night.svg" -o "$LF/contents/splash/images/background.png"
 png -w 256 -h 256 "$B/logo/connectos-logo.svg" -o "$LF/contents/splash/images/logo.png"

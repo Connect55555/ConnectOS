@@ -69,19 +69,9 @@ if ! done_step config; then
   install -Dm644 "$PROJECT/config/common/skel/.bashrc" "$EROOT/etc/skel/.bashrc"
   chmod 0440 "$EROOT"/etc/sudoers.d/*       # the book leaves them readable by everyone
   chroot "$EROOT" /usr/sbin/visudo -cq || die "sudo rejects its settings"
-  case "$ED" in
-    kde)
-      install -d "$EROOT/etc/xdg"
-      install -m644 "$PROJECT/config/kde/xdg/"* "$EROOT/etc/xdg/"
-      install -d "$EROOT/etc/sddm.conf.d"
-      printf '[Theme]\nCurrent=connectos\n\n[General]\nDisplayServer=wayland\n' \
-        > "$EROOT/etc/sddm.conf.d/10-connectos.conf"
-      chroot "$EROOT" systemctl enable sddm.service ;;
-    gnome)
-      mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT
-      bash "$PROJECT/config/gnome/configure.sh" "$EROOT"
-      umount_vkfs "$EROOT"; trap - EXIT ;;
-  esac
+  mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT
+  bash "$PROJECT/config/$ED/configure.sh" "$EROOT"
+  umount_vkfs "$EROOT"; trap - EXIT
   mark config
 fi
 

@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Id": "org.connectos.glass.light.desktop",
+    "Name": "ConnectOS Glass Light",
+    "Description": "The ConnectOS desktop: floating glass panel, Glass themes and decorations",
+    "Authors": [
+      {
+        "Name": "ConnectOS Project"
+      }
+    ],
+    "License": "GPL-3.0-or-later",
+    "Version": "1.0",
+    "Category": "Plasma Look And Feel"
+  },
+  "X-Plasma-APIVersion": "2",
+  "KPackageStructure": "Plasma/LookAndFeel"
+}

@@ -17,8 +17,9 @@ var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
     "applications:org.kde.dolphin.desktop",
+    "applications:connectos-browser.desktop",
+    "applications:org.connectos.Software.desktop",
     "applications:org.kde.konsole.desktop",
-    "applications:org.kde.kate.desktop",
     "applications:systemsettings.desktop"
 ]);
 tasks.writeConfig("iconSpacing", 2);
