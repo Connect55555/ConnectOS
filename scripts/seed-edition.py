@@ -150,6 +150,9 @@ def main():
             count[who] = count.get(who, 0) + 1
             if who in reuse:
                 files.setdefault(who, []).append(p)
+    # It also sets the permissions of sudo's rule, which looks like a change.
+    if "/etc/sudoers.d/00-sudo" not in take:
+        take.append("/etc/sudoers.d/00-sudo")
     # The configuration step hides the toolkits' demo programs from the menu.
     # They belong to the foundation, and every edition wants them hidden.
     for f in sorted(os.listdir(f"{src}/usr/share/applications")):
