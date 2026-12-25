@@ -81,12 +81,31 @@ It does not mean that every function of the program was tried.
 
 ## cpkg
 
-`tests/cpkg-test.sh` in the GNOME system: 26 of 26 passed on 2026-12-23, including damaged and
+`tests/cpkg-test.sh` in the GNOME system: all 32 results passed on 2026-12-25, including damaged and
 forged packages, wrong signatures, replayed old lists, interrupted downloads,
 conflicts and dependencies. An upgrade was also killed at each of its 44 steps:
 afterwards the system had either the old or the new version, never a mix.
 
+## Software app and packages (after Beta 2)
+
+2026-12-25, in a test image of the GNOME edition that is not published.
+
+| test | result |
+|---|---|
+| Software app with GIMP and Inkscape, local repository (`tests/software-test.py`) | 19 of 19 each |
+| Software app with GParted, published repository, over the internet | 17 of 17 |
+| every package installed, checked, started where possible, removed (`tests/packages-test.sh`) | 30 of 30 |
+| administrator's password in a polkit prompt: right one accepted, wrong one refused | passed |
+
+The app test presses the real buttons: search, install, cancel a download, open,
+remove, install again. "Open" passes when the button works; the pictures showed
+Audacious, GIMP and Inkscape starting. mpv, feh and Transmission were installed
+but not opened on a desktop.
+
 ## Failed before, fixed since
+
+* Password prompts for administrators refused the right password (up to Beta 2).
+* GParted could not start in the live session, which has no password to enter.
 
 * First GNOME image: black screen (GDM login rules missing). Four checks failed.
 * Second image: the dock ignored clicks until something redrew it.
@@ -98,4 +117,5 @@ afterwards the system had either the old or the new version, never a mix.
 * Real computers, Wi-Fi, Bluetooth, printing, sleep, audible sound
 * Playing videos and music, opening files of each type; the light theme was only looked at
 * Boot splash and system sounds
+* Updating an installed program through the Software app (cpkg's own upgrade is tested)
 * KDE Plasma edition, disk installer, system updates: they do not exist yet

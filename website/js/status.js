@@ -9,7 +9,7 @@
  *   "planned"     not started
  */
 window.CONNECTOS_STATUS = {
-  updated: "2026-12-24",
+  updated: "2026-12-25",
   version: "0.1.0",
   codename: "Aurora",
   phase: "Beta: the GNOME edition boots to its desktop in QEMU; the KDE edition isn't built yet",
@@ -38,9 +38,11 @@ window.CONNECTOS_STATUS = {
     { name: "Graphical installer", state: "planned",
       detail: "Calamares with ConnectOS branding (branding written, installer not built yet)." },
     { name: "Package manager (cpkg)", state: "done",
-      detail: "Signed package lists, dependencies, resumable downloads and all-or-nothing changes, tested by stopping it at every step of an upgrade. The package repository exists but has no packages yet." },
-    { name: "Software installer and system updates", state: "planned",
-      detail: "A graphical software installer on top of cpkg, and signed system updates from the ConnectOS-Update repository. The design is written, not the programs." },
+      detail: "Signed package lists, dependencies, resumable downloads and all-or-nothing changes, tested by stopping it at every step of an upgrade. The signed repository has 13 programs, from GIMP to nmap, and the libraries they need." },
+    { name: "Software app", state: "done",
+      detail: "Find, install, open and remove programs in a window, on top of cpkg. Tested in QEMU with the published packages. Not in Beta 2; it comes with the next beta." },
+    { name: "System updates", state: "planned",
+      detail: "Signed updates of ConnectOS itself from the ConnectOS-Update repository. The design is written, not the program." },
     { name: "Public release", state: "planned",
       detail: "Aurora Beta 2 of the GNOME edition is on GitHub Releases. A stable release needs a disk installer and tests on real computers." }
   ],

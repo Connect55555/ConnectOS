@@ -39,6 +39,20 @@ Wallpapers no longer have glass panels, only the ribbons.
 | square corners behind the dock | GNOME Shell only blurs rectangles | a patch that rounds the blurred area |
 | no Documents or Pictures folder | the service that creates them was not enabled | enabled for every user |
 
+## Software app and first packages, finished 2026-12-25
+
+30 packages built with `scripts/build-packages.py`.
+
+| problem | cause | fix |
+|---|---|---|
+| administrators' passwords refused in every password window | polkit's PAM file includes only `system-auth`, which covers just the password here | own file, `config/common/pam/polkit-1` |
+| GParted asked for a password in the live session | the live user has none | administrator actions are allowed there, as `sudo` already was |
+| imlib2 and gtkmm3 stopped at the end | the book copies manuals that are not there | those lines are left out |
+| glad failed | its tests open OpenGL windows, and there is no screen while building | tests left out |
+| screen would replace files of ncurses | both ship the same terminal descriptions | left out of the package |
+
+The image leaves out static libraries (680 MB) and Python's own tests (160 MB).
+
 ## Rebuilding
 
 ```sh

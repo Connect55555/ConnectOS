@@ -16,10 +16,12 @@ echo "live ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/90-connectos-live
 chmod 0440 /etc/sudoers.d/90-connectos-live
 visudo -cq
 
-# The same for the Software app: "live" has no password to ask for.
+# The same for windows that ask for an administrator (Software, GParted, Disks):
+# they would insist on a password that "live" does not have. Installed systems
+# do not get this file.
 cat > /etc/polkit-1/rules.d/45-connectos-live.rules << "EOF"
 polkit.addRule(function(action, subject) {
-    if (action.id.indexOf("org.connectos.software.") == 0 && subject.user == "live" && subject.local && subject.active)
+    if (subject.user == "live" && subject.local && subject.active)
         return polkit.Result.YES;
 });
 EOF

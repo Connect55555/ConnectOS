@@ -1,6 +1,6 @@
 # ConnectOS project status
 
-Version 0.1.0 "Aurora", in development. Last updated 2026-12-24.
+Version 0.1.0 "Aurora", in development. Last updated 2026-12-25.
 
 What was tested, and how, is in [TEST_RESULTS.md](TEST_RESULTS.md). What went
 wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
@@ -12,8 +12,8 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | KDE Plasma edition | recipes generated, **not built** |
 | ConnectOS Glass and branding | in use on GNOME, written for KDE but not yet run there |
 | `cpkg` package manager | rewritten and tested ([CPKG.md](documentation/CPKG.md)) |
-| Package repository | signed, format and tools done, **contains no packages yet** |
-| Graphical software installer | not started |
+| Package repository | signed and published: 13 programs and 17 libraries they need ([ConnectOS-Update](https://github.com/Connect55555/ConnectOS-Update)) |
+| Graphical software installer | **Software** works in the GNOME edition ([CPKG.md](documentation/CPKG.md)). Not in Beta 2; it comes with the next beta |
 | System updates (OTA) | designed ([OTA_UPDATES.md](documentation/OTA_UPDATES.md)), **not implemented** |
 | Software updater window | not started |
 | Installing ConnectOS on a disk | not possible yet: live image only |
@@ -31,7 +31,8 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | Screenshot tool | part of GNOME Shell (Print key) | not built |
 | Archive manager | File Roller | not built |
 | System monitor | System Monitor | not built |
-| ConnectOS Software Installer and Updater | not written | not written |
+| ConnectOS Software Installer | Software, after Beta 2 | not built |
+| ConnectOS Software Updater | not written | not written |
 
 Also in the GNOME edition: Calculator, Clocks, Weather, Maps, Video Player,
 Camera, Document Scanner, Disks, Disk Usage, Logs, Passwords and Keys, and
@@ -52,13 +53,14 @@ and logo without its permission, so the browser has its own.
 * RealtimeKit is not included, so PipeWire runs at normal priority.
 * The browser has no Google keys: no Safe Browsing warnings and no location.
   `connectos-browser --version` still prints the upstream name.
+* In Beta 2, windows that ask for an administrator's password reject the right
+  one. Fixed after Beta 2.
 * The image is close to GitHub's 2 GiB limit for one file. It still contains
   Node.js, which only the browser build needed.
 
 ## Next
 
-1. Fill the package repository, starting with nano.
-2. The graphical software installer on top of `cpkg --json`.
-3. System updates and the updater window.
-4. The KDE Plasma edition.
-5. The disk installer (Calamares).
+1. Beta 3 with the Software app.
+2. System updates and the updater window.
+3. The KDE Plasma edition.
+4. The disk installer (Calamares).

@@ -97,7 +97,7 @@ after the "rather than".
   do. `cpkg` knows it as built-in: packages can depend on it, but cannot
   remove or replace it.
 * The package list lives in a separate repository, `ConnectOS-Update`. It is
-  signed, and has no packages yet.
+  signed; the package files are in that repository's releases.
 
 ### D8. Desktop foundation (BLFS)
 * **Display:** Wayland first (KWin and Mutter are Wayland compositors), with
