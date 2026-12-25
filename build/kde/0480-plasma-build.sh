@@ -171,6 +171,7 @@ for f in "${files[@]}"; do
         -D BUILD_QCH=OFF                        \
         -D BUILD_PYTHON_BINDINGS=OFF            \
         -W no-author \
+        -D BUILD_QT5=OFF                        \
         -D BUILD_KCM_MOUSE_X11=OFF              \
         -D BUILD_KCM_TOUCHPAD_X11=OFF
   ninja -C "$pkg/build"
