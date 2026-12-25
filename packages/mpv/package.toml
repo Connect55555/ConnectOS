@@ -1,0 +1,18 @@
+name = "mpv"
+version = "0.41.0"
+release = 1
+title = "mpv"
+description = "Simple video player without clutter"
+details = """
+Plays nearly every video and sound format. Controls appear only when you move the mouse, and everything has a keyboard shortcut. Drop a file on its window to play it.
+"""
+homepage = "https://mpv.io/"
+license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
+category = "Multimedia"
+launch = "mpv.desktop"
+depends = ["connectos>=0.1.0", "ffmpeg", "libplacebo", "luajit", "uchardet", "libass"]
+
+[build]
+section = "mpv"
+needs = ["libplacebo", "luajit", "uchardet"]
+icon = "usr/share/icons/hicolor/scalable/apps/mpv.svg"

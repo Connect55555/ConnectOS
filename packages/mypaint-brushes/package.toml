@@ -1,0 +1,12 @@
+name = "mypaint-brushes"
+version = "2.0.2"
+release = 1
+description = "Brushes for painting programs"
+homepage = "https://github.com/mypaint/mypaint-brushes"
+license = "CC0-1.0"
+category = "Library"
+depends = ["connectos>=0.1.0", "libmypaint"]
+
+[build]
+section = "mypaint-brushes"
+needs = ["libmypaint"]

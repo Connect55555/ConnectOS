@@ -1,0 +1,15 @@
+name = "7zip"
+version = "26.02"
+release = 1
+title = "7-Zip"
+description = "Pack and unpack 7z and many other archives"
+details = """
+Works with 7z, ZIP, RAR, ISO and others. File Roller also uses it once it is installed. In the terminal: 7z x FILE unpacks, 7z a FILE.7z FOLDER packs.
+"""
+homepage = "https://www.7-zip.org/"
+license = "LGPL-2.1-or-later AND BSD-3-Clause"
+category = "Terminal"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "seven-zip"

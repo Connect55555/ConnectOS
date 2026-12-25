@@ -42,6 +42,18 @@ the two can never get out of step. The list contains:
 
 ## Publishing
 
+The official repository is published with one command. It signs the list,
+uploads the packages to a release of ConnectOS-Update, compares the uploaded
+files with the signed checksums, and only then publishes the list:
+
+```
+scripts/build-packages.py                 # build what changed
+tests/packages-test.sh REPO-DIR           # install and remove every package
+scripts/publish-packages.sh               # or --sign-only before the list expires
+```
+
+For a repository of your own:
+
 ```
 cpkg repo keygen PRIVATE.pem PUBLIC.pem          # once
 cpkg repo index stable --name connectos --channel stable --key PRIVATE.pem --days 90

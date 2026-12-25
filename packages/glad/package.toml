@@ -1,0 +1,12 @@
+name = "glad"
+version = "2.0.8"
+release = 1
+description = "Generator for OpenGL and Vulkan loaders"
+homepage = "https://github.com/Dav1dde/glad"
+license = "MIT"
+category = "Library"
+depends = ["connectos>=0.1.0", "python"]
+
+[build]
+section = "glad"
+publish = false

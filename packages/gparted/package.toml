@@ -1,0 +1,18 @@
+name = "gparted"
+version = "1.8.1"
+release = 1
+title = "GParted"
+description = "Change, copy and check disk partitions"
+details = """
+Create, resize, move, copy, check and delete partitions. Back up your files first: a mistake here can cost you everything on the disk.
+"""
+homepage = "https://gparted.org/"
+license = "GPL-2.0-or-later"
+category = "System"
+launch = "gparted.desktop"
+depends = ["connectos>=0.1.0", "gtkmm3", "parted", "polkit"]
+
+[build]
+section = "gparted"
+needs = ["gtkmm3"]
+icon = "usr/share/icons/hicolor/scalable/apps/gparted.svg"

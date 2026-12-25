@@ -1,0 +1,17 @@
+name = "transmission"
+version = "4.1.3"
+release = 1
+title = "Transmission"
+description = "Download and share files with BitTorrent"
+details = """
+A small and simple BitTorrent program. Open a torrent file or a magnet link, choose where to save it, and Transmission does the rest.
+"""
+homepage = "https://transmissionbt.com/"
+license = "GPL-2.0-only OR GPL-3.0-only"
+category = "Internet"
+launch = "transmission-gtk.desktop"
+depends = ["connectos>=0.1.0", "gtkmm4", "curl", "libevent"]
+
+[build]
+section = "transmission"
+icon = "usr/share/icons/hicolor/scalable/apps/transmission-gtk.svg"

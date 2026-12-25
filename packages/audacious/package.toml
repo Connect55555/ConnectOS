@@ -1,0 +1,18 @@
+name = "audacious"
+version = "4.6.1"
+release = 1
+title = "Audacious"
+description = "Play your music collection"
+details = """
+A light music player that starts quickly and handles large collections. It plays MP3, Ogg, FLAC, AAC, WAV and internet radio.
+"""
+homepage = "https://audacious-media-player.org/"
+license = "BSD-2-Clause"
+category = "Multimedia"
+launch = "audacious.desktop"
+depends = ["connectos>=0.1.0", "qt6", "gtk3", "ffmpeg", "neon"]
+
+[build]
+section = "audacious"
+needs = ["neon"]
+icon = "usr/share/icons/hicolor/scalable/apps/audacious.svg"

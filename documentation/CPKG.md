@@ -23,8 +23,25 @@ related to APT, dpkg, RPM or Flatpak.
 | `cpkg repos` | Show the configured repositories |
 | `cpkg build`, `cpkg repo` | Make packages and repositories (`PACKAGE_FORMAT.md`, `REPOSITORIES.md`) |
 
-`--yes` skips the question, `--root DIR` works on another system, and `--json`
-prints one event per line for graphical programs.
+`--yes` skips the question, `--dry-run` shows what would happen and changes
+nothing (no administrator needed), `--root DIR` works on another system, and
+`--json` prints one event per line for graphical programs.
+
+## The Software app
+
+**Software** (`config/common/software/`) is the window for cpkg, the same in
+both editions. It shows, searches, installs, updates and removes packages.
+Everything it knows comes from `cpkg --json`, and cpkg makes every change.
+
+* The window runs as the normal user. For a change it starts
+  `connectos-software-helper` through polkit, which asks for an administrator's
+  password. The helper accepts five commands (update, install, upgrade, remove,
+  autoremove) and package names, no options and no files. So nothing outside
+  the signed repositories can be installed with it.
+* Refreshing the package list needs no password: the list is checked against
+  its signature and changes no program. The live session has no password at all.
+* Downloads can be cancelled; cpkg then restores the previous state.
+* It does not update ConnectOS itself. That will be a separate program.
 
 ## How an installation works
 

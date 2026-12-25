@@ -1,0 +1,11 @@
+name = "luajit"
+version = "20260213"
+release = 1
+description = "Fast interpreter for the Lua language"
+homepage = "https://luajit.org/"
+license = "MIT"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "luajit"

@@ -1,0 +1,11 @@
+name = "neon"
+version = "0.37.1"
+release = 1
+description = "HTTP and WebDAV library"
+homepage = "https://notroj.github.io/neon/"
+license = "LGPL-2.0-or-later"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "neon"

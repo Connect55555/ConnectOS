@@ -1,0 +1,12 @@
+name = "imlib2"
+version = "1.12.6"
+release = 1
+description = "Loads and draws pictures"
+homepage = "https://docs.enlightenment.org/api/imlib2/html/"
+license = "Imlib2"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "imlib2"
+drop = ["usr/bin/imlib2_*"]

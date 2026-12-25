@@ -1,0 +1,12 @@
+name = "atkmm1.6"
+version = "2.28.5"
+release = 1
+description = "ATK for C++ (1.6 interface)"
+homepage = "https://gtkmm.gnome.org/"
+license = "LGPL-2.1-or-later"
+category = "Library"
+depends = ["connectos>=0.1.0", "at-spi2-core", "glibmm2.4"]
+
+[build]
+section = "atkmm"
+needs = ["glibmm2.4"]

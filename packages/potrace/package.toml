@@ -1,0 +1,11 @@
+name = "potrace"
+version = "1.16"
+release = 1
+description = "Turns bitmaps into smooth vector shapes"
+homepage = "https://potrace.sourceforge.net/"
+license = "GPL-2.0-or-later"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "potrace"

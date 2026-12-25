@@ -1,0 +1,634 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ConnectOS Software: find, install and remove programs.
+
+    connectos-software [PACKAGE]
+
+A window for cpkg and nothing more: everything shown comes from "cpkg --json",
+and every change is made by cpkg, started through connectos-software-helper
+after the user has been authorised (polkit). GTK 4 and libadwaita."""
+import base64
+import json
+import sys
+
+import gi
+
+gi.require_version("Adw", "1")
+gi.require_version("GioUnix", "2.0")
+gi.require_version("Gtk", "4.0")
+from gi.repository import Adw, Gdk, Gio, GioUnix, GLib, Gtk, Pango  # noqa: E402
+
+APP_ID = "org.connectos.Software"
+CPKG = "/usr/bin/cpkg"
+HELPER = "/usr/libexec/connectos-software-helper"
+STYLE = "/usr/share/connectos-software/style.css"
+# Category in the package -> (heading, icon when a package has none)
+CATEGORIES = {
+    "Graphics": ("Graphics and photos", "applications-graphics-symbolic"),
+    "Multimedia": ("Music and video", "applications-multimedia-symbolic"),
+    "Internet": ("Internet", "network-workgroup-symbolic"),
+    "Office": ("Office", "x-office-document-symbolic"),
+    "Development": ("Development", "applications-engineering-symbolic"),
+    "Games": ("Games", "applications-games-symbolic"),
+    "Utility": ("Tools", "applications-utilities-symbolic"),
+    "System": ("System", "applications-system-symbolic"),
+    "Terminal": ("For the terminal", "utilities-terminal-symbolic"),
+}
+LIBRARY = "Library"         # only shown in searches and under "Installed"
+
+
+def size_text(n):
+    return GLib.format_size(n) if n else "Unknown"
+
+
+class Process:
+    """Runs cpkg and hands over its events, one JSON object per line."""
+
+    def __init__(self, argv, on_event, on_done):
+        self.on_event, self.on_done, self.error, self.warnings = on_event, on_done, None, []
+        flags = Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE
+        try:
+            self.proc = Gio.Subprocess.new(argv, flags)
+        except GLib.Error as e:
+            GLib.idle_add(on_done, False, e.message)
+            return
+        self.lines = Gio.DataInputStream.new(self.proc.get_stdout_pipe())
+        self._next()
+
+    def _next(self):
+        self.lines.read_line_async(GLib.PRIORITY_DEFAULT, None, self._line)
+
+    def _line(self, stream, res):
+        line, _ = stream.read_line_finish_utf8(res)
+        if line is None:
+            self.proc.wait_async(None, self._ended)
+            return
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            ev = None
+        if isinstance(ev, dict):
+            if ev.get("event") == "error":
+                self.error = ev.get("text")
+            elif ev.get("event") == "warning":
+                self.warnings.append(ev.get("text", ""))
+            self.on_event(ev)
+        self._next()
+
+    def _ended(self, proc, res):
+        proc.wait_finish(res)
+        code = proc.get_exit_status() if proc.get_if_exited() else -1
+        error = self.error
+        if error and self.warnings and error != "stopped":
+            error = "\n\n".join([*dict.fromkeys(self.warnings), error])      # the reasons come first
+        if code == 126 and not error:
+            error = ""              # the user closed the password window
+        elif code == 127 and not error:
+            error = "You are not allowed to do this."
+        self.on_done(code == 0, error if code else None)
+
+    def cancel(self):
+        """Ask the helper to stop; cpkg then restores the previous state."""
+        try:
+            self.proc.get_stdin_pipe().write_all(b"cancel\n", None)
+            self.proc.get_stdin_pipe().flush(None)
+        except GLib.Error:
+            pass                    # it has just finished
+
+
+def query(args, done):
+    """Ask cpkg something as the normal user: done(events, error)."""
+    events = []
+    Process([CPKG, "--json", *args], events.append, lambda ok, err: done(events, None if ok else err or "cpkg failed."))
+
+
+def title_of(p):
+    return p.get("title") or p["name"]
+
+
+def icon_image(p, pixels):
+    img = Gtk.Image(pixel_size=pixels, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+    if p.get("icon"):
+        try:
+            img.set_from_paintable(Gdk.Texture.new_from_bytes(GLib.Bytes.new(base64.b64decode(p["icon"]))))
+            return img
+        except (GLib.Error, ValueError):
+            pass
+    img.set_from_icon_name(CATEGORIES.get(p.get("category"), (0, "package-x-generic-symbolic"))[1])
+    img.set_pixel_size(pixels * 5 // 8)
+    img.set_size_request(pixels, pixels)
+    img.add_css_class("plain-icon")
+    return img
+
+
+def text(s, *classes, **kw):
+    lb = Gtk.Label(label=s, xalign=0, **kw)
+    for c in classes:
+        lb.add_css_class(c)
+    return lb
+
+
+def vbox(*children, spacing=0, **kw):
+    b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing, **kw)
+    for c in children:
+        b.append(c)
+    return b
+
+
+def clear(box):
+    while child := box.get_first_child():
+        box.remove(child)
+
+
+def scrolled(child, width=1000):
+    return Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                              child=Adw.Clamp(maximum_size=width, child=child))
+
+
+class Card(Gtk.Button):
+    """A package in the overview."""
+
+    def __init__(self, win, p):
+        super().__init__(width_request=300)
+        self.add_css_class("card")
+        self.add_css_class("glass-card")
+        names = vbox(text(title_of(p), "heading", ellipsize=Pango.EllipsizeMode.END, max_width_chars=20),
+                     text(p.get("description", ""), "caption", "dimmed", wrap=True, lines=2, max_width_chars=24,
+                          ellipsize=Pango.EllipsizeMode.END, natural_wrap_mode=Gtk.NaturalWrapMode.WORD),
+                     spacing=3, valign=Gtk.Align.CENTER, hexpand=True)
+        row = Gtk.Box(spacing=14)
+        row.append(icon_image(p, 56))
+        row.append(names)
+        if p["installed"]:
+            mark = Gtk.Image(icon_name="object-select-symbolic", tooltip_text="Installed")
+            mark.add_css_class("installed-mark")
+            row.append(mark)
+        self.set_child(row)
+        self.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION],
+                             [title_of(p) + (", installed" if p["installed"] else ""), p.get("description", "")])
+        self.connect("clicked", lambda *_: win.show_package(p["name"]))
+
+
+class PackagePage(Adw.NavigationPage):
+    def __init__(self, win, name):
+        super().__init__(title=title_of(win.packages[name]), tag="package-" + name)
+        self.win, self.name = win, name
+        self.box = vbox(spacing=24, margin_top=24, margin_bottom=36, margin_start=18, margin_end=18)
+        view = Adw.ToolbarView(content=scrolled(self.box, 760))
+        view.add_top_bar(Adw.HeaderBar())
+        self.set_child(view)
+        self.fill()
+
+    def fill(self):
+        win, p = self.win, self.win.packages.get(self.name)
+        clear(self.box)
+        if p is None:
+            self.box.append(Adw.StatusPage(title="No longer available", icon_name="package-x-generic-symbolic"))
+            return
+        head = Gtk.Box(spacing=22)
+        head.append(icon_image(p, 96))
+        head.append(vbox(text(title_of(p), "title-1", wrap=True),
+                         text(p.get("description", ""), "dimmed", wrap=True),
+                         spacing=6, valign=Gtk.Align.CENTER, hexpand=True))
+        self.box.append(head)
+
+        buttons = Gtk.Box(spacing=10)
+
+        def button(label, action, *classes):
+            b = Gtk.Button(label=label, sensitive=win.job is None)
+            for c in ("pill", *classes):
+                b.add_css_class(c)
+            b.connect("clicked", lambda *_: action())
+            buttons.append(b)
+            win.action_buttons.append(b)
+            return b
+        if not p["installed"]:
+            install = button("Install", lambda: win.start("install", [self.name], title_of(p)), "suggested-action")
+        else:
+            if p["upgradable"]:
+                button("Update", lambda: win.start("upgrade", [self.name], title_of(p)), "suggested-action")
+            if p.get("launch"):
+                b = button("Open", lambda: win.launch(p), *([] if p["upgradable"] else ["suggested-action"]))
+                win.action_buttons.remove(b)
+                b.set_sensitive(True)
+            button("Remove", lambda: win.ask_remove(p), "destructive-action")
+        self.box.append(buttons)
+
+        problem = text("", "problem", wrap=True, visible=False)
+        self.box.append(problem)
+        if p.get("details"):
+            self.box.append(text(p["details"].strip(), wrap=True, selectable=True))
+        if p.get("category") == "Terminal":
+            self.box.append(text("This program has no window. Start it by typing its name in the terminal.",
+                                 "dimmed", wrap=True))
+
+        group = Adw.PreferencesGroup()
+
+        def row(name, value):
+            r = Adw.ActionRow(title=name, subtitle=GLib.markup_escape_text(value), subtitle_selectable=True)
+            r.add_css_class("property")
+            group.add(r)
+            return r
+        row("Version", p["installed"] or f"{p['version']}-{p['release']}")
+        if p["upgradable"]:
+            row("New version", f"{p['version']}-{p['release']}")
+        if p.get("size"):
+            download = row("Download", size_text(p["size"]))
+        row("Disk space", size_text(p.get("installed_size")))
+        if p.get("license"):
+            row("License", p["license"])
+        row("Source", f"Signed ConnectOS repository “{p['repo']}”" if p.get("repo") in win.repos else p.get("repo") or "Unknown")
+        if p["auto"]:
+            row("Installed", "Automatically, because another program needs it")
+        if p.get("homepage", "").startswith(("https://", "http://")):
+            r = Adw.ActionRow(title="Website", subtitle=GLib.markup_escape_text(p["homepage"]), activatable=True)
+            r.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+            r.connect("activated", lambda *_: Gtk.UriLauncher(uri=p["homepage"]).launch(win, None, None))
+            group.add(r)
+        self.box.append(group)
+
+        if p["installed"]:
+            return
+
+        def planned(events, error):         # what cpkg would really do
+            if error:
+                problem.set_label(f"This can’t be installed: {error}")
+                problem.set_visible(True)
+                install.set_sensitive(False)
+                if install in win.action_buttons:
+                    win.action_buttons.remove(install)
+                return
+            plan = next((e for e in events if e["event"] == "plan"), None)
+            extra = [win.packages.get(x["name"], x) for x in plan["packages"] if x["dependency"]] if plan else []
+            if extra:
+                row("Also installs", ", ".join(title_of(x) for x in extra))
+                if p.get("size"):
+                    download.set_subtitle(size_text(plan["download"]) + " with everything it needs")
+        query(["--dry-run", "install", self.name], planned)
+
+
+class Window(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Software", default_width=1060, default_height=620)
+        self.set_size_request(360, 480)
+        self.packages, self.repos, self.warnings = {}, set(), []
+        self.job = None
+        self.action_buttons = []
+        self.pages = {}
+        self.wanted = None
+
+        # Discover, search results, installed, updates
+        self.discover = vbox(spacing=28, margin_top=18, margin_bottom=36, margin_start=18, margin_end=18)
+        self.results = vbox(spacing=18, margin_top=18, margin_bottom=36, margin_start=18, margin_end=18)
+        self.discover_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.discover_stack.add_named(scrolled(self.discover), "all")
+        self.discover_stack.add_named(scrolled(self.results), "results")
+        self.installed = vbox(spacing=24, margin_top=18, margin_bottom=36, margin_start=18, margin_end=18)
+        self.updates = vbox(spacing=24, margin_top=18, margin_bottom=36, margin_start=18, margin_end=18)
+        self.stack = Adw.ViewStack()
+        self.stack.add_titled_with_icon(self.discover_stack, "discover", "Discover", "system-search-symbolic")
+        self.stack.add_titled_with_icon(scrolled(self.installed, 760), "installed", "Installed", "object-select-symbolic")
+        self.updates_page = self.stack.add_titled_with_icon(scrolled(self.updates, 760), "updates", "Updates",
+                                                            "software-update-available-symbolic")
+
+        header = Adw.HeaderBar(title_widget=Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE))
+        self.search_button = Gtk.ToggleButton(icon_name="system-search-symbolic", tooltip_text="Search")
+        header.pack_start(self.search_button)
+        self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text="Refresh the package list")
+        self.refresh_button.connect("clicked", lambda *_: self.start("update", [], "package list"))
+        self.permanent_buttons = [self.refresh_button]
+        header.pack_end(self.refresh_button)
+        self.entry = Gtk.SearchEntry(placeholder_text="Search programs", hexpand=True)
+        self.entry.connect("search-changed", lambda *_: self.fill_results())
+        self.search_bar = Gtk.SearchBar(child=Adw.Clamp(maximum_size=500, child=self.entry))
+        self.search_bar.connect_entry(self.entry)
+        self.search_bar.set_key_capture_widget(self)
+        self.search_button.bind_property("active", self.search_bar, "search-mode-enabled", 3)   # both ways
+        self.search_bar.connect("notify::search-mode-enabled", lambda *_: self.fill_results())
+        self.banner = Adw.Banner()
+
+        main = Adw.ToolbarView(content=self.stack)
+        main.add_top_bar(header)
+        main.add_top_bar(self.search_bar)
+        main.add_top_bar(self.banner)
+        self.nav = Adw.NavigationView()
+        self.nav.add(Adw.NavigationPage(title="Software", child=main, tag="main"))
+        self.nav.connect("popped", lambda _v, page: self.pages.pop(getattr(page, "name", None), None))
+
+        # What is being done right now, on every page
+        self.job_text = text("", ellipsize=Pango.EllipsizeMode.END)
+        self.job_bar = Gtk.ProgressBar(hexpand=True, valign=Gtk.Align.CENTER)
+        self.cancel_button = Gtk.Button(label="Cancel")
+        self.cancel_button.connect("clicked", lambda *_: self.cancel())
+        row = Gtk.Box(spacing=18, margin_top=10, margin_bottom=10, margin_start=18, margin_end=18)
+        row.append(vbox(self.job_text, self.job_bar, spacing=6, hexpand=True, valign=Gtk.Align.CENTER))
+        row.append(self.cancel_button)
+        self.job_revealer = Gtk.Revealer(child=row, transition_type=Gtk.RevealerTransitionType.SLIDE_UP)
+        self.job_revealer.add_css_class("job-bar")
+
+        self.toasts = Adw.ToastOverlay(child=self.nav)
+        outer = Adw.ToolbarView(content=self.toasts)
+        outer.add_bottom_bar(self.job_revealer)
+        self.set_content(outer)
+        self.connect("close-request", self.closing)
+        for name, keys, cb in (("search", ["<Control>f"], lambda *_: self.search_button.set_active(True)),
+                               ("refresh", ["<Control>r", "F5"], lambda *_: self.job or self.refresh_button.emit("clicked"))):
+            a = Gio.SimpleAction(name=name)
+            a.connect("activate", cb)
+            self.add_action(a)
+            app.set_accels_for_action("win." + name, keys)
+        self.show_loading()
+        self.load(first=True)
+
+    # ------------------------------------------------------------- the lists
+    def show_loading(self):
+        self.discover.append(Adw.Spinner(height_request=48, margin_top=120))
+
+    def load(self, first=False):
+        """Read the installed and available packages from cpkg."""
+        def got_repos(events, error):
+            self.repos = {e["name"] for e in events if e["event"] == "repo"}
+            self.have_list = any(e.get("serial") for e in events if e["event"] == "repo")
+            newest = max((e.get("serial") or 0 for e in events if e["event"] == "repo"), default=0)
+            query(["list"], lambda ev, err: got_installed(ev, err or error, newest))
+
+        def got_installed(events, error, newest):
+            inst = {e["name"]: e for e in events if e["event"] == "package"}
+            query(["list", "--available"], lambda ev, err: got_available(ev, err or error, inst, newest))
+
+        def got_available(events, error, inst, newest):
+            avail = {e["name"]: e for e in events if e["event"] == "package"}
+            self.warnings = [e["text"] for e in events if e["event"] == "warning"]
+            if error:
+                self.warnings.append(error)
+            # An installed package keeps its own entry if no repository has it any more.
+            self.packages = {**inst, **avail}
+            self.fill()
+            if first and (not avail or self.list_age() > 86400):
+                self.start("update", [], "package list")        # needs no password
+            if self.wanted:
+                name, self.wanted = self.wanted, None
+                self.show_package(name)
+        query(["repos"], got_repos)
+
+    @staticmethod
+    def list_age():
+        """Seconds since a package list was last fetched."""
+        newest = 0
+        try:
+            for i in Gio.File.new_for_path("/var/lib/cpkg/repos").enumerate_children("standard::name,time::modified", 0):
+                if i.get_name().endswith(".json"):
+                    newest = max(newest, i.get_attribute_uint64("time::modified"))
+        except GLib.Error:
+            pass
+        return GLib.get_real_time() / 1e6 - newest
+
+    def fill(self):
+        self.action_buttons = list(self.permanent_buttons)
+        self.fill_discover()
+        self.fill_results()
+        self.fill_installed()
+        self.fill_updates()
+        for page in list(self.pages.values()):
+            page.fill()
+        self.set_busy(self.job is not None)
+
+    def grid(self, items):
+        flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, column_spacing=12, row_spacing=12,
+                           min_children_per_line=1, max_children_per_line=3)
+        for p in items:
+            flow.append(Card(self, p))
+            flow.get_last_child().set_focusable(False)      # the card itself takes the focus
+        return flow
+
+    def fill_discover(self):
+        clear(self.discover)
+        shown = [p for p in self.packages.values() if p.get("category") != LIBRARY and p.get("repo") in self.repos]
+        self.banner.set_revealed(bool(shown and self.warnings))
+        self.banner.set_title("; ".join(self.warnings))
+        if not shown:
+            why = self.warnings[0] if self.have_list and self.warnings else \
+                "The list of programs has not been downloaded yet. You need an internet connection."
+            page = Adw.StatusPage(title="No programs to show", description=GLib.markup_escape_text(why),
+                                  icon_name="package-x-generic-symbolic", vexpand=True)
+            b = Gtk.Button(label="Try Again", halign=Gtk.Align.CENTER)
+            b.add_css_class("pill")
+            b.add_css_class("suggested-action")
+            b.connect("clicked", lambda *_: self.start("update", [], "package list"))
+            self.action_buttons.append(b)
+            page.set_child(b)
+            self.discover.append(page)
+            return
+        hero = vbox(text("Get more for ConnectOS", "title-1", wrap=True),
+                    text(f"{len(shown)} programs, built from source and signed by ConnectOS.", wrap=True), spacing=6)
+        hero.add_css_class("hero")
+        self.discover.append(hero)
+        names = {c: h for c, (h, _) in CATEGORIES.items()}
+        for cat in [*names, *sorted({p.get("category", "") for p in shown} - set(names))]:
+            items = sorted((p for p in shown if p.get("category", "") == cat), key=lambda p: title_of(p).lower())
+            if items:
+                self.discover.append(vbox(text(names.get(cat, cat or "Other"), "title-3"), self.grid(items), spacing=12))
+
+    def fill_results(self):
+        words = self.entry.get_text().lower().split() if self.search_bar.get_search_mode() else []
+        clear(self.results)
+        self.discover_stack.set_visible_child_name("results" if words else "all")
+        if not words:
+            return
+        self.stack.set_visible_child_name("discover")
+        found = [p for p in self.packages.values()
+                 if all(w in f"{p['name']} {title_of(p)} {p.get('description', '')} {p.get('category', '')}".lower() for w in words)]
+        # Matches in the title first, libraries last
+        found.sort(key=lambda p: (p.get("category") == LIBRARY, words[0] not in title_of(p).lower(), title_of(p).lower()))
+        if found:
+            self.results.append(self.grid(found))
+        else:
+            self.results.append(Adw.StatusPage(title="Nothing found", icon_name="system-search-symbolic",
+                                               description="Try another word.", vexpand=True))
+
+    def package_row(self, p, subtitle):
+        r = Adw.ActionRow(title=GLib.markup_escape_text(title_of(p)), subtitle=GLib.markup_escape_text(subtitle), activatable=True)
+        r.add_prefix(icon_image(p, 40))
+        r.connect("activated", lambda *_: self.show_package(p["name"]))
+        return r
+
+    def fill_installed(self):
+        clear(self.installed)
+        inst = sorted((p for p in self.packages.values() if p["installed"]), key=lambda p: title_of(p).lower())
+        if not inst:
+            self.installed.append(Adw.StatusPage(
+                title="Nothing installed yet", icon_name="package-x-generic-symbolic", vexpand=True,
+                description="Programs you install appear here. The ones that came with ConnectOS are part of the system."))
+            return
+        for auto, heading in ((False, "Programs"), (True, "Added because a program needs them")):
+            group = Adw.PreferencesGroup(title=heading)
+            some = False
+            for p in inst:
+                if p["auto"] != auto:
+                    continue
+                some = True
+                r = self.package_row(p, f"{p['installed']} · {size_text(p.get('installed_size'))}")
+                if not auto:
+                    b = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER, tooltip_text=f"Remove {title_of(p)}")
+                    b.add_css_class("flat")
+                    b.connect("clicked", lambda _b, p=p: self.ask_remove(p))
+                    self.action_buttons.append(b)
+                    r.add_suffix(b)
+                group.add(r)
+            if some:
+                self.installed.append(group)
+                if auto:
+                    self.add_unused_button(group)
+
+    def add_unused_button(self, group):
+        """Offer to remove what nothing needs any more."""
+        def known(events, _error):
+            names = next((e["remove"] for e in events if e["event"] == "plan"), [])
+            if names:
+                b = Gtk.Button(label=f"Remove {len(names)} Unused", valign=Gtk.Align.CENTER, sensitive=self.job is None)
+                b.connect("clicked", lambda *_: self.start("autoremove", [], "unused packages"))
+                self.action_buttons.append(b)
+                group.set_header_suffix(b)
+        query(["--dry-run", "autoremove"], known)
+
+    def fill_updates(self):
+        clear(self.updates)
+        ups = sorted((p for p in self.packages.values() if p["upgradable"]), key=lambda p: title_of(p).lower())
+        self.updates_page.set_badge_number(len(ups))
+        if ups:
+            group = Adw.PreferencesGroup(title="Updates")
+            b = Gtk.Button(label="Update All", valign=Gtk.Align.CENTER)
+            b.add_css_class("suggested-action")
+            b.connect("clicked", lambda *_: self.start("upgrade", [], "programs"))
+            self.action_buttons.append(b)
+            group.set_header_suffix(b)
+            for p in ups:
+                group.add(self.package_row(p, f"{p['installed']} → {p['version']}-{p['release']} · {size_text(p.get('size'))}"))
+            self.updates.append(group)
+        else:
+            self.updates.append(Adw.StatusPage(
+                title="Your programs are up to date", icon_name="object-select-symbolic", vexpand=True,
+                description="This covers programs installed here. ConnectOS itself can’t be updated yet."))
+
+    def show_package(self, name):
+        if name not in self.packages:
+            self.toasts.add_toast(Adw.Toast(title=f"There is no package called {name}"))
+            return
+        if name in self.pages:
+            self.nav.pop_to_page(self.pages[name])
+            return
+        self.pages[name] = PackagePage(self, name)
+        self.nav.push(self.pages[name])
+
+    def launch(self, p):
+        try:
+            GioUnix.DesktopAppInfo.new_from_filename("/usr/share/applications/" + p["launch"]).launch(
+                [], self.get_display().get_app_launch_context())
+        except (TypeError, GLib.Error) as e:
+            self.toasts.add_toast(Adw.Toast(title=f"{title_of(p)} could not be opened: {e}"))
+
+    # -------------------------------------------------------------- changes
+    def ask_remove(self, p):
+        d = Adw.AlertDialog(heading=f"Remove {title_of(p)}?", body="Your own files and settings are kept.",
+                            close_response="cancel")
+        d.add_response("cancel", "Cancel")
+        d.add_response("remove", "Remove")
+        d.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+        d.connect("response", lambda _d, r: r == "remove" and self.start("remove", [p["name"]], title_of(p)))
+        d.present(self)
+
+    def set_busy(self, busy):
+        for b in self.action_buttons:
+            b.set_sensitive(not busy)
+
+    def start(self, verb, names, what):
+        if self.job:
+            return
+        doing, done = {"install": ("Installing", "is installed"), "remove": ("Removing", "was removed"),
+                       "upgrade": ("Updating", "is up to date"), "autoremove": ("Removing", "were removed"),
+                       "update": ("Refreshing the", "")}[verb]
+        self.job_total = self.job_before = 0
+        self.job_text.set_label(f"{doing} {what}…")
+        self.job_bar.set_fraction(0)
+        self.cancel_button.set_visible(verb in ("install", "upgrade"))
+        self.cancel_button.set_sensitive(True)
+        self.job_revealer.set_reveal_child(True)
+
+        def event(ev):
+            kind = ev["event"]
+            if kind == "plan":
+                self.job_total = ev.get("download", 0)
+            elif kind == "progress" and ev["phase"] == "Downloading":
+                title = title_of(self.packages.get(ev["name"], {"name": ev["name"]}))
+                self.job_text.set_label(f"Downloading {title}: {size_text(ev['done'])} of {size_text(ev['total'])}")
+                if self.job_total:
+                    self.job_bar.set_fraction(min(1, (self.job_before + ev["done"]) / self.job_total))
+                if ev["done"] >= ev["total"]:
+                    self.job_before += ev["total"]
+            elif kind == "progress":
+                self.job_text.set_label(f"{doing} {title_of(self.packages.get(ev['name'], {'name': ev['name']}))}…")
+                self.job_bar.set_fraction(ev["done"] / ev["total"] if ev["total"] else 1)
+
+        def ended(ok, error):
+            GLib.source_remove(pulse)
+            self.job = None
+            self.job_revealer.set_reveal_child(False)
+            if ok and verb != "update":
+                self.toasts.add_toast(Adw.Toast(title=f"{what[0].upper() + what[1:]} {done}"))
+            elif not ok and error == "stopped":
+                self.toasts.add_toast(Adw.Toast(title="Cancelled. Nothing was changed."))
+            elif not ok and error != "":        # "": the password window was closed
+                d = Adw.AlertDialog(heading="That did not work", body=error or "cpkg stopped unexpectedly.")
+                d.add_response("ok", "Close")
+                d.present(self)
+            self.load()
+
+        def waiting():                          # until there is a number to show
+            if self.job_bar.get_fraction() == 0:
+                self.job_bar.pulse()
+            return True
+        pulse = GLib.timeout_add(150, waiting)
+        self.job = True
+        self.set_busy(True)
+        self.job = Process(["/usr/bin/pkexec", HELPER, verb, *names], event, ended)
+
+    def cancel(self):
+        self.cancel_button.set_sensitive(False)
+        self.job_text.set_label("Cancelling…")
+        self.job.cancel()
+
+    def closing(self, *_):
+        if not self.job:
+            return False
+        self.toasts.add_toast(Adw.Toast(title="Please wait until this is finished"))
+        return True
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.win = None
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        css = Gtk.CssProvider()
+        css.load_from_path(STYLE)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_command_line(self, cmd):
+        names = cmd.get_arguments()[1:]
+        new = self.win is None
+        if new:
+            self.win = Window(self)
+            self.win.connect("destroy", lambda *_: setattr(self, "win", None))
+        if names and (new or not self.win.packages):
+            self.win.wanted = names[0]
+        elif names:
+            self.win.show_package(names[0])
+        self.win.present()
+        return 0
+
+
+if __name__ == "__main__":
+    GLib.set_application_name("Software")
+    sys.exit(App().run(sys.argv))

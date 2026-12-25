@@ -1,0 +1,18 @@
+name = "nmap"
+version = "7.991"
+release = 1
+title = "Nmap"
+description = "Look for computers and services in a network"
+details = """
+Shows which computers are in your network and which services they offer. Only scan networks that are yours or that you may test.
+
+The graphical Zenmap is not included.
+"""
+homepage = "https://nmap.org/"
+license = "NPSL-0.95"
+category = "Terminal"
+depends = ["connectos>=0.1.0", "libpcap", "openssl"]
+
+[build]
+section = "nmap"
+needs = ["libpcap"]

@@ -1,0 +1,20 @@
+name = "inkscape"
+version = "1.4.4"
+release = 1
+title = "Inkscape"
+description = "Draw logos, icons and illustrations"
+details = """
+A vector graphics editor: drawings stay sharp at any size. It works with SVG files and can also open and save PDF.
+
+Some extensions need Python modules that ConnectOS does not have yet (NumPy, cssselect, Scour) and will say so.
+"""
+homepage = "https://inkscape.org/"
+license = "GPL-3.0-or-later"
+category = "Graphics"
+launch = "org.inkscape.Inkscape.desktop"
+depends = ["connectos>=0.1.0", "gtkmm3", "gc", "gsl", "potrace", "poppler", "lxml"]
+
+[build]
+section = "inkscape"
+needs = ["gtkmm3", "gc", "gsl", "potrace"]
+icon = "usr/share/icons/hicolor/scalable/apps/org.inkscape.Inkscape.svg"

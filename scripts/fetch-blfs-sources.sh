@@ -4,6 +4,7 @@
 #
 #   scripts/fetch-blfs-sources.sh [RECIPE-DIR ...]
 #       default: build/common/blfs/foundation build/gnome build/kde
+#       A single recipe file (absolute path) can be given instead of a directory.
 #
 # Downloads run 8 at a time and resume; files already present are skipped.
 # Any failed download or checksum mismatch makes the script fail, naming the
@@ -20,10 +21,14 @@ mkdir -p "$SOURCES_CACHE"
 list="$(mktemp)"; sums="$(mktemp)"; sha="$(mktemp)"
 trap 'rm -f "$list" "$sums" "$sha"' EXIT
 for d in "${dirs[@]}"; do
-  compgen -G "$PROJECT/$d/*.sh" >/dev/null || continue
-  grep -hoP '^# SOURCE=\K\S+' "$PROJECT/$d"/*.sh >>"$list" || true
-  grep -hoP '^# MD5=\K\S+ \S+' "$PROJECT/$d"/*.sh | awk '{print $1"  "$2}' >>"$sums" || true
-  grep -hoP '^# SHA256=\K\S+ \S+' "$PROJECT/$d"/*.sh | awk '{print $1"  "$2}' >>"$sha" || true
+  if [ -f "$d" ]; then recipes=("$d")
+  else
+    compgen -G "$PROJECT/$d/*.sh" >/dev/null || continue
+    recipes=("$PROJECT/$d"/*.sh)
+  fi
+  grep -hoP '^# SOURCE=\K\S+' "${recipes[@]}" >>"$list" || true
+  grep -hoP '^# MD5=\K\S+ \S+' "${recipes[@]}" | awk '{print $1"  "$2}' >>"$sums" || true
+  grep -hoP '^# SHA256=\K\S+ \S+' "${recipes[@]}" | awk '{print $1"  "$2}' >>"$sha" || true
 done
 sort -u -o "$list" "$list"
 sort -u -o "$sums" "$sums"

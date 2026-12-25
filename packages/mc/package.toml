@@ -1,0 +1,15 @@
+name = "mc"
+version = "4.8.33"
+release = 1
+title = "Midnight Commander"
+description = "File manager with two panels"
+details = """
+Copy, move and edit files with two folders side by side, also inside archives and on other computers. Start it with: mc
+"""
+homepage = "https://midnight-commander.org/"
+license = "GPL-3.0-or-later"
+category = "Terminal"
+depends = ["connectos>=0.1.0", "glib2", "slang"]
+
+[build]
+section = "mc"

@@ -1,0 +1,11 @@
+name = "gc"
+version = "8.2.12"
+release = 1
+description = "Garbage collector for C and C++"
+homepage = "https://www.hboehm.info/gc/"
+license = "MIT-style"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "gc"

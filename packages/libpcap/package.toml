@@ -1,0 +1,11 @@
+name = "libpcap"
+version = "1.10.6"
+release = 1
+description = "Captures network packets"
+homepage = "https://www.tcpdump.org/"
+license = "BSD-3-Clause"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "libpcap"

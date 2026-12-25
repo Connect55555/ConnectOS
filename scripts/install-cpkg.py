@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Put cpkg, its configuration and the list of built-in components in a root.
+"""Put cpkg, its configuration, the Software app and the list of built-in
+components in a root.
 
     scripts/install-cpkg.py ROOT EDITION STATE-DIR...
 
@@ -14,6 +15,23 @@ import sys
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = re.compile(r"[-_]v?(\d[A-Za-z0-9.+_]*?)(?:[.-](?:source|src|stable))?\.(?:tar|tgz|zip)\b")
+
+
+def install_software_app(root):
+    """The graphical installer, the same in both editions."""
+    if not (root / "usr/lib/girepository-1.0/Adw-1.typelib").exists():
+        sys.exit("install-cpkg: the Software app needs libadwaita, which this edition does not have")
+    src = PROJECT / "config/common/software"
+    for a, b, mode in [("connectos-software", "usr/bin", 0o755),
+                       ("connectos-software-helper", "usr/libexec", 0o755),
+                       ("style.css", "usr/share/connectos-software", 0o644),
+                       ("org.connectos.software.policy", "usr/share/polkit-1/actions", 0o644),
+                       ("org.connectos.Software.desktop", "usr/share/applications", 0o644),
+                       ("org.connectos.Software.svg", "usr/share/icons/hicolor/scalable/apps", 0o644)]:
+        dest = root / b / a
+        dest.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+        shutil.copyfile(src / a, dest)
+        dest.chmod(mode)
 
 
 def main():
@@ -47,6 +65,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
         shutil.copyfile(src / a, dest)
         dest.chmod(mode)
+    install_software_app(root)
     lib = root / "usr/lib/cpkg"
     lib.mkdir(exist_ok=True)
     (lib / "system.json").write_text(json.dumps({"edition": edition, "components": dict(sorted(components.items()))},

@@ -65,6 +65,7 @@ if ! done_step config; then
   info "[$ED] applying edition configuration"
   python3 -I "$PROJECT/scripts/install-cpkg.py" "$EROOT" "$ED" "$STATEDIR" "$EST"
   install -Dm644 "$PROJECT/config/common/fonts/50-connectos.conf" "$EROOT/etc/fonts/conf.d/50-connectos.conf"
+  install -Dm644 "$PROJECT/config/common/pam/polkit-1" "$EROOT/etc/pam.d/polkit-1"
   install -Dm644 "$PROJECT/config/common/skel/.bashrc" "$EROOT/etc/skel/.bashrc"
   chmod 0440 "$EROOT"/etc/sudoers.d/*       # the book leaves them readable by everyone
   chroot "$EROOT" /usr/sbin/visudo -cq || die "sudo rejects its settings"

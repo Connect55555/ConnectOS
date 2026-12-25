@@ -16,6 +16,15 @@ echo "live ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/90-connectos-live
 chmod 0440 /etc/sudoers.d/90-connectos-live
 visudo -cq
 
+# The same for the Software app: "live" has no password to ask for.
+cat > /etc/polkit-1/rules.d/45-connectos-live.rules << "EOF"
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.connectos.software.") == 0 && subject.user == "live" && subject.local && subject.active)
+        return polkit.Result.YES;
+});
+EOF
+chmod 0644 /etc/polkit-1/rules.d/45-connectos-live.rules
+
 # No screen lock and no blanking while trying or installing ConnectOS.
 cat > /usr/share/glib-2.0/schemas/95_connectos-live.gschema.override << "EOF"
 [org.gnome.desktop.screensaver]

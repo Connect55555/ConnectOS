@@ -1,0 +1,20 @@
+name = "gimp"
+version = "3.2.4"
+release = 1
+title = "GIMP"
+description = "Edit photos and paint pictures"
+details = """
+The GNU Image Manipulation Program. Retouch photos, work with layers and masks, draw with many brushes, and open or save most picture formats, including Photoshop files.
+
+The manual is not included; GIMP opens it on the web.
+"""
+homepage = "https://www.gimp.org/"
+license = "GPL-3.0-or-later"
+category = "Graphics"
+launch = "gimp.desktop"
+depends = ["connectos>=0.1.0", "gegl", "babl", "gtk3", "mypaint-brushes"]
+
+[build]
+section = "gimp"
+needs = ["mypaint-brushes"]
+icon = "usr/share/icons/hicolor/scalable/apps/gimp.svg"

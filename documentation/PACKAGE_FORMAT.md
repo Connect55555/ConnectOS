@@ -24,7 +24,14 @@ depends = ["ncurses>=6.5"]
 cpkg build nano.toml DESTDIR -o packages/
 ```
 
-The same input always gives the same file.
+The same input always gives the same file. `--icon FILE.png` adds a picture for
+the Software app (PNG, at most 64 KB).
+
+The official packages are built by `scripts/build-packages.py` from the
+descriptions in `packages/`. It runs the commands of the Beyond Linux From
+Scratch book in an overlay on top of the finished system. What they add is the
+package. It refuses a package that would change a file of the system, or that
+needs a library neither the system nor its dependencies have.
 
 ## Fields
 
@@ -34,9 +41,12 @@ The same input always gives the same file.
 | `version`, `release` | Upstream version, and a number that grows when only the packaging changes |
 | `arch` | `x86_64` (default) or `any` |
 | `description`, `homepage`, `license`, `category` | Shown to the user |
+| `title`, `details` | Optional name and longer text for the Software app |
+| `launch` | Optional menu entry that "Open" starts, for example `gimp.desktop`; must be in the package |
 | `depends` | `"name"` or `"name>=1.2"`, with `>= <= = > <` |
 | `provides` | Other names this package satisfies, for example `"www-browser"` |
 | `conflicts` | Packages that cannot be installed together with it |
+| `icon` | Written by `cpkg build --icon` |
 | `format`, `installed_size`, `files` | Written by `cpkg build` |
 
 `files` lists every file, directory and symbolic link with its mode, size and

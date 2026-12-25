@@ -1,0 +1,12 @@
+name = "libplacebo"
+version = "7.360.1"
+release = 1
+description = "Video rendering library"
+homepage = "https://code.videolan.org/videolan/libplacebo"
+license = "LGPL-2.1-or-later"
+category = "Library"
+depends = ["connectos>=0.1.0", "vulkan-loader"]
+
+[build]
+section = "libplacebo"
+needs = ["glad"]

@@ -1,0 +1,8 @@
+# Used when a program asks for an administrator's password (polkit, pkexec).
+# polkit's own file includes only system-auth, which in ConnectOS covers just
+# the password itself; the other steps would then fall to "other" and be denied.
+auth      include     system-auth
+account   include     system-account
+password  include     system-password
+session   required    pam_env.so
+session   include     system-session

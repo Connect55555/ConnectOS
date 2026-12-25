@@ -42,10 +42,14 @@ KVER="$(cat "$ROOT/boot/connectos-kernel-release")"
 [ -f "$ROOT/boot/vmlinuz-$KVER" ] || die "kernel image missing in $ROOT/boot"
 
 info "[$NAME] staging live root from $ROOT"
+# Static libraries (680 MB) and Python's own tests (160 MB) stay out of the image:
+# programs use the shared libraries, and compilers need only gcc's own ones.
 rm -rf "$STAGE" "$TREE"
 mkdir -p "$STAGE" "$TREE"/{LiveOS,boot/grub,EFI/BOOT}
 rsync -aHAX --numeric-ids \
   --exclude=/sources --exclude=/connectos-build --exclude=/tools \
+  --include=/usr/lib/libc_nonshared.a --exclude='/usr/lib/*.a' --exclude='/usr/lib/valgrind/*.a' \
+  --exclude='/usr/lib/python3*/test' \
   --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' --exclude='/tmp/*' \
   "$ROOT/" "$STAGE/"
 

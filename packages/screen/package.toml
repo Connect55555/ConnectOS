@@ -1,0 +1,16 @@
+name = "screen"
+version = "5.0.2"
+release = 1
+title = "GNU Screen"
+description = "Keep terminal programs running in the background"
+details = """
+Start a program in screen, close the window, and come back to it later with: screen -r
+"""
+homepage = "https://www.gnu.org/software/screen/"
+license = "GPL-3.0-or-later"
+category = "Terminal"
+depends = ["connectos>=0.1.0", "ncurses"]
+
+[build]
+section = "screen"
+drop = ["usr/share/terminfo/*"]

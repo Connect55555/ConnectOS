@@ -594,6 +594,50 @@ def t_json():
     expect(t.returncode == 1 and "not confirmed" in t.stdout, t.stdout)
 
 
+def t_dry_run():
+    """--dry-run shows the plan, refuses what cannot work and changes nothing"""
+    before = tree()
+    has(run("--dry-run", "install", "hello"), "libhello 1.0-1  [dependency]", "nothing was changed")
+    has(run("--dry-run", "install", "impossible", ok=False), "needs not-there")
+    expect(before == tree(), "a dry run changed something")
+    run("install", "hello")
+    before = tree()
+    has(run("--dry-run", "remove", "hello"), "remove  hello", "nothing was changed")
+    has(run("--dry-run", "remove", "libhello", ok=False), "hello needs libhello")
+    has(run("--dry-run", "upgrade"), "Nothing to do")
+    has(run("--dry-run", "autoremove"), "Nothing to remove")
+    has(run("--dry-run", "update", ok=False), "does not work")
+    expect(before == tree(), "a dry run changed something")
+
+
+def t_presentation():
+    """title, icon and menu entry reach the package list; bad ones are refused"""
+    png = b"\x89PNG\r\n\x1a\n" + b"x" * 50
+    with open(f"{W}/i.png", "wb") as f:
+        f.write(png)
+    os.makedirs(f"{W}/d2/usr/share/applications", exist_ok=True)
+    with open(f"{W}/d2/usr/share/applications/p.desktop", "w") as f:
+        f.write("[Desktop Entry]\n")
+
+    def pack(icon="i.png", ok=True, **meta):
+        with open(f"{W}/p.toml", "w") as f:
+            for k, v in {"name": "pretty", "version": "1.0", "title": "Pretty Thing", "launch": "p.desktop", **meta}.items():
+                f.write(f"{k} = {json.dumps(v)}\n")
+        return run("build", f"{W}/p.toml", f"{W}/d2", "-o", f"{REPO}/packages", "--icon", f"{W}/{icon}", ok=ok)
+    has(pack("p.toml", ok=False), "PNG")
+    has(pack(ok=False, launch="q.desktop"), "no usr/share/applications/q.desktop")
+    has(pack(ok=False, launch="../p.desktop"), "launch must name")
+    pack()
+    index()
+    run("update")
+    has(run("search", "pretty thing"), "pretty 1.0-1")
+    ev = json.loads(run("--json", "info", "pretty").splitlines()[0])
+    expect(base64.b64decode(ev["icon"]) == png and ev["title"] == "Pretty Thing" and ev["installed"] is None, ev)
+    run("install", "pretty")
+    ev = json.loads(run("--json", "list").splitlines()[0])
+    expect(ev["installed"] == "1.0-1" and ev["auto"] is False and ev["upgradable"] is False, ev)
+
+
 def t_reproducible():
     """building the same package twice gives the same file"""
     a = open(pkgfile("hello"), "rb").read()

@@ -1,0 +1,12 @@
+name = "pangomm1.4"
+version = "2.46.5"
+release = 1
+description = "Pango for C++ (1.4 interface)"
+homepage = "https://gtkmm.gnome.org/"
+license = "LGPL-2.1-or-later"
+category = "Library"
+depends = ["connectos>=0.1.0", "pango", "glibmm2.4", "cairomm1.0"]
+
+[build]
+section = "pangomm"
+needs = ["glibmm2.4", "cairomm1.0"]

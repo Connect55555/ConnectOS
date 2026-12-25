@@ -18,13 +18,14 @@ Using packages:
   cpkg repos                     show the configured repositories
 
 Making packages and repositories:
-  cpkg build META.toml DESTDIR [-o DIR]
+  cpkg build META.toml DESTDIR [-o DIR] [--icon FILE.png]
   cpkg repo keygen PRIVATE.pem PUBLIC.pem
   cpkg repo index DIR --name NAME --channel CHANNEL --key PRIVATE.pem
                   [--serial N] [--days N] [--base-url URL]
 
 Options:
   -y, --yes      do not ask for confirmation
+  -n, --dry-run  only show what install, upgrade, remove or autoremove would do
   --root DIR     work on the system in DIR instead of /
   --json         print one JSON event per line (for graphical programs)
 
@@ -57,6 +58,7 @@ SUFFIX = ".cpkg.tar.zst"
 MANIFEST = ".CPKG/manifest.json"
 MAX_INDEX = 64 << 20
 MAX_MANIFEST = 64 << 20
+MAX_ICON = 64 << 10
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9+._-]{0,99}\Z")
 VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9+._~]{0,99}\Z")
 DEP_RE = re.compile(r"([a-z0-9][a-z0-9+._-]*?)\s*(?:(>=|<=|=|>|<)\s*([A-Za-z0-9][A-Za-z0-9+._~-]*))?\Z")
@@ -198,7 +200,7 @@ def check_meta(m, where):
         raise Error(f"{where}: invalid release {m.get('release')!r}")
     if m.get("arch") not in (ARCH, "any"):
         raise Error(f"{where}: made for {m.get('arch')!r}, this system is {ARCH}")
-    for key in ("description", "homepage", "license", "category"):
+    for key in ("description", "homepage", "license", "category", "title", "details", "launch"):
         if not isinstance(m.get(key, ""), str):
             raise Error(f"{where}: {key} must be text")
     for key in ("depends", "provides", "conflicts"):
@@ -206,8 +208,20 @@ def check_meta(m, where):
             raise Error(f"{where}: {key} must be a list")
         for d in m.get(key, []):
             parse_dep(d)
+    if "/" in m.get("launch", "") or m.get("launch", ".desktop")[-8:] != ".desktop":
+        raise Error(f"{where}: launch must name a .desktop file")
+    if "icon" in m:
+        try:
+            check_icon(base64.b64decode(m["icon"], validate=True), where)
+        except (ValueError, TypeError):
+            raise Error(f"{where}: invalid icon") from None
     if type(m.get("installed_size", 0)) is not int or m.get("installed_size", 0) < 0:
         raise Error(f"{where}: invalid installed_size")
+
+
+def check_icon(raw, where):
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n") or len(raw) > MAX_ICON:
+        raise Error(f"{where}: the icon must be a PNG picture of at most {human(MAX_ICON)}")
 
 
 def check_path(p, where):
@@ -446,6 +460,8 @@ class System:
         return os.path.join(self.root, p)
 
     def lock(self):
+        if opts.dry_run:            # changes nothing, so anyone may do it
+            return
         try:
             for d in ("installed", "repos"):
                 os.makedirs(os.path.join(self.db, d), exist_ok=True)
@@ -968,12 +984,19 @@ def run_triggers(sysm, paths):
 # -------------------------------------------------------------------- commands
 class Options:
     yes = False
+    dry_run = False
+
+
+class DryRun(Exception):
+    """Everything is worked out and shown; stop here."""
 
 
 opts = Options()
 
 
 def confirm():
+    if opts.dry_run:
+        raise DryRun
     if opts.yes:
         return
     if out.json or not sys.stdin.isatty():
@@ -995,7 +1018,7 @@ def run_install(sysm, requests, upgrade=()):
             reqs.append(r)
     todo = resolve(sysm, reqs, avail, upgrade)
     if not todo:
-        if chosen_marks:
+        if chosen_marks and not opts.dry_run:
             apply_changes(sysm, [], [])
         out.say("Nothing to do.")
         out.event("done", changed=[])
@@ -1141,7 +1164,10 @@ def brief(p, state=""):
 def public(p, inst):
     d = {k: v for k, v in p.items() if not k.startswith("_") and k != "files"}
     d["repo"] = p.get("_repo", p.get("repo"))
-    d["installed"] = evr(inst[p["name"]]) if p["name"] in inst else None
+    old = inst.get(p["name"])
+    d["installed"] = evr(old) if old else None
+    d["auto"] = bool(old and old.get("auto"))
+    d["upgradable"] = bool(old) and evr_cmp(evr(p), evr(old)) > 0
     return d
 
 
@@ -1151,7 +1177,7 @@ def cmd_search(sysm, args):
     inst, found = sysm.installed(), 0
     local = {n: [p] for n, p in inst.items()}
     for n, c in sorted((local | sysm.available()).items()):
-        text = f"{n} {c[0].get('description', '')} {c[0].get('category', '')}".lower()
+        text = " ".join([n, *(c[0].get(k, "") for k in ("title", "description", "category"))]).lower()
         if all(w.lower() in text for w in args):
             found += 1
             out.say(brief(c[0], " [installed]" if n in inst else "")) if not out.json else \
@@ -1193,7 +1219,7 @@ def cmd_info(sysm, args):
     if out.json:
         out.event("package", **public(p, inst))
         return
-    rows = [("Name", p["name"]), ("Version", p["version"] if p.get("system") else evr(p)),
+    rows = [("Title", p.get("title")), ("Name", p["name"]), ("Version", p["version"] if p.get("system") else evr(p)),
             ("Installed", "part of the ConnectOS system" if p.get("system") else
              evr(inst[p["name"]]) if p["name"] in inst else "no"),
             ("Repository", p.get("_repo", p.get("repo"))), ("Description", p.get("description")),
@@ -1282,16 +1308,16 @@ def take(args, name, default=None):
 
 
 def cmd_build(sysm, args):
-    outdir = take(args, "-o", ".")
+    outdir, icon = take(args, "-o", "."), take(args, "--icon")
     if len(args) != 2:
-        raise Error("use: cpkg build META.toml DESTDIR [-o DIR]")
+        raise Error("use: cpkg build META.toml DESTDIR [-o DIR] [--icon FILE.png]")
     try:
         with open(args[0], "rb") as f:
             meta = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError) as e:
         raise Error(f"{args[0]}: {e}") from None
     allowed = {"name", "version", "release", "arch", "description", "homepage", "license", "category",
-               "depends", "provides", "conflicts"}
+               "depends", "provides", "conflicts", "title", "details", "launch"}
     if set(meta) - allowed:
         raise Error(f"{args[0]}: unknown field {min(set(meta) - allowed)}")
     man = {"format": FORMAT, "release": 1, "arch": ARCH, **meta}
@@ -1317,8 +1343,13 @@ def cmd_build(sysm, args):
         files.pop(top, None)
     man["files"] = dict(sorted(files.items()))
     man["installed_size"] = sum(e.get("size", 0) for e in files.values())
+    if icon:
+        with open(icon, "rb") as f:
+            man["icon"] = base64.b64encode(f.read()).decode()
     check_meta(man, args[0])
     check_files(man["files"], args[0])
+    if "launch" in man and f"usr/share/applications/{man['launch']}" not in files:
+        raise Error(f"{args[0]}: the package has no usr/share/applications/{man['launch']}")
     if not files:
         raise Error(f"{dest}: nothing to package")
     epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
@@ -1396,6 +1427,8 @@ def main(argv):
     for a in it:
         if a in ("-y", "--yes"):
             opts.yes = True
+        elif a in ("-n", "--dry-run"):
+            opts.dry_run = True
         elif a == "--json":
             out.json = True
         elif a == "--root":
@@ -1412,8 +1445,13 @@ def main(argv):
         return 0 if args else 2
     if args[0] not in COMMANDS:
         raise Error(f"unknown command {args[0]!r}; see: cpkg --help")
+    if opts.dry_run and args[0] not in ("install", "upgrade", "remove", "autoremove"):
+        raise Error(f"--dry-run does not work with {args[0]}")
     os.umask(0o022)
-    COMMANDS[args[0]](System(root), args[1:])
+    try:
+        COMMANDS[args[0]](System(root), args[1:])
+    except DryRun:
+        out.say("Dry run: nothing was changed.")
     return 0
 
 

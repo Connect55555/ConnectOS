@@ -1,0 +1,45 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The part of ConnectOS Software that runs as root, through pkexec.
+
+    connectos-software-helper update
+    connectos-software-helper install|remove NAME...
+    connectos-software-helper upgrade [NAME...]
+    connectos-software-helper autoremove
+
+It only starts cpkg with these commands and package names: no options, no
+files, so nothing that is not in a signed repository can be installed through
+it. The line "cancel" on standard input stops cpkg, which then restores the
+previous state."""
+import os
+import re
+import signal
+import subprocess
+import sys
+import threading
+
+NAME = re.compile(r"[a-z0-9][a-z0-9+._-]{0,99}\Z")      # as in cpkg
+VERBS = {"update": (0, 0), "autoremove": (0, 0), "install": (1, 100), "remove": (1, 100), "upgrade": (0, 100)}
+
+
+def main():
+    verb, names = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    low, high = VERBS.get(verb, (1, 0))
+    if not low <= len(names) <= high or not all(NAME.match(n) and not n.endswith(".cpkg.tar.zst") for n in names):
+        sys.exit("connectos-software-helper: this is started by ConnectOS Software")
+    os.chdir("/")
+    p = subprocess.Popen(["/usr/bin/cpkg", "--json", "--yes", verb, *names], stdin=subprocess.DEVNULL,
+                         env={"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C.UTF-8", "HOME": "/root"})
+
+    def listen():
+        for line in sys.stdin:
+            if line.strip() == "cancel" and p.poll() is None:
+                p.send_signal(signal.SIGTERM)
+                return
+    threading.Thread(target=listen, daemon=True).start()
+    rc = p.wait()
+    sys.stdout.flush()
+    os._exit(rc if 0 <= rc < 126 or rc == 130 else 1)
+
+
+main()

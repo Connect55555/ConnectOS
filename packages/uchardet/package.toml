@@ -1,0 +1,11 @@
+name = "uchardet"
+version = "0.0.8"
+release = 1
+description = "Finds out the encoding of a text"
+homepage = "https://www.freedesktop.org/wiki/Software/uchardet/"
+license = "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+category = "Library"
+depends = ["connectos>=0.1.0"]
+
+[build]
+section = "uchardet"

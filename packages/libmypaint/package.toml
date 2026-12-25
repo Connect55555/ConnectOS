@@ -1,0 +1,11 @@
+name = "libmypaint"
+version = "1.6.1"
+release = 1
+description = "Brush engine used by painting programs"
+homepage = "https://github.com/mypaint/libmypaint"
+license = "ISC"
+category = "Library"
+depends = ["connectos>=0.1.0", "json-c"]
+
+[build]
+section = "libmypaint"

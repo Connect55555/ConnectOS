@@ -1,0 +1,12 @@
+name = "tree"
+version = "2.3.2"
+release = 1
+title = "tree"
+description = "Show folders as a tree"
+homepage = "https://gitlab.com/OldManProgrammer/unix-tree"
+license = "GPL-2.0-or-later"
+category = "Terminal"
+depends = ["connectos>=0.1.0", "glibc"]
+
+[build]
+section = "tree"

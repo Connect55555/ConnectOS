@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Software
+GenericName=Software Installer
+Comment=Find, install and remove programs
+Exec=connectos-software
+Icon=org.connectos.Software
+Categories=System;PackageManager;GTK;
+Keywords=install;remove;uninstall;program;package;app;store;cpkg;update;
+StartupNotify=true
+DBusActivatable=false

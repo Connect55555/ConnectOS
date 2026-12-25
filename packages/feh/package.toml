@@ -1,0 +1,18 @@
+name = "feh"
+version = "3.12.4"
+release = 1
+title = "feh"
+description = "Fast picture viewer"
+details = """
+Shows pictures one by one, as thumbnails or as a slide show. Start it from Files with "Open With", or in the terminal: feh FOLDER
+"""
+homepage = "https://feh.finalrewind.org/"
+license = "MIT"
+category = "Graphics"
+launch = "feh.desktop"
+depends = ["connectos>=0.1.0", "imlib2", "curl", "libexif"]
+
+[build]
+section = "feh"
+needs = ["imlib2"]
+icon = "usr/share/icons/hicolor/scalable/apps/feh.svg"
