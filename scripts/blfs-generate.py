@@ -96,7 +96,7 @@ HEAVY = {"webkitgtk": 4, "spidermonkey": 2, "qt6": 2, "nodejs": 2}
 
 # Long builds that go on where they stopped, once this file exists. Only for
 # recipes that change nothing in the source tree before building.
-RESUME = {"webkitgtk": "build/build.ninja"}
+RESUME = {"webkitgtk": "build/build.ninja", "qt6": "build.ninja"}
 
 # Whole blocks to leave out, by pattern, with the reason.
 DROP_BLOCK_RES = [

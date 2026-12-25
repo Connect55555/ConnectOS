@@ -1,5 +1,7 @@
 # Qt in /usr, as the book describes for that choice. GNOME only needs what VLC's
 # window uses; KDE needs the parts that Plasma and its programs use.
+# A stopped build goes on in its folder (RESUME): what is set up there stays as it is.
+if [ ! -f build.ninja ]; then
 rm -rf qtwebengine qt3d qtquick3dphysics qtopcua
 parts=()
 if [ -x /usr/bin/gnome-shell ]; then parts=(-submodules qtbase,qtsvg,qtdeclarative,qtwayland)
@@ -22,6 +24,7 @@ fi
             -release -dbus-linked -openssl-linked -system-sqlite \
             -nomake examples -nomake tests -no-rpath -no-sbom -journald \
             "${parts[@]}"
+fi
 ninja
 ninja install
 

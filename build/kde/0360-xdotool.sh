@@ -4,13 +4,11 @@
 # TARBALL=xdotool-4.20260303.1.tar.gz
 # SOURCE=https://github.com/jordansissel/xdotool/archive/v4.20260303.1/xdotool-4.20260303.1.tar.gz
 # MD5=fc6864ebb381f8b50c37e2d46dbd37b1 xdotool-4.20260303.1.tar.gz
+# DEVIATION: command body replaced by build/common/blfs/overrides/xdotool.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
+# As in the book, without its test suite: that needs Ruby and complete X11 desktops,
+# and starts screen after screen for ever when they are missing.
 make WITHOUT_RPATH_FIX=1
-
-cd t
-make all-headless
-cd ..
-
 make PREFIX=/usr INSTALLMAN=/usr/share/man install

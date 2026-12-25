@@ -4,6 +4,7 @@
 # TARBALL=qt-everywhere-src-6.11.2.tar.xz
 # SOURCE=https://download.qt.io/archive/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz
 # MD5=669c1f3a41c37fdda389094882044d7a qt-everywhere-src-6.11.2.tar.xz
+# RESUME=build.ninja
 # DEVIATION: command body replaced by build/common/blfs/overrides/qt6.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
@@ -12,6 +13,8 @@ connectos_limit_jobs 2
 
 # Qt in /usr, as the book describes for that choice. GNOME only needs what VLC's
 # window uses; KDE needs the parts that Plasma and its programs use.
+# A stopped build goes on in its folder (RESUME): what is set up there stays as it is.
+if [ ! -f build.ninja ]; then
 rm -rf qtwebengine qt3d qtquick3dphysics qtopcua
 parts=()
 if [ -x /usr/bin/gnome-shell ]; then parts=(-submodules qtbase,qtsvg,qtdeclarative,qtwayland)
@@ -34,6 +37,7 @@ fi
             -release -dbus-linked -openssl-linked -system-sqlite \
             -nomake examples -nomake tests -no-rpath -no-sbom -journald \
             "${parts[@]}"
+fi
 ninja
 ninja install
 
