@@ -93,7 +93,8 @@ def start(app):
     return (f"f=/usr/share/applications/{app}.desktop; if grep -q ^DBusActivatable=true $f; then "
             # gio launch leaves before its D-Bus message is sent, so send it here
             f"gdbus call --session -d {app} -o /{app.replace('.', '/')} -m org.freedesktop.Application.Activate '{{}}' >/tmp/a.log 2>&1; "
-            f"else (gio launch $f >/tmp/a.log 2>&1 &); fi; true")
+            # in the desktop's session, not that of the serial console, or polkit refuses
+            f"else (systemd-run --user --scope -q gio launch $f >/tmp/a.log 2>&1 &); fi; true")
 
 
 def main():

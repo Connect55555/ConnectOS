@@ -135,12 +135,16 @@ def frame_svg(r, fill_op, border_op, hi_op, prefix="", with_mask=True, with_shad
     m = max(6, r // 2)
     for side in ("top", "bottom", "left", "right"):
         out.append(f'<rect id="{p}hint-{side}-margin" style="fill:none" width="{m}" height="{m}" x="0" y="0"/>')
+    # Without this, Plasma repeats the 4 pixel edges instead of stretching them,
+    # which shows as stripes.
+    out.append(f'<rect id="{p}hint-stretch-borders" style="fill:none" width="1" height="1" x="0" y="0"/>')
     if with_mask:   # opaque copy: tells KWin where to blur
         mp = "mask-" + p
         for name, (d, _) in corners.items():
             out.append(f'<path id="{mp}{name}" style="fill:#000000" d="{d}"/>')
         for name, (x, y, w, h, _, _) in edges.items():
             out.append(f'<rect id="{mp}{name}" style="fill:#000000" x="{x}" y="{y}" width="{w}" height="{h}"/>')
+        out.append(f'<rect id="{mp}hint-stretch-borders" style="fill:none" width="1" height="1" x="0" y="0"/>')
         out.append(f'<rect id="{mp}center" style="fill:#000000" x="{q}" y="{q}" width="{c}" height="{c}"/>')
     if with_shadow:
         out.append(shadow_elements(r))
@@ -156,15 +160,20 @@ def shadow_elements(r):
     s = T["shadow"]["popup"]
     b = s["blur"]
     op = s["opacity"]["dark"] * 0.6
-    parts = ['<defs><radialGradient id="sh"><stop offset="0" stop-color="#000" '
-             f'stop-opacity="{op:.2f}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
-             '<linearGradient id="shv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" '
-             f'stop-opacity="{op:.2f}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>']
-    for name, x, y in (("topleft", 0, 0), ("topright", 1, 0), ("bottomleft", 0, 1), ("bottomright", 1, 1)):
-        parts.append(f'<rect id="shadow-{name}" x="{x*b}" y="{y*b}" width="{b}" height="{b}" style="fill:url(#sh)"/>')
-    for name in ("top", "bottom", "left", "right", "center"):
-        parts.append(f'<rect id="shadow-{name}" x="0" y="0" width="{b}" height="{b}" '
-                     f'style="fill:{"url(#shv)" if name != "center" else "none"}"/>')
+    # Darkest at the window, gone at the outer edge.
+    stops = (f'<stop offset="0" stop-color="#000" stop-opacity="{op:.2f}"/>'
+             f'<stop offset="0.5" stop-color="#000" stop-opacity="{op * 0.3:.2f}"/>'
+             '<stop offset="1" stop-color="#000" stop-opacity="0"/>')
+    parts = ["<defs>"]
+    for name, x, y in (("topleft", 1, 1), ("topright", 0, 1), ("bottomleft", 1, 0), ("bottomright", 0, 0)):
+        parts.append(f'<radialGradient id="sh-{name}" cx="{x}" cy="{y}" fx="{x}" fy="{y}" r="1">{stops}</radialGradient>')
+    for name, x1, y1, x2, y2 in (("top", 0, 1, 0, 0), ("bottom", 0, 0, 0, 1), ("left", 1, 0, 0, 0), ("right", 0, 0, 1, 0)):
+        parts.append(f'<linearGradient id="sh-{name}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{stops}</linearGradient>')
+    parts.append("</defs>")
+    for name in ("topleft", "topright", "bottomleft", "bottomright", "top", "bottom", "left", "right"):
+        parts.append(f'<rect id="shadow-{name}" x="0" y="0" width="{b}" height="{b}" style="fill:url(#sh-{name})"/>')
+    parts.append(f'<rect id="shadow-center" x="0" y="0" width="{b}" height="{b}" style="fill:none"/>')
+    parts.append('<rect id="shadow-hint-stretch-borders" style="fill:none" width="1" height="1" x="0" y="0"/>')
     for side in ("top", "bottom", "left", "right"):
         off = b if side != "top" else max(2, b - T["shadow"]["popup"]["y"])
         parts.append(f'<rect id="shadow-hint-{side}-margin" width="{off}" height="{off}" style="fill:none"/>')

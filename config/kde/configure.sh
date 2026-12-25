@@ -14,6 +14,7 @@ missing() { echo "configure: $*" >&2; exit 1; }
 install -d "$ROOT/etc/xdg" "$ROOT/etc/sddm.conf.d"
 install -m644 "$HERE/xdg/"* "$ROOT/etc/xdg/"
 install -m644 "$HERE/sddm.conf" "$ROOT/etc/sddm.conf.d/10-connectos.conf"
+install -Dm644 -t "$ROOT/usr/share/konsole" "$HERE/konsole/"*
 chroot "$ROOT" systemctl enable sddm.service
 chroot "$ROOT" systemctl set-default graphical.target
 

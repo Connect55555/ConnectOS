@@ -74,7 +74,10 @@ end = time.time() + secs
 while True:
     seen, found = [], []
     for o in all_shown():
-        name, role = o.get_name() or "", o.get_role_name()
+        try:
+            name, role = o.get_name() or "", o.get_role_name()
+        except GLib.GError:     # the window was just redrawn without it
+            continue
         seen.append(f"{role}:{name}")
         if what in ("click", "button") and role in ("button", "push button", "toggle button", "radio button", "page tab", "tab") \
                 and (name == want or name.startswith(want + ",")):

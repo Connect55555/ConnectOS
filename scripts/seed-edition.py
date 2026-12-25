@@ -153,6 +153,10 @@ def main():
     # It also sets the permissions of sudo's rule, which looks like a change.
     if "/etc/sudoers.d/00-sudo" not in take:
         take.append("/etc/sudoers.d/00-sudo")
+    # The browser's own files were packed again after the recipe had run.
+    omni = "/usr/lib/connectos-browser/browser/omni.ja"
+    if any(plain(n) == "firefox" for _, n in reuse) and omni not in take:
+        take.append(omni)
     # The configuration step hides the toolkits' demo programs from the menu.
     # They belong to the foundation, and every edition wants them hidden.
     for f in sorted(os.listdir(f"{src}/usr/share/applications")):
