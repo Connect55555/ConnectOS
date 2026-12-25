@@ -65,10 +65,20 @@ BIOS_CHECKS = [
 DESKTOP_CHECKS = {
     "kde": [
         ("display manager active", "systemctl is-active sddm", r"^active$"),
-        ("Plasma session running", "pgrep -x plasmashell >/dev/null && echo yes || echo no", r"^yes$"),
-        ("KWin blur effect loaded",
-         "sudo -u live XDG_RUNTIME_DIR=/run/user/$(id -u live) qdbus6 org.kde.KWin /Effects "
-         "org.kde.kwin.Effects.isEffectLoaded blur", r"^true$"),
+        ("Plasma running for the live user",
+         "for i in $(seq 90); do pgrep -u live -x plasmashell >/dev/null && break; sleep 1; done; sleep 8; "
+         "pgrep -u live -x plasmashell >/dev/null && echo yes || echo no", r"^yes$"),
+        ("live user has a Wayland session",
+         "for s in $(loginctl list-sessions --no-legend | awk '{print $1}'); do "
+         "loginctl show-session $s -p Name -p Type | paste -sd,; done | grep live | grep -c wayland", r"^1$"),
+        ("ConnectOS window frame in use",
+         "export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; "
+         "qdbus6 org.kde.KWin /KWin supportInformation | grep -c '__aurorae__svg__ConnectOS-Glass-Dark'", r"^[1-9]"),
+        ("ConnectOS Plasma theme in use",
+         "kreadconfig6 --file plasmarc --group Theme --key name", r"^ConnectOS-Glass-Frosted$"),
+        ("no part of Plasma failed", "systemctl --user --failed --no-legend --plain | wc -l", r"^0$"),
+        ("no program crashed",
+         "journalctl -b --no-pager -q | grep -cE 'dumped core|segfault at'", r"^0$"),
         ("audio: PipeWire running", "pgrep -x pipewire >/dev/null && echo yes || echo no", r"^yes$"),
         ("NetworkManager active", "systemctl is-active NetworkManager", r"^active$"),
     ],

@@ -35,6 +35,9 @@ DEFAULT = ["org.gnome.Nautilus", "org.gnome.Epiphany", "org.gnome.Terminal", "or
            # last of the programs: its permission question stays open and covers the others
            "org.gnome.Snapshot",
            "dock:Files", "dock:Web", "dock:Terminal", "dock:Settings", "dock:Apps"]
+DEFAULT_KDE = ["org.kde.dolphin", "org.kde.konsole", "systemsettings", "org.kde.kate", "org.kde.gwenview",
+               "org.kde.okular", "org.kde.ark", "org.kde.spectacle", "org.kde.plasma-systemmonitor",
+               "org.kde.kinfocenter", "connectos-browser", "vlc", "org.connectos.Software"]
 # Where the icons of the untouched dock are on a 1280x800 screen.
 DOCK = {"Files": 550, "Web": 598, "Terminal": 646, "Settings": 694, "Apps": 736}
 DOCK_Y = 756
@@ -95,7 +98,7 @@ def start(app):
 
 def main():
     iso, out = sys.argv[1], pathlib.Path(sys.argv[2])
-    apps = sys.argv[3:] or DEFAULT
+    apps = sys.argv[3:]
     out.mkdir(parents=True, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="connectos-apps-")
     q = subprocess.Popen(["qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-machine", "q35", "-m", "4096", "-smp", "4",
@@ -113,7 +116,10 @@ def main():
         ser.send(f"export PS1='{qt.PROMPT}' TERM=dumb; stty -echo\n")
         ser.wait_for(re.escape(qt.PROMPT), 10)
         ser.run("export XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus")
-        ser.run("for i in $(seq 60); do systemctl --user is-active -q gnome-session.target && break; sleep 1; done; sleep 6")
+        kde = "yes" in ser.run("test -x /usr/bin/plasmashell && echo yes || echo no")
+        apps = apps or (DEFAULT_KDE if kde else DEFAULT)
+        target = "plasma-workspace.target" if kde else "gnome-session.target"
+        ser.run(f"for i in $(seq 60); do systemctl --user is-active -q {target} && break; sleep 1; done; sleep {12 if kde else 6}")
         ser.run("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP)=')")
         qmp.key("esc")
         time.sleep(3)
@@ -137,7 +143,7 @@ def main():
                     qmp.shot(pic)
                     break
             errs = ser.run("journalctl -b --no-pager -q --since @$(cat /tmp/t0) | "
-                           "grep -E 'dumped core|segfault at|JS ERROR|cannot open shared|Traceback|ImportError' | cut -c1-200 | head -n 5")
+                           "grep -E 'dumped core|segfault at|JS ERROR|plasmashell.*Error loading QML|cannot open shared|Traceback|ImportError' | cut -c1-200 | head -n 5")
             ok = seen is not None and changed(base, pic) > 0.04 and not errs
             bad += not ok
             print(f"[{'PASS' if ok else 'FAIL'}] {app}: " + (f"window after {seen:.0f} s" if seen else "no window in 30 s"), flush=True)
@@ -154,7 +160,7 @@ def main():
                 qmp.shot(out / "now.png")
                 if changed(base, out / "now.png") < 0.02:
                     break
-        print(ser.run("fc-match Inter; fc-match sans-serif; gsettings get org.gnome.desktop.interface font-name; "
+        print(ser.run("fc-match Inter; fc-match sans-serif; gsettings get org.gnome.desktop.interface font-name 2>/dev/null; "
                       "ls ~; df -h / | tail -1; free -m | sed -n 2p; systemctl --failed --no-legend --plain"))
     finally:
         q.terminate()

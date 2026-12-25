@@ -163,7 +163,9 @@ def main():
         if a.repo:
             sh("mkdir -p /tmp/repo; sudo tar xf /dev/disk/by-id/virtio-repo -C /tmp/repo; "
                "sudo sed -i 's|^url = .*|url = \"http://127.0.0.1:8099/{channel}\"|' /etc/cpkg/repos.d/connectos.toml")
-        sh("for i in $(seq 60); do systemctl --user is-active -q gnome-session.target && break; sleep 1; done; sleep 6")
+        kde = "yes" in sh("test -x /usr/bin/plasmashell && echo yes || echo no")
+        target = "plasma-workspace.target" if kde else "gnome-session.target"
+        sh(f"for i in $(seq 60); do systemctl --user is-active -q {target} && break; sleep 1; done; sleep {12 if kde else 6}")
         sh("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP)=')")
         for f, code in (("ui", DRIVER), ("server", SERVER)):
             for i in range(0, len(code), 700):       # the serial console has a short line limit
