@@ -12,7 +12,7 @@ window.CONNECTOS_STATUS = {
   updated: "2026-12-25",
   version: "0.1.0",
   codename: "Aurora",
-  phase: "Beta: the GNOME edition boots to its desktop in QEMU; the KDE edition isn't built yet",
+  phase: "Beta: the GNOME edition boots to its desktop in QEMU; the KDE edition is being built",
 
   stages: [
     { name: "Build foundation", state: "done",
@@ -31,8 +31,8 @@ window.CONNECTOS_STATUS = {
       detail: "Runs on the GNOME desktop: top bar, dock, overview and menus. The Plasma themes are written but haven't run on a desktop yet." },
     { name: "Branding", state: "progress",
       detail: "Logo, wallpapers and fonts are in use on GNOME. Sounds, boot splash and installer branding are made but not tested yet." },
-    { name: "KDE Plasma edition", state: "planned",
-      detail: "Recipes generated from Beyond Linux From Scratch (352 packages, sharing the desktop foundation with GNOME). Not built yet; follows the GNOME edition." },
+    { name: "KDE Plasma edition", state: "progress",
+      detail: "Being built now, on the same core as the GNOME edition: its 260 foundation steps are shared. Qt 6, KDE Frameworks 6.29, Plasma 6.7 and the KDE programs are next. Nothing to try yet." },
     { name: "GNOME edition", state: "done",
       detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. Beta 2 adds ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. All 24 programs tested open a window." },
     { name: "Graphical installer", state: "planned",

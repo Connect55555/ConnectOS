@@ -9,7 +9,7 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 |---|---|
 | Core system (LFS 13.1, systemd) | built and tested in QEMU |
 | GNOME edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta 2](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.2) |
-| KDE Plasma edition | recipes generated, **not built** |
+| KDE Plasma edition | **being built**, on the same core as GNOME |
 | ConnectOS Glass and branding | in use on GNOME, written for KDE but not yet run there |
 | `cpkg` package manager | rewritten and tested ([CPKG.md](documentation/CPKG.md)) |
 | Package repository | signed and published: 13 programs and 17 libraries they need ([ConnectOS-Update](https://github.com/Connect55555/ConnectOS-Update)) |
@@ -60,7 +60,7 @@ and logo without its permission, so the browser has its own.
 
 ## Next
 
-1. Beta 3 with the Software app.
-2. System updates and the updater window.
-3. The KDE Plasma edition.
+1. The KDE Plasma edition.
+2. Beta 3 of the GNOME edition, with the Software app.
+3. System updates and the updater window.
 4. The disk installer (Calamares).
