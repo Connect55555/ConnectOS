@@ -2,6 +2,14 @@
 # only warns when it cannot find Qt, and then builds a player without a window.
 sed -i 's/gstvideopool.h/video.h/' modules/codec/gstreamer/gstvlcvideopool.h
 
+# VLC 3 cannot show video in a Wayland window (configure calls that support
+# "incomplete"), but with Qt 6 it opens one all the same: sound and no picture.
+# So it asks Qt for X11, which every desktop here offers through Xwayland.
+awk '/^int main *\(/ { inmain = 1 } { print }
+     inmain && /^{/ { print "    if (getenv(\"DISPLAY\") != NULL)\n        setenv(\"QT_QPA_PLATFORM\", \"xcb\", 0);"; inmain = 0; n++ }
+     END { exit n != 1 }' bin/vlc.c > bin/vlc.c.new
+mv bin/vlc.c.new bin/vlc.c
+
 BUILDCC=gcc ./configure --prefix=/usr
 make
 make docdir=/usr/share/doc/vlc-3.0.23 install

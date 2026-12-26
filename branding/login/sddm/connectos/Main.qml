@@ -16,6 +16,74 @@ Item {
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property string userName: userModel.lastUser
 
+    // Qt's own look for these is plain white, so they get the glass one here.
+    component GlassSurface: Rectangle {
+        property bool strong: false
+        radius: 12
+        color: Qt.rgba(1, 1, 1, strong ? 0.16 : 0.08)
+        border.color: Qt.rgba(1, 1, 1, 0.18)
+        border.width: 1
+    }
+    component GlassButton: Button {
+        id: glassButton
+        leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
+        font { family: "Inter"; pixelSize: 14 }
+        contentItem: Text {
+            text: glassButton.text; font: glassButton.font; color: root.textColor
+            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+        }
+        background: GlassSurface {
+            strong: glassButton.hovered || glassButton.down
+            border.color: glassButton.visualFocus ? root.accent : Qt.rgba(1, 1, 1, 0.18)
+        }
+    }
+    component GlassComboBox: ComboBox {
+        id: combo
+        leftPadding: 14; rightPadding: 34; topPadding: 10; bottomPadding: 10
+        font { family: "Inter"; pixelSize: 15 }
+        contentItem: Text {
+            text: combo.displayText; font: combo.font; color: root.textColor
+            elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+        }
+        indicator: Text {
+            x: combo.width - width - 14
+            anchors.verticalCenter: parent.verticalCenter
+            text: "\u25BE"; color: root.subColor; font.pixelSize: 15
+        }
+        background: GlassSurface {
+            strong: combo.hovered || combo.down
+            border.color: combo.visualFocus ? root.accent : Qt.rgba(1, 1, 1, 0.18)
+        }
+        delegate: ItemDelegate {
+            id: entry
+            required property int index
+            width: ListView.view ? ListView.view.width : 0
+            highlighted: combo.highlightedIndex === index
+            contentItem: Text {
+                text: combo.textAt(entry.index); font: combo.font; color: root.textColor
+                elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+            }
+            background: Rectangle { radius: 8; color: entry.highlighted ? root.accent : "transparent" }
+        }
+        popup: Popup {
+            // Upwards where there is no room below.
+            y: combo.mapToItem(root, 0, 0).y > root.height * 0.75 ? -height - 6 : combo.height + 6
+            width: combo.width
+            padding: 6
+            implicitHeight: Math.min(contentItem.implicitHeight + 12, 320)
+            contentItem: ListView {
+                clip: true
+                implicitHeight: contentHeight
+                model: combo.popup.visible ? combo.delegateModel : null
+                currentIndex: combo.highlightedIndex
+            }
+            background: Rectangle {
+                radius: 14; color: "#F01A1F28"
+                border.color: Qt.rgba(1, 1, 1, 0.18); border.width: 1
+            }
+        }
+    }
+
     Image {
         id: wallpaper
         anchors.fill: parent
@@ -85,20 +153,21 @@ Item {
                 source: "logo.png"
                 sourceSize: Qt.size(72, 72)
             }
-            ComboBox {
+            GlassComboBox {
                 id: userBox
                 Layout.fillWidth: true
                 model: userModel
                 textRole: "name"
                 currentIndex: Math.max(0, userModel.lastIndex)
                 onCurrentIndexChanged: root.userName = userModel.data(userModel.index(currentIndex, 0), Qt.UserRole + 1)
-                font { family: "Inter"; pixelSize: 15 }
             }
             TextField {
                 id: password
                 Layout.fillWidth: true
                 echoMode: TextInput.Password
                 placeholderText: "Password"
+                placeholderTextColor: root.subColor
+                leftPadding: 14; rightPadding: 14; topPadding: 10; bottomPadding: 10
                 focus: true
                 font { family: "Inter"; pixelSize: 15 }
                 color: root.textColor
@@ -112,6 +181,7 @@ Item {
             }
             Button {
                 Layout.fillWidth: true
+                topPadding: 10; bottomPadding: 10
                 text: "Sign In"
                 font { family: "Inter"; pixelSize: 15; weight: Font.DemiBold }
                 contentItem: Text {
@@ -135,7 +205,8 @@ Item {
     // bottom bar: session + power
     RowLayout {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }
-        ComboBox {
+        GlassComboBox {
+            font.pixelSize: 14
             model: sessionModel
             textRole: "name"
             currentIndex: root.sessionIndex
@@ -143,8 +214,8 @@ Item {
             Layout.preferredWidth: 240
         }
         Item { Layout.fillWidth: true }
-        Button { text: "Restart"; visible: sddm.canReboot; onClicked: sddm.reboot() }
-        Button { text: "Shut Down"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
+        GlassButton { text: "Restart"; visible: sddm.canReboot; onClicked: sddm.reboot() }
+        GlassButton { text: "Shut Down"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
     }
 
     Connections {

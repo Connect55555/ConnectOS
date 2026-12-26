@@ -67,6 +67,7 @@ if ! done_step config; then
   install -Dm644 "$PROJECT/config/common/fonts/50-connectos.conf" "$EROOT/etc/fonts/conf.d/50-connectos.conf"
   install -Dm644 "$PROJECT/config/common/pam/polkit-1" "$EROOT/etc/pam.d/polkit-1"
   install -Dm644 "$PROJECT/config/common/skel/.bashrc" "$EROOT/etc/skel/.bashrc"
+  install -Dm644 "$PROJECT/config/common/skel/.config/vlc/vlcrc" "$EROOT/etc/skel/.config/vlc/vlcrc"
   chmod 0440 "$EROOT"/etc/sudoers.d/*       # the book leaves them readable by everyone
   chroot "$EROOT" /usr/sbin/visudo -cq || die "sudo rejects its settings"
   mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT

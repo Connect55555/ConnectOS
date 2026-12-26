@@ -1,0 +1,7 @@
+# ConnectOS: VLC starts without its question about looking up covers and titles
+# on the internet, and with that turned off. Tools > Preferences turns it on.
+[qt]
+qt-privacy-ask=0
+
+[core]
+metadata-network-access=0
