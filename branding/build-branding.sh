@@ -134,7 +134,7 @@ C="$S/calamares/branding/connectos"
 mkdir -p "$C"
 sed -e "s|@VERSION@|$VERSION|g" -e "s|@HOME_URL@|$HOME_URL|g" \
   "$B/installer/calamares/connectos/branding.desc" > "$C/branding.desc"
-cp "$B/installer/calamares/connectos/show.qml" "$C/"
+cp "$B/installer/calamares/connectos/"{show.qml,check.svg} "$C/"
 png -w 256 -h 256 "$B/logo/connectos-logo.svg" -o "$C/logo.png"
 png -w 960 -h 540 "$TMP/wp/aurora-night.svg" -o "$C/wallpaper.png"
 png -w 960 -h 540 "$TMP/wp/aurora-day.svg" -o "$C/welcome.png"

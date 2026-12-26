@@ -32,8 +32,8 @@ KEYS = {" ": ["spc"], "-": ["minus"], "@": ["shift", "2"], "/": ["slash"]}
 # Places in the installer's window (1024x716, in the middle of the screen).
 # The first choice on the partitions page: "Erase disk" on an empty disk, "Install
 # alongside" next to another system; for that, OLD is its partition in the bar.
-NEXT, FIRST, OLD, FULLNAME = (1002, 736), (334, 149), (900, 578), (423, 127)
-PASS1, PASS2, CONFIRM = (423, 319), (633, 319), (747, 453)
+PLACES = {"kde": {"FIRST": (334, 149), "OLD": (900, 578), "NAME": (423, 127), "PASS1": (423, 319), "PASS2": (633, 319)},
+          "gnome": {"FIRST": (334, 149), "OLD": (900, 578), "NAME": (423, 127), "PASS1": (423, 319), "PASS2": (633, 319)}}
 
 CHECKS = [
     ("root is the new partition", "findmnt -no FSTYPE /", r"^ext4$"),
@@ -129,16 +129,16 @@ class Machine:
 
     def off(self, command):
         self.ser.send(command + "\n")
-        end = time.time() + 60
-        while time.time() < end:
+        t = time.time()
+        while time.time() - t < 150:
             # Keep reading: a full serial line would hold up the shutdown.
             self.ser.read()
             if self.q.poll() is not None:
-                return True
+                return time.time() - t
             time.sleep(0.2)
         self.q.kill()
         self.q.wait()
-        return False
+        return None
 
 
 def install(m, out, edition, beside):
@@ -149,28 +149,32 @@ def install(m, out, edition, beside):
     m.ser.run(f"for i in $(seq 90); do pgrep -u live -x {SHELL[edition]} >/dev/null && break; sleep 1; done; sleep 12")
     m.ser.run("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP|XAUTHORITY)=')")
     m.qmp.shot(out / "live-desktop.png")
+    if edition == "gnome":      # it starts in the overview
+        m.qmp.key("esc"); time.sleep(2)
     m.ser.run(da.start("org.connectos.Installer"))
     m.ser.run("for i in $(seq 40); do pgrep -x calamares >/dev/null && break; sleep 1; done; sleep 9")
+
+    at = PLACES[edition]
 
     def page(name, wait=5):
         time.sleep(wait)
         m.qmp.shot(out / f"{name}.png")
 
     page("1-welcome", 1)
-    m.qmp.click(*NEXT); page("2-location")
-    m.qmp.click(*NEXT); page("3-keyboard")
-    m.qmp.click(*NEXT); page("4-partitions", 8)
-    m.qmp.click(*FIRST); page("4-partitions-chosen")
+    m.qmp.key("alt", "n"); page("2-location")
+    m.qmp.key("alt", "n"); page("3-keyboard")
+    m.qmp.key("alt", "n"); page("4-partitions", 8)
+    m.qmp.click(*at["FIRST"]); page("4-partitions-chosen")
     if beside:
-        m.qmp.click(*OLD); page("4-partitions-old")
-    m.qmp.click(*NEXT); page("5-users")
-    m.qmp.click(*FULLNAME); m.type(NAME)
-    m.qmp.click(*PASS1); m.type(PASSWORD)
-    m.qmp.click(*PASS2); m.type(PASSWORD)
+        m.qmp.click(*at["OLD"]); page("4-partitions-old")
+    m.qmp.key("alt", "n"); page("5-users")
+    m.qmp.click(*at["NAME"]); m.type(NAME)
+    m.qmp.click(*at["PASS1"]); m.type(PASSWORD)
+    m.qmp.click(*at["PASS2"]); m.type(PASSWORD)
     page("5-users-filled", 2)
-    m.qmp.click(*NEXT); page("6-summary")
-    m.qmp.click(*NEXT); page("6-confirm", 3)
-    m.qmp.click(*CONFIRM); page("7-installing", 20)
+    m.qmp.key("alt", "n"); page("6-summary")
+    m.qmp.key("alt", "i"); page("6-confirm", 3)
+    m.qmp.key("ret"); page("7-installing", 20)
     log = "/root/.cache/calamares/session.log"
     t = time.time()
     done = None
@@ -208,11 +212,16 @@ def main():
         results.append(ok)
         print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f"\n       {text}" if text else ""), flush=True)
 
+    def off(name, m, command):
+        # 20 seconds is long, but tells a slow computer from one that is stuck.
+        s = m.off(command)
+        note(name, s is not None and s < 20, "still on after 150 s" if s is None else f"{s:.0f} s")
+
     try:
         m = Machine(tmp, disk, a.firmware, a.iso)
         ok, text = install(m, a.out, a.edition, a.beside)
         note("installation finished", ok, text)
-        note("the live system switches off", m.off("sudo systemctl poweroff"))
+        off("the live system switches off", m, "sudo systemctl poweroff")
         if ok:
             m = Machine(tmp, disk, a.firmware)
             note("GRUB shows its menu in the ConnectOS design", m.menu(a.out / "9-grub.png"))
@@ -241,7 +250,7 @@ def main():
                 m.qmp.shot(a.out / "11-desktop.png")
                 got = m.ser.run(f"pgrep -u {USER} -x {SHELL[a.edition]} | wc -l")
                 note("signs in at the login screen, the desktop starts", got == "1", got)
-                note("switches off cleanly", m.off(f"echo {PASSWORD} | sudo -S systemctl poweroff"))
+                off("switches off", m, f"echo {PASSWORD} | sudo -S systemctl poweroff")
                 if a.beside:
                     m = Machine(tmp, disk, a.firmware)
                     m.menu(a.out / "12-grub.png")
