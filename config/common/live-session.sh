@@ -18,3 +18,7 @@ polkit.addRule(function(action, subject) {
 });
 EOF
 chmod 0644 /etc/polkit-1/rules.d/45-connectos-live.rules
+
+# The way into the disk installer. Installed systems do not get it.
+install -Dm644 -t /usr/share/applications /usr/lib/connectos/installer/org.connectos.Installer.desktop
+update-desktop-database -q /usr/share/applications

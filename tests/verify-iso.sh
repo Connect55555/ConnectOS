@@ -19,7 +19,7 @@ grep -q 'El Torito boot img : *1 *BIOS' <<<"$et" && pass "El Torito BIOS boot im
 grep -q 'El Torito boot img : *2 *UEFI' <<<"$et" && pass "El Torito UEFI boot image" || bad "no UEFI El Torito entry"
 
 files="$(xorriso -indev "$ISO" -find / -type f 2>/dev/null)"
-for f in /boot/vmlinuz /boot/initrd.img /LiveOS/rootfs.sfs /boot/grub/grub.cfg \
+for f in /boot/vmlinuz /boot/initrd.img /LiveOS/rootfs.sfs /LiveOS/live.sfs /boot/grub/grub.cfg \
          /EFI/BOOT/BOOTX64.EFI /boot/grub/bios.img; do
   grep -qx "'$f'" <<<"$files" && pass "contains $f" || bad "missing $f"
 done
@@ -45,6 +45,13 @@ if unsquashfs -l "$tmp/rootfs.sfs" > "$tmp/list" 2>/dev/null \
   pass "squashfs contains systemd"
 else
   bad "squashfs unreadable or missing /usr/lib/systemd/systemd"
+fi
+# Nothing of the live session may reach an installed computer.
+if unsquashfs -cat "$tmp/rootfs.sfs" etc/passwd > "$tmp/passwd" 2>/dev/null && [ -s "$tmp/passwd" ] \
+   && ! grep -q '^live:' "$tmp/passwd" && ! grep -qE 'connectos-live|autologin\.conf|home/live' "$tmp/list"; then
+  pass "the layer for installed systems has nothing of the live session"
+else
+  bad "the layer for installed systems has parts of the live session"
 fi
 if unsquashfs -cat "$tmp/rootfs.sfs" usr/lib/os-release > "$tmp/os-release" 2>/dev/null \
    && grep -q '^ID=connectos$' "$tmp/os-release"; then

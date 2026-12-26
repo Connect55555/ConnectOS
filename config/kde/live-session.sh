@@ -26,3 +26,10 @@ done > /etc/xdg/powerdevilrc
 # "live" has no password to unlock the screen with, so any answer will do.
 sed -i '/pam_succeed_if/,/^auth.*include/s/^auth.*include.*/auth     required       pam_permit.so/' /etc/pam.d/kde
 grep -q '^auth.*pam_permit.so' /etc/pam.d/kde
+
+# The disk installer first in the dock. The panel is made from this layout at the
+# first login, and falls back to the widget's own defaults.
+for f in /usr/share/plasma/look-and-feel/org.connectos.glass.desktop/contents/layouts/*.js; do
+  sed -i 's|^tasks.writeConfig("launchers", \[|&\n    "applications:org.connectos.Installer.desktop",|' "$f"
+  grep -q 'org.connectos.Installer' "$f"
+done

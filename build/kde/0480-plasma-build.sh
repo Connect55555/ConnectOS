@@ -179,6 +179,11 @@ EOF
   # not the programs next to it, so the ConnectOS logo looked too small.
   sed -i 's/roundToIconSize: implicitHeight === implicitWidth/roundToIconSize: false/' "$1/kickoff/main.qml"
   grep -q 'roundToIconSize: false' "$1/kickoff/main.qml"
+  # And it may use the panel's full height as they do, less a tenth on each side.
+  sed -i -e 's/^    preferredRepresentation: compactRepresentation/&\n    Plasmoid.constraintHints: Plasmoid.CanFillArea/' \
+    -e '/id: buttonIcon$/a\                Layout.topMargin: kickoff.vertical ? 0 : Math.round(compactRoot.height / 10)\n                Layout.bottomMargin: Layout.topMargin' \
+    "$1/kickoff/main.qml"
+  [ "$(grep -cE 'CanFillArea|Layout.bottomMargin: Layout.topMargin' "$1/kickoff/main.qml")" = 2 ]
 }
 # "plasma-build" takes long: packages already installed by a stopped build are not built again.
 done_dir=/sources/.connectos-plasma-build

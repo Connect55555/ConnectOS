@@ -94,14 +94,23 @@ while :; do
       msg "copying live system to RAM"
       mkdir -p /run/connectos/ram
       mount -n -t tmpfs -o size=90% tmpfs /run/connectos/ram
-      cp "$sfs" /run/connectos/ram/rootfs.sfs && sfs=/run/connectos/ram/rootfs.sfs
+      cp "${sfs%/*}"/*.sfs /run/connectos/ram/ || { fatal "not enough memory to copy the live system to RAM"; continue; }
+      sfs=/run/connectos/ram/rootfs.sfs
       umount /run/connectos/medium
     fi
     mount -n -t squashfs -o ro,loop "$sfs" /run/connectos/squash || { fatal "cannot mount squashfs"; continue; }
+    # What the live session changes is a layer of its own: the installer copies
+    # only the one below it.
+    lower=/run/connectos/squash
+    if [ -f "${sfs%/*}/live.sfs" ]; then
+      mkdir -p /run/connectos/live
+      mount -n -t squashfs -o ro,loop "${sfs%/*}/live.sfs" /run/connectos/live || { fatal "cannot mount live.sfs"; continue; }
+      lower="/run/connectos/live:$lower"
+    fi
     mount -n -t tmpfs -o mode=0755,size=75% tmpfs /run/connectos/rw
     mkdir -p /run/connectos/rw/upper /run/connectos/rw/work
     mount -n -t overlay overlay \
-      -o lowerdir=/run/connectos/squash,upperdir=/run/connectos/rw/upper,workdir=/run/connectos/rw/work \
+      -o lowerdir=$lower,upperdir=/run/connectos/rw/upper,workdir=/run/connectos/rw/work \
       /.root || { fatal "cannot create overlay root"; continue; }
     echo "connectos-live" > /run/connectos/mode
   else

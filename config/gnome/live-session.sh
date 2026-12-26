@@ -19,4 +19,9 @@ lock-enabled=false
 [org.gnome.desktop.session]
 idle-delay=uint32 0
 EOF
+# The disk installer first in the dash.
+favorites="$(sed -n 's/^favorite-apps=\[//p' /usr/share/glib-2.0/schemas/90_connectos.gschema.override)"
+[ -n "$favorites" ]
+printf "\n[org.gnome.shell]\nfavorite-apps=['org.connectos.Installer.desktop', %s\n" "$favorites" \
+  >> /usr/share/glib-2.0/schemas/95_connectos-live.gschema.override
 glib-compile-schemas --strict /usr/share/glib-2.0/schemas

@@ -1,0 +1,15 @@
+#!/bin/bash
+# ConnectOS: open the disk installer from the desktop of the live system.
+# It has to run as root; polkit lets the "live" user do that without a password.
+[ -f /run/connectos/mode ] || { echo "The installer runs only in the live system." >&2; exit 1; }
+vars=()
+for v in DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP LANG; do
+  [ -z "${!v:-}" ] || vars+=("$v=${!v}")
+done
+# Root reaches the user's Wayland socket by its full path.
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  vars+=("WAYLAND_DISPLAY=$XDG_RUNTIME_DIR/${WAYLAND_DISPLAY##*/}" "QT_QPA_PLATFORM=wayland;xcb")
+fi
+# As a child, not with exec: pkexec refuses when its parent has left already.
+pkexec env "${vars[@]}" XDG_RUNTIME_DIR=/run/user/0 bash -c \
+  'install -d -m700 /run/user/0; exec calamares "$@"' calamares "$@"

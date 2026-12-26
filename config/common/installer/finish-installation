@@ -1,0 +1,18 @@
+#!/bin/bash
+# ConnectOS installer: last settings, run by Calamares inside the installed system.
+set -o errexit -o nounset -o pipefail
+
+# Plasma keeps its own keyboard layout and does not look at the system's. Give
+# every user the one chosen during the installation.
+conf=/etc/X11/xorg.conf.d/00-keyboard.conf
+if [ -x /usr/bin/plasmashell ] && [ -f "$conf" ]; then
+  option() { sed -n "s/^ *Option *\"$1\" *\"\(.*\)\".*/\1/p" "$conf" | head -n1; }
+  layout="$(option XkbLayout)"
+  if [ -n "$layout" ]; then
+    printf '[Layout]\nUse=true\nLayoutList=%s\nVariantList=%s\n' "$layout" "$(option XkbVariant)" > /etc/xdg/kxkbrc
+  fi
+fi
+
+# A new system makes its own identity at its first start.
+: > /etc/machine-id
+rm -f /etc/ssh/ssh_host_*_key /etc/ssh/ssh_host_*_key.pub

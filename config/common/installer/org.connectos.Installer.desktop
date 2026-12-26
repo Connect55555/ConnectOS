@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Install ConnectOS
+GenericName=System Installer
+Comment=Put ConnectOS on a disk of this computer
+Exec=/usr/lib/connectos/installer/start-installer
+Icon=org.connectos.Installer
+Terminal=false
+StartupNotify=true
+StartupWMClass=calamares
+Categories=System;
+Keywords=install;disk;setup;

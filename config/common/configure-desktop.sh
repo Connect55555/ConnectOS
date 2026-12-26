@@ -35,3 +35,33 @@ for want in "Inter=Inter Variable" "sans-serif=Inter Variable" "monospace=JetBra
   got="$(chroot "$ROOT" fc-match -f '%{family[0]}' "${want%%=*}")"
   [ "$got" = "${want#*=}" ] || { echo "configure: font ${want%%=*} is $got, not ${want#*=}" >&2; exit 1; }
 done
+
+# The disk installer. Its menu entry is added in the live system only.
+[ -x "$ROOT/usr/bin/calamares" ] || { echo "configure: Calamares is not installed" >&2; exit 1; }
+C="$ROOT/usr/share/calamares"
+rm -rf "$C/modules"
+install -Dm644 "$COMMON/installer/settings.conf" "$C/settings.conf"
+install -Dm644 -t "$C/modules" "$COMMON/installer/modules/"*.conf
+install -Dm755 -t "$ROOT/usr/lib/connectos/installer" "$COMMON/installer/"{finish-installation,start-installer}
+install -Dm644 -t "$ROOT/usr/lib/connectos/installer" "$COMMON/installer/org.connectos.Installer.desktop"
+install -Dm644 -t "$ROOT/usr/share/icons/hicolor/scalable/apps" "$COMMON/installer/org.connectos.Installer.svg"
+chroot "$ROOT" gtk-update-icon-cache -qtf /usr/share/icons/hicolor
+install -Dm644 "$COMMON/grub-default" "$ROOT/etc/default/grub"
+grub-mkfont -s 16 -o "$ROOT/usr/share/grub/themes/connectos/jetbrains-mono-16.pf2" \
+  "$ROOT/usr/share/fonts/jetbrains-mono/JetBrainsMono[wght].ttf" 2>/dev/null
+# Every language glibc knows can be chosen; locale-gen builds the chosen ones.
+install -Dm755 "$COMMON/installer/locale-gen" "$ROOT/usr/bin/locale-gen"
+{ echo "# Languages for locale-gen. Remove the # of a line to have it built."
+  find "$ROOT/usr/share/i18n/locales" -type f -printf '%f\n' | grep -E '^[a-z]{2,3}_[A-Z]{2}(@[a-z]+)?$' | LC_ALL=C sort |
+    sed -E 's/^([^@]*)(@.*)?$/#\1.UTF-8\2 UTF-8/'
+} > "$ROOT/etc/locale.gen"
+
+# Start code that is newer than the common OS this edition was made from.
+I="$ROOT/usr/lib/connectos/initramfs/init"
+if ! cmp -s "$COMMON/initramfs/init" "$I"; then
+  install -m755 "$COMMON/initramfs/init" "$I.new"
+  install -m755 "$COMMON/initramfs/connectos-mkinitramfs" "$ROOT/usr/sbin/connectos-mkinitramfs"
+  mv "$I" "$I.old"; mv "$I.new" "$I"
+  bash "$COMMON/initramfs/connectos-mkinitramfs" --root "$ROOT" || { mv "$I.old" "$I"; exit 1; }
+  rm -f "$I.old"
+fi

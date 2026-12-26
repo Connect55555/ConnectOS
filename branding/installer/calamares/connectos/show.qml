@@ -15,11 +15,17 @@ Presentation {
         onTriggered: nextSlide()
     }
 
+    // One picture behind all slides: a slide itself leaves a margin around it.
+    Image {
+        anchors.fill: parent
+        z: -1
+        source: "wallpaper.png"
+        fillMode: Image.PreserveAspectCrop
+    }
+
     component GlassSlide: Slide {
         property string heading
         property string body
-        property string art: "wallpaper.png"
-        Image { anchors.fill: parent; source: art; fillMode: Image.PreserveAspectCrop }
         Rectangle {
             anchors.centerIn: parent
             width: parent.width * 0.72; height: col.implicitHeight + 60
@@ -52,8 +58,8 @@ Presentation {
         body: "Accent colours follow the wallpaper you pick, in light and dark mode."
     }
     GlassSlide {
-        heading: "Almost there"
-        body: "ConnectOS is being copied to your disk. When it finishes, restart and sign in with the account you just created."
+        heading: "When it is done"
+        body: "Restart, take out the ConnectOS disc or USB stick, and sign in with the account you just created."
     }
 
     function onActivate() { presentation.currentSlide = 0 }

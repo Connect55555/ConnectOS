@@ -1,0 +1,18 @@
+#!/bin/bash
+# locale-gen: build the languages that /etc/locale.gen asks for.
+#
+# To add one, remove the "#" in front of its line there and run this as root.
+set -o errexit -o nounset -o pipefail
+have=" $(localedef --list-archive 2>/dev/null | tr '\n' ' ') "
+failed=0
+while read -r name charset _; do
+  case "$name" in ''|'#'*) continue ;; esac
+  input="${name%%.*}"; [[ "$name" != *@* ]] || input+="@${name#*@}"
+  stored="${name/UTF-8/utf8}"
+  case "$have" in *" $stored "*) continue ;; esac
+  echo "locale-gen: $name"
+  # Harmless warnings make localedef fail, so look at what it made instead.
+  localedef -i "$input" -f "$charset" "$name" >/dev/null 2>&1 || true
+  localedef --list-archive | grep -Fxq "$stored" || { echo "locale-gen: cannot build $name" >&2; failed=1; }
+done < /etc/locale.gen
+exit "$failed"

@@ -35,7 +35,8 @@ if [ "$ED" != base ]; then
 fi
 
 ISOWORK="$WORK/iso/$ED"
-STAGE="$ISOWORK/stage"       # live root file system (copy, so live tweaks stay out of $ROOT)
+BASE="$ISOWORK/base"         # the system without build files; what the installer copies
+STAGE="$ISOWORK/stage"       # the same with the live session on top (overlay on $BASE)
 TREE="$ISOWORK/tree"         # ISO 9660 content
 TEST="${CONNECTOS_ISO_TEST:-}"
 if [ -n "$TEST" ]; then ISO="$WORK/iso/$NAME-test.iso"; else ISO="$WORK/iso/$NAME.iso"; fi
@@ -50,15 +51,16 @@ info "[$NAME] staging live root from $ROOT"
 # Static libraries (680 MB) and Python's own tests (160 MB) stay out of the image:
 # programs use the shared libraries, and compilers need only gcc's own ones.
 # So do the caches of the build in root's home (Rust alone keeps 700 MB there).
+# The image has two layers: rootfs.sfs is the system as it was built, live.sfs what
+# the live session changes in it. The installer copies the first one only.
 drop_overlay() { ! mountpoint -q "$STAGE" || umount "$STAGE"; rm -rf "$ISOWORK/upper" "$ISOWORK/ovl"; }
+trap drop_overlay EXIT
 drop_overlay
-rm -rf --one-file-system "$STAGE" "$TREE"
-mkdir -p "$STAGE" "$TREE"/{LiveOS,boot/grub,EFI/BOOT}
+rm -rf --one-file-system "$STAGE" "$BASE" "$TREE"
+mkdir -p "$STAGE" "$BASE" "$ISOWORK"/{upper,ovl} "$TREE"/{LiveOS,boot/grub,EFI/BOOT}
 SKIP=('boot/initramfs-*.img.tmp')
 if [ -n "$TEST" ]; then
-  mkdir -p "$ISOWORK"/{upper,ovl}
-  trap drop_overlay EXIT
-  mount -t overlay overlay -o "lowerdir=$ROOT,upperdir=$ISOWORK/upper,workdir=$ISOWORK/ovl" "$STAGE"
+  BASE="$ROOT"
   SKIP+=(sources connectos-build tools 'tmp/*' root/.cargo root/.cache root/.local root/.viminfo)
 else
   rsync -aHAX --numeric-ids \
@@ -67,12 +69,14 @@ else
     --exclude='/usr/lib/python3*/test' \
     --exclude=/root/.cargo --exclude=/root/.cache --exclude=/root/.local --exclude=/root/.viminfo \
     --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' --exclude='/tmp/*' \
-    "$ROOT/" "$STAGE/"
+    "$ROOT/" "$BASE/"
+  info "[$NAME] removing debugging data"
+  bash "$PROJECT/scripts/lib/strip-root.sh" "$BASE"
 fi
+mount -t overlay overlay -o "lowerdir=$BASE,upperdir=$ISOWORK/upper,workdir=$ISOWORK/ovl" "$STAGE"
 
 info "[$NAME] live-session configuration"
-# 'live' user: no password, member of wheel; root stays locked. The installer
-# (Calamares 'removeuser' module) deletes this user on the installed system.
+# 'live' user: no password, member of wheel; root stays locked.
 chroot "$STAGE" /bin/bash -e -c '
   id live >/dev/null 2>&1 || useradd -m -G wheel -c "Live session" -s /bin/bash live
   passwd -d live >/dev/null
@@ -95,15 +99,14 @@ if [ -f "$PROJECT/config/$ED/live-session.sh" ]; then
   done
 fi
 
-if [ -z "$TEST" ]; then
-  info "[$NAME] removing debugging data"
-  bash "$PROJECT/scripts/lib/strip-root.sh" "$STAGE"
-fi
-
 info "[$NAME] squashfs (zstd)"
-mksquashfs "$STAGE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "$([ -n "$TEST" ] && echo 1 || echo "${CONNECTOS_ISO_LEVEL:-19}")" -b 1M \
+umount "$STAGE"
+LEVEL="$([ -n "$TEST" ] && echo 1 || echo "${CONNECTOS_ISO_LEVEL:-19}")"
+mksquashfs "$BASE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "$LEVEL" -b 1M \
   -noappend -no-progress -wildcards -e "${SKIP[@]}" >/dev/null
-if [ -n "$TEST" ]; then drop_overlay; trap - EXIT; fi
+mksquashfs "$ISOWORK/upper" "$TREE/LiveOS/live.sfs" -comp zstd -Xcompression-level "$LEVEL" \
+  -noappend -no-progress >/dev/null
+drop_overlay
 cp "$ROOT/boot/vmlinuz-$KVER" "$TREE/boot/vmlinuz"
 cp "$ROOT/boot/initramfs-$KVER.img" "$TREE/boot/initrd.img"
 
@@ -135,7 +138,8 @@ if loadfont /boot/grub/themes/connectos/inter-regular-16.pf2 ; then
   loadfont /boot/grub/themes/connectos/inter-regular-18.pf2
   loadfont /boot/grub/themes/connectos/inter-semibold-18.pf2
   loadfont /boot/grub/themes/connectos/inter-semibold-24.pf2
-  set gfxmode=auto
+  loadfont /boot/grub/themes/connectos/jetbrains-mono-16.pf2
+  set gfxmode=1280x800,1024x768,auto
   terminal_output gfxterm
   set theme=/boot/grub/themes/connectos/theme.txt
 fi
