@@ -50,12 +50,24 @@ cat > connectos-main.txt << "EOF"
             p.setColor( QPalette::Disabled, role, QColor( "#5F6878" ) );
         }
         a.setPalette( p );
+        // Buttons to choose with: their outline is nearly black without this.
+        a.setStyleSheet( QStringLiteral(
+            "QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; background: #1A1F28; border: 1px solid #A3ADBD; }"
+            "QRadioButton::indicator { border-radius: 8px; }"
+            "QCheckBox::indicator { border-radius: 4px; }"
+            "QRadioButton::indicator:checked { width: 6px; height: 6px; background: #FFFFFF; border: 5px solid #3D8BFF; }"
+            "QCheckBox::indicator:checked { background: #3D8BFF; border-color: #3D8BFF; image: url(/usr/share/calamares/branding/connectos/check.svg); }"
+            "QRadioButton::indicator:disabled, QCheckBox::indicator:disabled { border-color: #5F6878; }" ) );
     }
 EOF
 sed -i -e '/KAboutData::setApplicationData( aboutData );/r connectos-main.txt' \
        -e '0,/^#include </s//#include <QPalette>\n#include </' $f
 grep -q 'org.connectos.Installer' $f
 grep -q '#include <QPalette>' $f
+# Leave room for the title bar, so that the window is not hidden behind the dock.
+f=src/calamares/CalamaresWindow.cpp
+sed -i 's/return w->screen()->availableGeometry().size();/return w->screen()->availableGeometry().size() - QSize( 0, 40 );/' $f
+grep -q 'size() - QSize( 0, 40 )' $f
 
 skip="dracut dracutlukscfg dummycpp dummyprocess dummypython dummypythonqt finishedq fsresizer hostinfo
   initcpio initcpiocfg initramfs initramfscfg interactiveterminal keyboardq license localeq luksbootkeyfile
