@@ -175,6 +175,10 @@ for applet, name, value in (("kickoff", "icon", "connectos-logo"),
         sys.exit(f"{path}: entry {name} found {n} times")
     path.write_text(text)
 EOF
+  # Plasma rounds the menu's icon down to a standard size (22 in this panel), but
+  # not the programs next to it, so the ConnectOS logo looked too small.
+  sed -i 's/roundToIconSize: implicitHeight === implicitWidth/roundToIconSize: false/' "$1/kickoff/main.qml"
+  grep -q 'roundToIconSize: false' "$1/kickoff/main.qml"
 }
 # "plasma-build" takes long: packages already installed by a stopped build are not built again.
 done_dir=/sources/.connectos-plasma-build
