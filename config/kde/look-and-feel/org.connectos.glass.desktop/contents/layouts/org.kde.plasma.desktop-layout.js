@@ -11,7 +11,17 @@ panel.hiding = "dodgewindows";
 var launcher = panel.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
 launcher.writeConfig("icon", "connectos-logo");
-launcher.writeConfig("favoritesPortedToKAstats", true);
+launcher.writeConfig("favorites", [
+    "org.kde.dolphin.desktop",
+    "connectos-browser.desktop",
+    "org.connectos.Software.desktop",
+    "vlc.desktop",
+    "org.kde.kate.desktop",
+    "org.kde.konsole.desktop",
+    "org.kde.gwenview.desktop",
+    "org.kde.okular.desktop",
+    "systemsettings.desktop"
+]);
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];

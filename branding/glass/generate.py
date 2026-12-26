@@ -105,30 +105,37 @@ def frame_svg(r, fill_op, border_op, hi_op, prefix="", with_mask=True, with_shad
     out = []
     p = (prefix + "-") if prefix else ""
 
-    # corners (quarter discs) + matching border arcs
-    q = r
+    # Corners (quarter discs) and the 1 pixel border as filled shapes. Not as
+    # strokes: those reach half a pixel out of their piece, which then no longer
+    # fits its neighbours.
+    q, i = r, r - 1
     corners = {
-        "topleft":     (f"M{q},0 V{q} H0 A{q},{q} 0 0 1 {q},0 Z", f"M0.5,{q} A{q-0.5},{q-0.5} 0 0 1 {q},0.5"),
-        "topright":    (f"M{q+c},0 V{q} H{S} A{q},{q} 0 0 0 {q+c},0 Z", f"M{q+c},0.5 A{q-0.5},{q-0.5} 0 0 1 {S-0.5},{q}"),
-        "bottomleft":  (f"M0,{q+c} H{q} V{S} A{q},{q} 0 0 1 0,{q+c} Z", f"M0.5,{q+c} A{q-0.5},{q-0.5} 0 0 0 {q},{S-0.5}"),
-        "bottomright": (f"M{q+c},{q+c} H{S} A{q},{q} 0 0 1 {q+c},{S} Z", f"M{S-0.5},{q+c} A{q-0.5},{q-0.5} 0 0 1 {q+c},{S-0.5}"),
+        "topleft":     (f"M{q},0 V{q} H0 A{q},{q} 0 0 1 {q},0 Z",
+                        f"M0,{q} A{q},{q} 0 0 1 {q},0 V1 A{i},{i} 0 0 0 1,{q} Z"),
+        "topright":    (f"M{q+c},0 V{q} H{S} A{q},{q} 0 0 0 {q+c},0 Z",
+                        f"M{q+c},0 A{q},{q} 0 0 1 {S},{q} H{S-1} A{i},{i} 0 0 0 {q+c},1 Z"),
+        "bottomleft":  (f"M0,{q+c} H{q} V{S} A{q},{q} 0 0 1 0,{q+c} Z",
+                        f"M0,{q+c} A{q},{q} 0 0 0 {q},{S} V{S-1} A{i},{i} 0 0 1 1,{q+c} Z"),
+        "bottomright": (f"M{q+c},{q+c} H{S} A{q},{q} 0 0 1 {q+c},{S} Z",
+                        f"M{S},{q+c} A{q},{q} 0 0 1 {q+c},{S} V{S-1} A{i},{i} 0 0 0 {S-1},{q+c} Z"),
     }
     for name, (d, arc) in corners.items():
         top = name.startswith("top")
         o = hi_op if top else border_op
         out.append(f'<g id="{p}{name}"><path class="ColorScheme-Background" '
                    f'style="fill:currentColor;fill-opacity:{fill_op:.2f}" d="{d}"/>'
-                   f'<path style="fill:none;stroke:#ffffff;stroke-opacity:{o:.2f};stroke-width:1" d="{arc}"/></g>')
+                   f'<path style="fill:#ffffff;fill-opacity:{o:.2f}" d="{arc}"/></g>')
     edges = {
-        "top":    (q, 0, c, q, f"M{q},0.5 H{q+c}", hi_op),
-        "bottom": (q, q + c, c, q, f"M{q},{S-0.5} H{q+c}", border_op),
-        "left":   (0, q, q, c, f"M0.5,{q} V{q+c}", border_op),
-        "right":  (q + c, q, q, c, f"M{S-0.5},{q} V{q+c}", border_op),
+        "top":    (q, 0, c, q, (q, 0, c, 1), hi_op),
+        "bottom": (q, q + c, c, q, (q, S - 1, c, 1), border_op),
+        "left":   (0, q, q, c, (0, q, 1, c), border_op),
+        "right":  (q + c, q, q, c, (S - 1, q, 1, c), border_op),
     }
     for name, (x, y, w, h, line, o) in edges.items():
         out.append(f'<g id="{p}{name}"><rect class="ColorScheme-Background" '
                    f'style="fill:currentColor;fill-opacity:{fill_op:.2f}" x="{x}" y="{y}" width="{w}" height="{h}"/>'
-                   f'<path style="fill:none;stroke:#ffffff;stroke-opacity:{o:.2f};stroke-width:1" d="{line}"/></g>')
+                   f'<rect style="fill:#ffffff;fill-opacity:{o:.2f}" x="{line[0]}" y="{line[1]}" '
+                   f'width="{line[2]}" height="{line[3]}"/></g>')
     out.append(f'<rect id="{p}center" class="ColorScheme-Background" '
                f'style="fill:currentColor;fill-opacity:{fill_op:.2f}" x="{q}" y="{q}" width="{c}" height="{c}"/>')
     # content margins

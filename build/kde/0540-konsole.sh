@@ -5,11 +5,12 @@
 # SOURCE=https://download.kde.org/stable/release-service/26.04.3/src/konsole-26.04.3.tar.xz
 # MD5=4b71ab15411e01ba88c94017731221cd konsole-26.04.3.tar.xz
 # SOURCE=https://www.linuxfromscratch.org/patches/blfs/13.1/konsole-adjust_scrollbar-1.patch
+# DEVIATION: command body replaced by build/common/blfs/overrides/konsole.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
 
-patch -Np1 -i ../konsole-adjust_scrollbar-1.patch
-
+# As in the book, without its optional patch: that paints the scroll bar light
+# grey, whatever the colours of the desktop are.
 mkdir build
 cd    build
 
