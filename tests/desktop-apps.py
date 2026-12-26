@@ -121,7 +121,7 @@ def main():
         apps = apps or (DEFAULT_KDE if kde else DEFAULT)
         target = "plasma-workspace.target" if kde else "gnome-session.target"
         ser.run(f"for i in $(seq 60); do systemctl --user is-active -q {target} && break; sleep 1; done; sleep {12 if kde else 6}")
-        ser.run("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP)=')")
+        ser.run("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XAUTHORITY|XDG_CURRENT_DESKTOP|KDE_SESSION_VERSION|KDE_FULL_SESSION)=')")
         qmp.key("esc")
         time.sleep(3)
         qmp.shot(out / "00-desktop.png")

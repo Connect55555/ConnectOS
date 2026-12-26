@@ -4,9 +4,9 @@ sed -i 's/gstvideopool.h/video.h/' modules/codec/gstreamer/gstvlcvideopool.h
 
 # VLC 3 cannot show video in a Wayland window (configure calls that support
 # "incomplete"), but with Qt 6 it opens one all the same: sound and no picture.
-# So it asks Qt for X11, which every desktop here offers through Xwayland.
+# So it asks Qt for X11 first, which every desktop here offers through Xwayland.
 awk '/^int main *\(/ { inmain = 1 } { print }
-     inmain && /^{/ { print "    if (getenv(\"DISPLAY\") != NULL)\n        setenv(\"QT_QPA_PLATFORM\", \"xcb\", 0);"; inmain = 0; n++ }
+     inmain && /^{/ { print "    if (getenv(\"DISPLAY\") != NULL)\n        setenv(\"QT_QPA_PLATFORM\", \"xcb;wayland\", 0);"; inmain = 0; n++ }
      END { exit n != 1 }' bin/vlc.c > bin/vlc.c.new
 mv bin/vlc.c.new bin/vlc.c
 
