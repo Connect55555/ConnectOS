@@ -163,27 +163,32 @@ def frame_svg(r, fill_op, border_op, hi_op, prefix="", with_mask=True, with_shad
 
 
 def shadow_elements(r):
-    """Soft drop shadow slices (shadow-*) for dialogs and tooltips."""
+    """Soft drop shadow slices (shadow-*) for dialogs and tooltips, following
+    the frame's round corners. The corner slices reach r under the frame."""
     s = T["shadow"]["popup"]
     b = s["blur"]
-    op = s["opacity"]["dark"] * 0.6
-    # Darkest at the window, gone at the outer edge.
-    stops = (f'<stop offset="0" stop-color="#000" stop-opacity="{op:.2f}"/>'
-             f'<stop offset="0.5" stop-color="#000" stop-opacity="{op * 0.3:.2f}"/>'
-             '<stop offset="1" stop-color="#000" stop-opacity="0"/>')
+    op = s["opacity"]["dark"] * 0.5
+    # Strongest at the frame, gone at the outer edge.
+    fade = ((0, 1), (0.25, 0.56), (0.5, 0.25), (0.75, 0.06), (1, 0))
+    def stops(first):
+        return "".join(f'<stop offset="{first + t * (1 - first):.4f}" stop-color="#000" stop-opacity="{op * f:.3f}"/>'
+                       for t, f in fade)
+    n = b + r                   # side of a corner slice
     parts = ["<defs>"]
     for name, x, y in (("topleft", 1, 1), ("topright", 0, 1), ("bottomleft", 1, 0), ("bottomright", 0, 0)):
-        parts.append(f'<radialGradient id="sh-{name}" cx="{x}" cy="{y}" fx="{x}" fy="{y}" r="1">{stops}</radialGradient>')
+        edge = (r - 0.5) / n    # nothing below the frame itself, which is translucent
+        parts.append(f'<radialGradient id="sh-{name}" cx="{x}" cy="{y}" fx="{x}" fy="{y}" r="1">'
+                     f'<stop offset="{edge:.4f}" stop-color="#000" stop-opacity="0"/>{stops((r + 0.5) / n)}</radialGradient>')
     for name, x1, y1, x2, y2 in (("top", 0, 1, 0, 0), ("bottom", 0, 0, 0, 1), ("left", 1, 0, 0, 0), ("right", 0, 0, 1, 0)):
-        parts.append(f'<linearGradient id="sh-{name}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{stops}</linearGradient>')
+        parts.append(f'<linearGradient id="sh-{name}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{stops(0)}</linearGradient>')
     parts.append("</defs>")
     for name in ("topleft", "topright", "bottomleft", "bottomright", "top", "bottom", "left", "right"):
-        parts.append(f'<rect id="shadow-{name}" x="0" y="0" width="{b}" height="{b}" style="fill:url(#sh-{name})"/>')
+        size = b if name in ("top", "bottom", "left", "right") else n
+        parts.append(f'<rect id="shadow-{name}" x="0" y="0" width="{size}" height="{size}" style="fill:url(#sh-{name})"/>')
     parts.append(f'<rect id="shadow-center" x="0" y="0" width="{b}" height="{b}" style="fill:none"/>')
     parts.append('<rect id="shadow-hint-stretch-borders" style="fill:none" width="1" height="1" x="0" y="0"/>')
     for side in ("top", "bottom", "left", "right"):
-        off = b if side != "top" else max(2, b - T["shadow"]["popup"]["y"])
-        parts.append(f'<rect id="shadow-hint-{side}-margin" width="{off}" height="{off}" style="fill:none"/>')
+        parts.append(f'<rect id="shadow-hint-{side}-margin" width="{b}" height="{b}" style="fill:none"/>')
     return "\n".join(parts)
 
 

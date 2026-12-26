@@ -8,6 +8,10 @@
 #   kde    out/ConnectOS-KDE.iso    (requires: connectos-build.sh edition kde)
 #   gnome  out/ConnectOS-GNOME.iso  (requires: connectos-build.sh edition gnome)
 #
+# CONNECTOS_ISO_TEST=1 makes $WORK/iso/<name>-test.iso instead, in a fraction of
+# the time: nothing is copied or stripped, and it is only lightly compressed. For
+# trying changes; the release image has to pass the tests itself.
+#
 # Boot loaders come from the ConnectOS root itself (GRUB 2.14 built in LFS
 # ch. 8 for i386-pc, x86_64-efi and i386-efi): this script runs that root's
 # grub-mkimage in a chroot. The host only provides xorriso, mtools and mksquashfs.
@@ -33,7 +37,8 @@ fi
 ISOWORK="$WORK/iso/$ED"
 STAGE="$ISOWORK/stage"       # live root file system (copy, so live tweaks stay out of $ROOT)
 TREE="$ISOWORK/tree"         # ISO 9660 content
-ISO="$WORK/iso/$NAME.iso"
+TEST="${CONNECTOS_ISO_TEST:-}"
+if [ -n "$TEST" ]; then ISO="$WORK/iso/$NAME-test.iso"; else ISO="$WORK/iso/$NAME.iso"; fi
 LOG="$LOGDIR/iso-$ED.log"
 mkdir -p "$LOGDIR" "$ISOWORK"
 exec > >(tee "$LOG") 2>&1
@@ -44,14 +49,24 @@ KVER="$(cat "$ROOT/boot/connectos-kernel-release")"
 info "[$NAME] staging live root from $ROOT"
 # Static libraries (680 MB) and Python's own tests (160 MB) stay out of the image:
 # programs use the shared libraries, and compilers need only gcc's own ones.
-rm -rf "$STAGE" "$TREE"
+drop_overlay() { ! mountpoint -q "$STAGE" || umount "$STAGE"; rm -rf "$ISOWORK/upper" "$ISOWORK/ovl"; }
+drop_overlay
+rm -rf --one-file-system "$STAGE" "$TREE"
 mkdir -p "$STAGE" "$TREE"/{LiveOS,boot/grub,EFI/BOOT}
-rsync -aHAX --numeric-ids \
-  --exclude=/sources --exclude=/connectos-build --exclude=/tools \
-  --include=/usr/lib/libc_nonshared.a --exclude='/usr/lib/*.a' --exclude='/usr/lib/valgrind/*.a' \
-  --exclude='/usr/lib/python3*/test' \
-  --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' --exclude='/tmp/*' \
-  "$ROOT/" "$STAGE/"
+SKIP=('boot/initramfs-*.img.tmp')
+if [ -n "$TEST" ]; then
+  mkdir -p "$ISOWORK"/{upper,ovl}
+  trap drop_overlay EXIT
+  mount -t overlay overlay -o "lowerdir=$ROOT,upperdir=$ISOWORK/upper,workdir=$ISOWORK/ovl" "$STAGE"
+  SKIP+=(sources connectos-build tools 'tmp/*')
+else
+  rsync -aHAX --numeric-ids \
+    --exclude=/sources --exclude=/connectos-build --exclude=/tools \
+    --include=/usr/lib/libc_nonshared.a --exclude='/usr/lib/*.a' --exclude='/usr/lib/valgrind/*.a' \
+    --exclude='/usr/lib/python3*/test' \
+    --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' --exclude='/tmp/*' \
+    "$ROOT/" "$STAGE/"
+fi
 
 info "[$NAME] live-session configuration"
 # 'live' user: no password, member of wheel; root stays locked. The installer
@@ -78,13 +93,15 @@ if [ -f "$PROJECT/config/$ED/live-session.sh" ]; then
   done
 fi
 
-info "[$NAME] removing debugging data"
-bash "$PROJECT/scripts/lib/strip-root.sh" "$STAGE"
+if [ -z "$TEST" ]; then
+  info "[$NAME] removing debugging data"
+  bash "$PROJECT/scripts/lib/strip-root.sh" "$STAGE"
+fi
 
 info "[$NAME] squashfs (zstd)"
-# CONNECTOS_ISO_LEVEL=3 makes a larger image much faster, for test runs.
-mksquashfs "$STAGE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "${CONNECTOS_ISO_LEVEL:-19}" -b 1M \
-  -noappend -no-progress -wildcards -e 'boot/initramfs-*.img.tmp' >/dev/null
+mksquashfs "$STAGE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "$([ -n "$TEST" ] && echo 1 || echo "${CONNECTOS_ISO_LEVEL:-19}")" -b 1M \
+  -noappend -no-progress -wildcards -e "${SKIP[@]}" >/dev/null
+if [ -n "$TEST" ]; then drop_overlay; trap - EXIT; fi
 cp "$ROOT/boot/vmlinuz-$KVER" "$TREE/boot/vmlinuz"
 cp "$ROOT/boot/initramfs-$KVER.img" "$TREE/boot/initrd.img"
 
@@ -184,6 +201,8 @@ xorriso -as mkisofs \
 
 info "[$NAME] verifying"
 bash "$PROJECT/tests/verify-iso.sh" "$ISO" "$LABEL"
+
+if [ -n "$TEST" ]; then ok "test image: $ISO ($(du -h "$ISO" | cut -f1))"; exit 0; fi
 
 # GitHub Releases takes files below 2 GiB.
 if [ "$(stat -c %s "$ISO")" -ge 2147483648 ]; then
