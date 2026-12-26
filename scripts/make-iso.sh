@@ -49,6 +49,7 @@ KVER="$(cat "$ROOT/boot/connectos-kernel-release")"
 info "[$NAME] staging live root from $ROOT"
 # Static libraries (680 MB) and Python's own tests (160 MB) stay out of the image:
 # programs use the shared libraries, and compilers need only gcc's own ones.
+# So do the caches of the build in root's home (Rust alone keeps 700 MB there).
 drop_overlay() { ! mountpoint -q "$STAGE" || umount "$STAGE"; rm -rf "$ISOWORK/upper" "$ISOWORK/ovl"; }
 drop_overlay
 rm -rf --one-file-system "$STAGE" "$TREE"
@@ -58,12 +59,13 @@ if [ -n "$TEST" ]; then
   mkdir -p "$ISOWORK"/{upper,ovl}
   trap drop_overlay EXIT
   mount -t overlay overlay -o "lowerdir=$ROOT,upperdir=$ISOWORK/upper,workdir=$ISOWORK/ovl" "$STAGE"
-  SKIP+=(sources connectos-build tools 'tmp/*')
+  SKIP+=(sources connectos-build tools 'tmp/*' root/.cargo root/.cache root/.local root/.viminfo)
 else
   rsync -aHAX --numeric-ids \
     --exclude=/sources --exclude=/connectos-build --exclude=/tools \
     --include=/usr/lib/libc_nonshared.a --exclude='/usr/lib/*.a' --exclude='/usr/lib/valgrind/*.a' \
     --exclude='/usr/lib/python3*/test' \
+    --exclude=/root/.cargo --exclude=/root/.cache --exclude=/root/.local --exclude=/root/.viminfo \
     --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' --exclude='/tmp/*' \
     "$ROOT/" "$STAGE/"
 fi
