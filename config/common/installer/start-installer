@@ -10,6 +10,14 @@ done
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   vars+=("WAYLAND_DISPLAY=$XDG_RUNTIME_DIR/${WAYLAND_DISPLAY##*/}" "QT_QPA_PLATFORM=wayland;xcb")
 fi
+# Outside of Plasma the window would be bright on a dark desktop, because root does not
+# see the user's settings. Through Xwayland, GNOME draws a title bar in its own style.
+case "${XDG_CURRENT_DESKTOP:-}" in
+  *GNOME*)
+    vars+=("QT_QPA_PLATFORM=xcb;wayland" "QT_STYLE_OVERRIDE=Fusion")
+    [ "$(gsettings get org.gnome.desktop.interface color-scheme)" != "'prefer-dark'" ] ||
+      vars+=("CONNECTOS_INSTALLER_DARK=1") ;;
+esac
 # As a child, not with exec: pkexec refuses when its parent has left already.
 pkexec env "${vars[@]}" XDG_RUNTIME_DIR=/run/user/0 bash -c \
   'install -d -m700 /run/user/0; exec calamares "$@"' calamares "$@"

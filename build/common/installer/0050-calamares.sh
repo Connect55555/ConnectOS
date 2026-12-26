@@ -22,6 +22,40 @@ sed -i 's/painter->setPen( Qt::black );/painter->setPen( palette().windowText().
 f=src/libcalamaresui/ViewManager.cpp
 sed -i 's/CALAMARES_RETRANSLATE_SLOT( &ViewManager::updateButtonLabels );/&\n    CALAMARES_RETRANSLATE( if ( rowCount() > 0 ) { emit dataChanged( index( 0 ), index( rowCount() - 1 ) ); } );/' $f
 grep -q 'emit dataChanged( index( 0 )' $f
+# The window belongs to our menu entry (name and icon in the dock). Outside of Plasma,
+# which has the ConnectOS colours itself, use the dark ones when the desktop is dark:
+# the installer runs as root and does not see that setting (start-installer tells it).
+f=src/calamares/main.cpp
+cat > connectos-main.txt << "EOF"
+    a.setDesktopFileName( QStringLiteral( "org.connectos.Installer" ) );
+    if ( qEnvironmentVariableIsSet( "CONNECTOS_INSTALLER_DARK" ) )
+    {
+        QPalette p;
+        p.setColor( QPalette::Window, QColor( "#14181F" ) );
+        p.setColor( QPalette::WindowText, QColor( "#EEF2F8" ) );
+        p.setColor( QPalette::Base, QColor( "#1A1F28" ) );
+        p.setColor( QPalette::AlternateBase, QColor( "#20262F" ) );
+        p.setColor( QPalette::Text, QColor( "#EEF2F8" ) );
+        p.setColor( QPalette::Button, QColor( "#252C37" ) );
+        p.setColor( QPalette::ButtonText, QColor( "#EEF2F8" ) );
+        p.setColor( QPalette::BrightText, QColor( "#FF5C6C" ) );
+        p.setColor( QPalette::ToolTipBase, QColor( "#F2F5FA" ) );
+        p.setColor( QPalette::ToolTipText, QColor( "#121722" ) );
+        p.setColor( QPalette::PlaceholderText, QColor( "#A3ADBD" ) );
+        p.setColor( QPalette::Highlight, QColor( "#3D8BFF" ) );
+        p.setColor( QPalette::HighlightedText, QColor( "#FFFFFF" ) );
+        p.setColor( QPalette::Link, QColor( "#3D8BFF" ) );
+        for ( auto role : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText } )
+        {
+            p.setColor( QPalette::Disabled, role, QColor( "#5F6878" ) );
+        }
+        a.setPalette( p );
+    }
+EOF
+sed -i -e '/KAboutData::setApplicationData( aboutData );/r connectos-main.txt' \
+       -e '0,/^#include </s//#include <QPalette>\n#include </' $f
+grep -q 'org.connectos.Installer' $f
+grep -q '#include <QPalette>' $f
 
 skip="dracut dracutlukscfg dummycpp dummyprocess dummypython dummypythonqt finishedq fsresizer hostinfo
   initcpio initcpiocfg initramfs initramfscfg interactiveterminal keyboardq license localeq luksbootkeyfile
