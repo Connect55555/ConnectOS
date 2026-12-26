@@ -26,9 +26,13 @@ export class Dock {
         this._box = new St.BoxLayout({style_class: 'connectos-dock-items'});
         this.container.add_child(this._box);
 
-        Main.layoutManager.addChrome(this.container, {
+        Main.layoutManager.addChrome(this.container, {trackFullscreen: true});
+        // GNOME keeps windows away only from things at the very edge of the screen, and
+        // the dock floats above it: an empty strip at the edge reserves the space.
+        this._strip = new St.Widget({name: 'connectos-dock-space', reactive: false});
+        Main.layoutManager.addChrome(this._strip, {
+            affectsInputRegion: false,
             affectsStruts: !settings.get_boolean('dock-autohide'),
-            trackFullscreen: true,
         });
 
         this._connect(this._appSystem, 'installed-changed', () => this._rebuild());
@@ -145,6 +149,11 @@ export class Dock {
         this.container.set_position(
             Math.round(mon.x + (mon.width - natW) / 2),
             Math.round(mon.y + mon.height - natH - MARGIN));
+        if (natH > this._iconSize()) {
+            const height = Math.round(natH + 2 * MARGIN);
+            this._strip.set_position(mon.x, mon.y + mon.height - height);
+            this._strip.set_size(mon.width, height);
+        }
     }
 
     destroy() {
@@ -156,5 +165,7 @@ export class Dock {
         this._signals = [];
         Main.layoutManager.removeChrome(this.container);
         this.container.destroy();
+        Main.layoutManager.removeChrome(this._strip);
+        this._strip.destroy();
     }
 }
