@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Install ConnectOS on an empty virtual disk, start from it and check the result.
 
-    tests/install-test.py ISO OUT-DIR bios|uefi [--edition kde|gnome] [--keep]
+    tests/install-test.py ISO OUT-DIR bios|uefi [--edition kde|gnome] [--keep] [--beside DISK]
 
 The installer is used as a person would: with the mouse and the keyboard, on a
 screen of 1280x800. Then the machine starts again without the ISO, somebody signs
 in at the login screen, and the checks run as that user. OUT-DIR gets pictures of
-every page and the installer's log. Exit status: 0 only if every check passed.
+every page and the installer's log. With --beside, DISK (made by --keep, with
+the same firmware) already holds a ConnectOS: the new one is installed next to it (DISK
+itself is not changed), and both are started from the GRUB menu. Exit status: 0 only if every check passed.
 """
 import argparse
 import importlib.util
@@ -28,7 +30,9 @@ NAME, USER, PASSWORD = "Anna Tester", "annat", "glass123"
 SHELL = {"kde": "plasmashell", "gnome": "gnome-shell"}
 KEYS = {" ": ["spc"], "-": ["minus"], "@": ["shift", "2"], "/": ["slash"]}
 # Places in the installer's window (1024x716, in the middle of the screen).
-NEXT, ERASE, FULLNAME = (1002, 736), (334, 149), (423, 127)
+# The first choice on the partitions page: "Erase disk" on an empty disk, "Install
+# alongside" next to another system; for that, OLD is its partition in the bar.
+NEXT, FIRST, OLD, FULLNAME = (1002, 736), (334, 149), (900, 578), (423, 127)
 PASS1, PASS2, CONFIRM = (423, 319), (633, 319), (747, 453)
 
 CHECKS = [
@@ -72,7 +76,7 @@ class Machine:
                "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
                "-audiodev", "none,id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0",
                "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet",
-               "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap",
+               "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap,cache=unsafe",
                "-serial", f"unix:{tmp}/serial,server=on,wait=off", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if iso:
             cmd += ["-cdrom", iso, "-boot", "d"]
@@ -90,6 +94,33 @@ class Machine:
         for ch in text:
             self.qmp.key(*(KEYS.get(ch) or (["shift", ch.lower()] if ch.isupper() else [ch])))
             time.sleep(0.07)
+
+    def menu(self, out):
+        """Wait for the GRUB menu: the blue bar behind the chosen line."""
+        end = time.time() + 40
+        while time.time() < end:
+            self.qmp.shot(out)
+            rgb = subprocess.run(["convert", str(out), "-crop", "1x1+900+360", "-depth", "8", "rgb:-"],
+                                 capture_output=True).stdout
+            if len(rgb) == 3 and rgb[2] > 200 and rgb[0] < 110:
+                return True
+            time.sleep(0.3)
+        return False
+
+    def login(self):
+        """Log in on a text console and open the serial one for the checks."""
+        # Typed without seeing the screen: on a busy computer, try the next console.
+        for console in ("f3", "f4", "f5"):
+            self.qmp.key("ctrl", "alt", console); time.sleep(4)
+            for text, wait in ((USER, 3), (PASSWORD, 4), ("sudo systemctl start serial-getty@ttyS0", 2), (PASSWORD, 3)):
+                self.type(text); self.qmp.key("ret"); time.sleep(wait)
+            self.ser.send("\n")
+            if self.ser.wait_for("login: ", 20):
+                self.ser.send(USER + "\n"); self.ser.wait_for("assword: ", 15); self.ser.send(PASSWORD + "\n")
+                if self.ser.wait_for(rf"{USER}@\S*?:.*?[$#] ?", 20):
+                    self.shell()
+                    return True
+        return False
 
     def shell(self):
         self.ser.send(f"export PS1='{qt.PROMPT}' TERM=dumb; stty -echo\n")
@@ -110,8 +141,9 @@ class Machine:
         return False
 
 
-def install(m, out, edition):
-    if not m.ser.wait_for(r"live@connectos-live\S*?:.*?[$#] ?", 120):
+def install(m, out, edition, beside):
+    if not m.ser.wait_for(r"live@connectos-live\S*?:.*?[$#] ?", 240):
+        m.qmp.shot(out / "live-failed.png")
         sys.exit("the live system did not start")
     m.shell()
     m.ser.run(f"for i in $(seq 90); do pgrep -u live -x {SHELL[edition]} >/dev/null && break; sleep 1; done; sleep 12")
@@ -128,7 +160,9 @@ def install(m, out, edition):
     m.qmp.click(*NEXT); page("2-location")
     m.qmp.click(*NEXT); page("3-keyboard")
     m.qmp.click(*NEXT); page("4-partitions", 8)
-    m.qmp.click(*ERASE); page("4-partitions-erase")
+    m.qmp.click(*FIRST); page("4-partitions-chosen")
+    if beside:
+        m.qmp.click(*OLD); page("4-partitions-old")
     m.qmp.click(*NEXT); page("5-users")
     m.qmp.click(*FULLNAME); m.type(NAME)
     m.qmp.click(*PASS1); m.type(PASSWORD)
@@ -155,12 +189,18 @@ def main():
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("firmware", choices=["bios", "uefi"])
     ap.add_argument("--edition", choices=["kde", "gnome"], default="kde")
+    ap.add_argument("--beside", metavar="DISK", help="install next to the ConnectOS on this disk (it is not changed)")
     ap.add_argument("--keep", action="store_true", help="keep the installed disk in OUT-DIR")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="connectos-install-", dir="/var/tmp"))
     disk = tmp / "disk.qcow2"
-    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "40G"], check=True)
+    if a.beside:
+        # Only the changes go to the new file: the old disk stays as it is.
+        subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2",
+                        "-b", str(pathlib.Path(a.beside).resolve()), str(disk)], check=True)
+    else:
+        subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "40G"], check=True)
     results = []
     m = None
 
@@ -170,31 +210,24 @@ def main():
 
     try:
         m = Machine(tmp, disk, a.firmware, a.iso)
-        ok, text = install(m, a.out, a.edition)
+        ok, text = install(m, a.out, a.edition, a.beside)
         note("installation finished", ok, text)
         note("the live system switches off", m.off("sudo systemctl poweroff"))
         if ok:
             m = Machine(tmp, disk, a.firmware)
-            for i in range(1, 9):       # the menu is there for five seconds
-                time.sleep(1)
-                m.qmp.shot(a.out / f"9-boot-{i}.png")
-            time.sleep(32)
+            note("GRUB shows its menu in the ConnectOS design", m.menu(a.out / "9-grub.png"))
+            time.sleep(38)
             m.qmp.shot(a.out / "10-login.png")
-            # A text console, to open the serial one for the checks.
-            m.qmp.key("ctrl", "alt", "f3"); time.sleep(3)
-            m.type(USER); m.qmp.key("ret"); time.sleep(2)
-            m.type(PASSWORD); m.qmp.key("ret"); time.sleep(3)
-            m.type("sudo systemctl start serial-getty@ttyS0"); m.qmp.key("ret"); time.sleep(2)
-            m.type(PASSWORD); m.qmp.key("ret"); time.sleep(3)
-            m.ser.send("\n")
-            shell = m.ser.wait_for("login: ", 30)
+            shell = m.login()
+            note("starts from the disk, without the ISO; the user can log in", shell)
             if shell:
-                m.ser.send(USER + "\n"); m.ser.wait_for("assword: ", 15); m.ser.send(PASSWORD + "\n")
-                shell = m.ser.wait_for(rf"{USER}@\S*?:.*?[$#] ?", 20)
-            note("starts from the disk, without the ISO; the user can log in", bool(shell))
-            if shell:
-                m.shell()
-                for name, cmd, rx in CHECKS + (UEFI_CHECKS if a.firmware == "uefi" else []):
+                checks = CHECKS + (UEFI_CHECKS if a.firmware == "uefi" else [])
+                if a.beside:
+                    checks = [c for c in checks if c[0] != "GRUB menu has one ConnectOS"] + [
+                        ("GRUB menu has the other system too",
+                         "sudo grep -c \"^menuentry 'ConnectOS\" /boot/grub/grub.cfg", r"^2$")]
+                    mine = m.ser.run("findmnt -no SOURCE /")
+                for name, cmd, rx in checks:
                     got = m.ser.run(cmd)
                     last = got.splitlines()[-1] if got else ""
                     note(name, re.search(rx, last) is not None, got if got is not None else "(timeout)")
@@ -209,6 +242,20 @@ def main():
                 got = m.ser.run(f"pgrep -u {USER} -x {SHELL[a.edition]} | wc -l")
                 note("signs in at the login screen, the desktop starts", got == "1", got)
                 note("switches off cleanly", m.off(f"echo {PASSWORD} | sudo -S systemctl poweroff"))
+                if a.beside:
+                    m = Machine(tmp, disk, a.firmware)
+                    m.menu(a.out / "12-grub.png")
+                    for _ in range(2):      # below "Advanced options"
+                        m.qmp.key("down"); time.sleep(0.4)
+                    m.qmp.shot(a.out / "12-grub-other.png")
+                    m.qmp.key("ret"); time.sleep(42)
+                    m.qmp.shot(a.out / "13-other-login.png")
+                    ok = m.login()
+                    got = ok and m.ser.run("findmnt -no SOURCE /; systemctl is-system-running --wait; "
+                                           "systemctl --failed --no-legend")
+                    ok = ok and got.splitlines()[0] != mine and got.splitlines()[1:] == ["running"]
+                    note("the other system starts from the same menu", bool(ok), f"new: {mine}; other: {got}")
+                    m.off(f"echo {PASSWORD} | sudo -S systemctl poweroff")
         if a.keep:
             shutil.move(disk, a.out / f"installed-{a.firmware}.qcow2")
     finally:

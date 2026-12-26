@@ -24,6 +24,10 @@ build() {   # build TARBALL TEST-FILE [CMAKE-OPTION...]
   [ ! -e "$have" ] || return 0
   dir="$W/${tarball%.tar.xz}"
   tar -xf "/sources/$tarball" -C $W
+  # As the book does: without this, everything built with it goes to /usr/lib64.
+  case $tarball in
+    extra-cmake-modules*) sed -i '/"lib64"/s/64//' "$dir/kde-modules/KDEInstallDirsCommon.cmake" ;;
+  esac
   cmake -S "$dir" -B "$dir/build" -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release \
     -D CMAKE_INSTALL_LIBEXECDIR=libexec -D KDE_INSTALL_USE_QT_SYS_PATHS=ON \
     -D CMAKE_SKIP_INSTALL_RPATH=ON -D BUILD_TESTING=OFF -W no-author "$@"
@@ -47,6 +51,7 @@ build kcoreaddons-6.29.0.tar.xz $C/KF6CoreAddons/KF6CoreAddonsConfig.cmake -D BU
 build kwidgetsaddons-6.29.0.tar.xz $C/KF6WidgetsAddons/KF6WidgetsAddonsConfig.cmake -D BUILD_PYTHON_BINDINGS=OFF
 build ki18n-6.29.0.tar.xz $C/KF6I18n/KF6I18nConfig.cmake
 /sbin/ldconfig
+[ ! -e /usr/lib64 ]
 rm -rf $W
 # Qt's own tools are for programmers: not in the menu.
 for app in assistant designer linguist qdbusviewer; do

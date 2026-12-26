@@ -13,6 +13,12 @@ missing() { echo "configure: $*" >&2; exit 1; }
 # Defaults for every user, and the login screen.
 install -d "$ROOT/etc/xdg" "$ROOT/etc/sddm.conf.d"
 install -m644 "$HERE/xdg/"* "$ROOT/etc/xdg/"
+
+# Now and then plasmashell does not end when the computer is switched off from a
+# terminal just after signing in. It has nothing left to save by then: do not wait
+# the 40 seconds that Plasma allows it.
+install -d "$ROOT/usr/lib/systemd/user/plasma-plasmashell.service.d"
+printf '[Service]\nTimeoutStopSec=10s\n' > "$ROOT/usr/lib/systemd/user/plasma-plasmashell.service.d/connectos.conf"
 install -m644 "$HERE/sddm.conf" "$ROOT/etc/sddm.conf.d/10-connectos.conf"
 install -Dm644 -t "$ROOT/usr/share/konsole" "$HERE/konsole/"*
 chroot "$ROOT" systemctl enable sddm.service

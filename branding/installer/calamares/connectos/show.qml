@@ -54,8 +54,8 @@ Presentation {
         body: "Translucent, background-aware surfaces. Choose Clear, Frosted or Solid at any time with connectos-appearance — Solid keeps everything opaque for readability and speed."
     }
     GlassSlide {
-        heading: "Your accent, from your wallpaper"
-        body: "Accent colours follow the wallpaper you pick, in light and dark mode."
+        heading: "More programs, one click away"
+        body: "Open Software to find, install and remove programs. Every package is signed and checked before it is installed."
     }
     GlassSlide {
         heading: "When it is done"
