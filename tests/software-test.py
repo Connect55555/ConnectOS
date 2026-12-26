@@ -169,7 +169,7 @@ def main():
         kde = "yes" in sh("test -x /usr/bin/plasmashell && echo yes || echo no")
         target = "plasma-workspace.target" if kde else "gnome-session.target"
         sh(f"for i in $(seq 60); do systemctl --user is-active -q {target} && break; sleep 1; done; sleep {12 if kde else 6}")
-        sh("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP)=')")
+        sh("export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XAUTHORITY|XDG_CURRENT_DESKTOP)=')")
         for f, code in (("ui", DRIVER), ("server", SERVER)):
             for i in range(0, len(code), 700):       # the serial console has a short line limit
                 sh(f"printf %s {code[i:i + 700].encode().hex()} >>/tmp/{f}.hex")

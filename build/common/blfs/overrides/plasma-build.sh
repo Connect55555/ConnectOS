@@ -22,6 +22,30 @@ files=(
   kdeplasma-addons-6.7.4.tar.xz ocean-sound-theme-6.7.4.tar.xz print-manager-6.7.4.tar.xz
   spectacle-6.7.4.tar.xz kinfocenter-6.7.4.tar.xz plasma-thunderbolt-6.7.4.tar.xz
 )
+# The layout (config/kde/look-and-feel) sets the menu and the pinned programs. On a
+# few first starts Plasma lost these settings and fell back to KDE's own, which
+# name programs ConnectOS does not have. So the fallback is the same as the layout.
+connectos_widget_defaults() {
+  python3 - "$1" << "EOF"
+import pathlib, re, sys
+favorites = ("org.kde.dolphin.desktop,connectos-browser.desktop,org.connectos.Software.desktop,"
+             "vlc.desktop,org.kde.kate.desktop,org.kde.konsole.desktop,org.kde.gwenview.desktop,"
+             "org.kde.okular.desktop,systemsettings.desktop")
+launchers = ",".join("applications:" + d for d in (
+    "org.kde.dolphin.desktop", "connectos-browser.desktop", "org.connectos.Software.desktop",
+    "org.kde.konsole.desktop", "systemsettings.desktop"))
+for applet, name, value in (("kickoff", "icon", "connectos-logo"),
+                            ("kickoff", "favorites", favorites),
+                            ("taskmanager", "launchers", launchers),
+                            ("taskmanager", "iconSpacing", "2")):
+    path = pathlib.Path(sys.argv[1], applet, "main.xml")
+    text, n = re.subn(r'(<entry name="%s"(?:(?!</entry>).)*?<default>)[^<]*' % name,
+                      lambda m: m[1] + value, path.read_text(), flags=re.S)
+    if n != 1:
+        sys.exit(f"{path}: entry {name} found {n} times")
+    path.write_text(text)
+EOF
+}
 # "plasma-build" takes long: packages already installed by a stopped build are not built again.
 done_dir=/sources/.connectos-plasma-build
 mkdir -p "$done_dir"
@@ -31,6 +55,7 @@ for f in "${files[@]}"; do
   echo "connectos: === $pkg"
   rm -rf "$pkg"
   tar -xf "/sources/$f"
+  if [ "$pkg" = plasma-desktop-6.7.4 ]; then connectos_widget_defaults "$pkg/applets"; fi
   cmake -S "$pkg" -B "$pkg/build" -G Ninja        \
         -D CMAKE_INSTALL_PREFIX=/usr            \
         -D CMAKE_INSTALL_LIBEXECDIR=libexec     \
