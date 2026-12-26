@@ -1,7 +1,49 @@
 # ConnectOS test results
 
-2026-12-24. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
+2026-12-26. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
 Nothing has been tested on real hardware.
+
+## ConnectOS-KDE.iso, Aurora Beta 3 (2.0 GB)
+
+SHA-256 `ae271357c2a7e661f7f34f38419e9eec6319278f61132f4f4e1805809a447ea6`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 25 of 25 |
+| start and system, UEFI | 26 of 26 |
+| programs open a window (`tests/desktop-apps.py`) | 13 of 13 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+
+| program | result |
+|---|---|
+| org.kde.dolphin | window after 2 s |
+| org.kde.konsole | window after 2 s |
+| systemsettings | window after 4 s |
+| org.kde.kate | window after 2 s |
+| org.kde.gwenview | window after 2 s |
+| org.kde.okular | window after 2 s |
+| org.kde.ark | window after 2 s |
+| org.kde.spectacle | window after 4 s |
+| org.kde.plasma-systemmonitor | window after 4 s |
+| org.kde.kinfocenter | window after 4 s |
+| connectos-browser | window after 7 s |
+| vlc | window after 2 s |
+| org.connectos.Software | window after 4 s |
+
+Tried by script and checked in pictures. The file types, the lock screen and the
+glass modes were tried on test images from the same day, the rest on this one:
+
+* VLC plays an MP4 (H.264, AAC) and a WebM (VP9, Opus) with a picture, and an
+  MP3. The sound reaches PipeWire; nobody listened to it.
+* Text, PDF, picture, archive, web page and video files open in the right program.
+* The menu, the pinned programs and the calendar react to the mouse.
+* ConnectOS login screen: a wrong password is refused, the right one signs in.
+  Lock screen: the same, and in the live session it opens without a password.
+* Light and dark theme; Clear, Frosted and Solid.
+* The panel's settings were deleted on purpose: the menu and the pinned programs
+  are still the ones of ConnectOS. Six more starts showed the right panel.
 
 ## ConnectOS-GNOME.iso, Aurora Beta 2 (2.0 GB)
 
@@ -104,6 +146,13 @@ but not opened on a desktop.
 
 ## Failed before, fixed since
 
+* KDE: one of about 13 starts lost the settings of the panel and showed the
+  programs KDE has by default. The trigger was not found, and restarting Plasma
+  21 times did not bring it back. The defaults are now the ones of ConnectOS.
+* KDE: VLC played sound without a picture. GNOME in Beta 2 has the same VLC and
+  probably the same fault; it is not checked yet.
+* KDE: the lock screen of the live session could not be opened.
+
 * Password prompts for administrators refused the right password (up to Beta 2).
 * GParted could not start in the live session, which has no password to enter.
 
@@ -115,7 +164,8 @@ but not opened on a desktop.
 ## Not tested
 
 * Real computers, Wi-Fi, Bluetooth, printing, sleep, audible sound
-* Playing videos and music, opening files of each type; the light theme was only looked at
+* GNOME: playing videos and music, opening files of each type
+* The GNOME edition since its settings scripts were reorganised for KDE
 * Boot splash and system sounds
 * Updating an installed program through the Software app (cpkg's own upgrade is tested)
-* KDE Plasma edition, disk installer, system updates: they do not exist yet
+* Disk installer, system updates: they do not exist yet

@@ -4,7 +4,7 @@ Status is recorded honestly. "Done" means built and checked as described.
 "Written" means the code or assets exist but have not run in their final
 environment yet.
 
-_Last updated: 2026-12-23._
+_Last updated: 2026-12-26._
 
 ## Stage overview
 
@@ -15,10 +15,10 @@ _Last updated: 2026-12-23._
 | 3 | System architecture | **done**: `ARCHITECTURE.md` (D1–D11) |
 | 4 | LFS-based build foundation | **done**: book extractor and generator (117 recipes from LFS 13.1), resumable orchestrator, host check, parallel verified downloads, snapshots, reports |
 | 5 | Common OS build | **done**: all stages through `boot` pass; see "Common OS build log" |
-| 6 | KDE and GNOME editions | **GNOME built** (260 foundation steps, 70 GNOME packages) and boots to its desktop. **KDE planned**: recipes generated, not built |
-| 7 | ConnectOS Glass | **in use on GNOME**: Shell extension, dock, wallpapers, fonts. Plasma themes, colour schemes, Aurorae and KWin mode files are written but have not run on a desktop yet |
+| 6 | KDE and GNOME editions | **both built** on 260 shared foundation steps, and both boot to their desktop in QEMU |
+| 7 | ConnectOS Glass | **in use in both editions**: GNOME Shell extension and dock; Plasma themes, colour schemes, window decorations and login screen; wallpapers and fonts |
 | 8 | Branding and utilities | **generated**: logo, 3 wallpapers (4K), 19 sounds, GRUB theme + fonts, Plymouth theme, SDDM theme, KSplash, Calamares branding, `cpkg`, `connectos-appearance`, `connectos-accentd` |
-| 9 | ISO generation | **done for the base image**: `ConnectOS-Base.iso` (391 MB, console only) passes all 13 `verify-iso` checks. The GNOME image: see `TEST_RESULTS.md`. The KDE image needs stage 6 |
+| 9 | ISO generation | **done for the base image**: `ConnectOS-Base.iso` (391 MB, console only) passes all 13 `verify-iso` checks. The GNOME and KDE images: see `TEST_RESULTS.md` |
 | 10 | Testing | **done for the base image**: lint passes; `ConnectOS-Base.iso` passes **16/16 checks under BIOS and 17/17 under UEFI** in QEMU/KVM (boot, systemd, 0 failed units, overlay root, network, DNS, time sync, journal, DRM display 1280x800, graphical console, EFI vars). Harness fixes on the way: command markers no longer depend on the console echo, OSC 3008 shell markers are stripped, and the display check uses DRM instead of the legacy `fb0` sysfs node |
 | 11 | Reports and checksums | **done for the base image**: build reports and `out/checksums.txt` |
 | 12 | GitHub | **done**: public repository Connect55555/ConnectOS; website live at https://connect55555.github.io/ConnectOS/ (GitHub Pages via Actions). ISOs are not in git; they will go to GitHub Releases once tested |

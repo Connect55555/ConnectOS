@@ -53,9 +53,33 @@ Wallpapers no longer have glass panels, only the ribbons.
 
 The image leaves out static libraries (680 MB) and Python's own tests (160 MB).
 
+## KDE edition, finished 2026-12-26
+
+Qt 6.11, KDE Frameworks 6.29, Plasma 6.7 and the KDE programs, on the same 260
+foundation steps as GNOME (`build/kde`, `build/kde-apps`).
+
+| problem | cause | fix |
+|---|---|---|
+| kdsoap-ws-discovery-client would not install | the book moves a manual that is not built | that line is left out |
+| parts of Plasma stopped, looking for Qt 5 | they build for both versions by default | Qt 5 support is switched off |
+| the edition settings stopped | a file of `sudo` was not taken over from the finished GNOME edition | `scripts/seed-edition.py` finds it now |
+| the browser had no window | its `omni.ja` was not taken over either | the same |
+| stripes and dashed edges in the Glass theme | Plasma tiles the edges of a frame, and outlines do not survive that | edges are stretched, and drawn as filled shapes |
+| square shadows behind round corners | the shadow ignored the corner | it follows the corner |
+| Favorites was empty | the layout marked them as already moved | the layout lists them |
+| the lock screen of the live session could not be opened | the live user has no password, and that was refused | allowed for the live session only |
+| VLC played sound without a picture | VLC 3 cannot show video in a Wayland window, but opens one with Qt 6 | it asks for X11 first (Xwayland); the recipe of the GNOME edition is changed too |
+| a start in about 13 showed KDE's default programs in the panel | not found; Plasma lost what the layout had set | the defaults of the menu and task bar are the same as the layout now |
+| VLC asked a question before the first video | its privacy window | answered in the default settings: no information is fetched from the internet |
+
+The image also leaves out the caches of the build in root's home (700 MB).
+
 ## Rebuilding
 
 ```sh
-sudo scripts/connectos-build.sh edition gnome
-sudo scripts/make-iso.sh gnome      # CONNECTOS_ISO_LEVEL=3 makes a larger test image faster
+sudo scripts/connectos-build.sh edition kde      # or gnome
+sudo scripts/make-iso.sh kde
 ```
+
+`CONNECTOS_ISO_TEST=1` before `make-iso.sh` makes a large image for testing in
+about three minutes. It is not copied to `out/`.

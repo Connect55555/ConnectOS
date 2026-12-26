@@ -84,7 +84,8 @@ scripts/connectos-build.sh edition gnome  && scripts/make-iso.sh gnome
 `make-iso.sh` verifies each image (`tests/verify-iso.sh`), copies it to
 `D:\ConnectOS\out\` and rewrites `out\checksums.txt` (SHA-256). It refuses
 to write `ConnectOS-KDE.iso` or `ConnectOS-GNOME.iso` unless the edition
-build completed.
+build completed. With `CONNECTOS_ISO_TEST=1` it quickly makes a large image for
+testing, `/srv/connectos/iso/ConnectOS-<edition>-test.iso`, and copies nothing.
 
 ## Test
 
