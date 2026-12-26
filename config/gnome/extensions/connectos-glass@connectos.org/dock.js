@@ -31,7 +31,6 @@ export class Dock {
         // the dock floats above it: an empty strip at the edge reserves the space.
         this._strip = new St.Widget({name: 'connectos-dock-space', reactive: false});
         Main.layoutManager.addChrome(this._strip, {
-            affectsInputRegion: false,
             affectsStruts: !settings.get_boolean('dock-autohide'),
         });
 
