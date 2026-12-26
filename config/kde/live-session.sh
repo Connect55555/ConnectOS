@@ -33,3 +33,12 @@ for f in /usr/share/plasma/look-and-feel/org.connectos.glass.desktop/contents/la
   sed -i 's|^tasks.writeConfig("launchers", \[|&\n    "applications:org.connectos.Installer.desktop",|' "$f"
   grep -q 'org.connectos.Installer' "$f"
 done
+
+# The keyboard chosen in the installer has to count at once, or its password would
+# be typed on another layout than the one at the next login. The installer tells
+# the system (locale1); have KWin listen to that instead of to the user's settings.
+unit=/usr/lib/systemd/user/plasma-kwin_wayland.service
+start="$(sed -n 's/^ExecStart=//p' "$unit")"
+[ -n "$start" ]
+install -d "/etc/systemd/user/${unit##*/}.d"
+printf '[Service]\nExecStart=\nExecStart=%s --locale1\n' "$start" > "/etc/systemd/user/${unit##*/}.d/connectos-live.conf"

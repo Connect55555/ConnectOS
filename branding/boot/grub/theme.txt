@@ -22,7 +22,7 @@ terminal-box: "terminal_box_*.png"
     width = 100%
     align = "center"
     text = "ConnectOS"
-    font = "Inter Regular 24"
+    font = "Inter SemiBold Regular 24"
     color = "#EEF2F8"
 }
 
@@ -32,7 +32,7 @@ terminal-box: "terminal_box_*.png"
     width = 640
     height = 36%
     item_font = "Inter Regular 18"
-    selected_item_font = "Inter Regular 18"
+    selected_item_font = "Inter SemiBold Regular 18"
     item_color = "#C9D3E3"
     selected_item_color = "#FFFFFF"
     item_height = 44

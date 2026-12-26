@@ -100,7 +100,8 @@ for spec in "Regular:14" "Regular:16" "Regular:18" "SemiBold:18" "SemiBold:24"; 
   [ -n "$font" ] || { echo "build-branding: Inter $style not found in $INTER_DIR" >&2; exit 1; }
   # grub-mkfont warns about OpenType feature tables GRUB does not use; keep
   # that noise in a log but still fail loudly on a real error.
-  grub-mkfont -s "$size" -o "$G/inter-$(echo "$style" | tr 'A-Z' 'a-z')-$size.pf2" "$font" \
+  # Named here, or GRUB would know both weights as "Inter Regular".
+  grub-mkfont -s "$size" -n "Inter$([ "$style" = Regular ] || echo " $style")" -o "$G/inter-$(echo "$style" | tr 'A-Z' 'a-z')-$size.pf2" "$font" \
     2>"$TMP/mkfont.log" || { cat "$TMP/mkfont.log" >&2; exit 1; }
 done
 P="$S/plymouth/themes/connectos"

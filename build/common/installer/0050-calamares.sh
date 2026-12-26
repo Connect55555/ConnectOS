@@ -18,6 +18,10 @@ grep -q 'desired_size = 2048' src/modules/fstab/main.py
 f=src/modules/partition/gui/PartitionLabelsView.cpp
 sed -i 's/painter->setPen( Qt::black );/painter->setPen( palette().windowText().color() );/' $f
 [ "$(grep -c 'palette().windowText()' $f)" = 2 ]
+# Translate the list of steps too when another language is chosen.
+f=src/libcalamaresui/ViewManager.cpp
+sed -i 's/CALAMARES_RETRANSLATE_SLOT( &ViewManager::updateButtonLabels );/&\n    CALAMARES_RETRANSLATE( if ( rowCount() > 0 ) { emit dataChanged( index( 0 ), index( rowCount() - 1 ) ); } );/' $f
+grep -q 'emit dataChanged( index( 0 )' $f
 
 skip="dracut dracutlukscfg dummycpp dummyprocess dummypython dummypythonqt finishedq fsresizer hostinfo
   initcpio initcpiocfg initramfs initramfscfg interactiveterminal keyboardq license localeq luksbootkeyfile
