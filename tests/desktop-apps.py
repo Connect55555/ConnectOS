@@ -39,7 +39,7 @@ DEFAULT_KDE = ["org.kde.dolphin", "org.kde.konsole", "systemsettings", "org.kde.
                "org.kde.okular", "org.kde.ark", "org.kde.spectacle", "org.kde.plasma-systemmonitor",
                "org.kde.kinfocenter", "connectos-browser", "vlc", "org.connectos.Software"]
 # Where the icons of the untouched dock are on a 1280x800 screen.
-DOCK = {"Files": 550, "Web": 598, "Terminal": 646, "Settings": 694, "Apps": 736}
+DOCK = {"Installer": 504, "Files": 553, "Web": 600, "Software": 649, "Terminal": 696, "Settings": 744, "Apps": 787}
 DOCK_Y = 756
 
 
@@ -84,8 +84,13 @@ class Qmp:
 
 def changed(a, b):
     """Share of the screen that differs between two pictures."""
-    r = subprocess.run(["compare", "-metric", "AE", "-fuzz", "6%", str(a), str(b), "null:"], capture_output=True, text=True)
-    return float(r.stderr.split()[0]) / (1280 * 800)
+    for _ in range(4):
+        r = subprocess.run(["compare", "-metric", "AE", "-fuzz", "6%", str(a), str(b), "null:"], capture_output=True, text=True)
+        # 0: same, 1: different, 2: could not compare. A warning after the number counts as "could not" too.
+        if r.returncode < 2 and re.fullmatch(r"[\d.e+]+", r.stderr.strip()):
+            return float(r.stderr) / (1280 * 800)
+        time.sleep(0.5)
+    raise RuntimeError(f"compare {a} {b}: {r.stderr.strip()}")
 
 
 def start(app):
@@ -155,6 +160,9 @@ def main():
                 time.sleep(1)
                 qmp.key("esc")
             else:
+                if app == "org.gnome.Snapshot":     # its question about the camera blocks everything else
+                    qmp.key("esc")
+                    time.sleep(1)
                 qmp.key("alt", "f4")
             for _ in range(10):
                 time.sleep(1)

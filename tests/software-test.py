@@ -44,7 +44,7 @@ DRIVER = r'''
 import sys, time
 import gi
 gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi
+from gi.repository import Atspi, GLib
 what, want, secs = sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 10
 
 def walk(o, depth=0):

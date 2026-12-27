@@ -12,6 +12,10 @@
 # the time: nothing is copied or stripped, and it is only lightly compressed. For
 # trying changes; the release image has to pass the tests itself.
 #
+# CONNECTOS_ISO_LIVE_ONLY=1 keeps the compressed system of the last release image
+# and renews only the live session, the boot menu and the ISO. It refuses if the
+# edition was built again since.
+#
 # Boot loaders come from the ConnectOS root itself (GRUB 2.14 built in LFS
 # ch. 8 for i386-pc, x86_64-efi and i386-efi): this script runs that root's
 # grub-mkimage in a chroot. The host only provides xorriso, mtools and mksquashfs.
@@ -41,6 +45,15 @@ TREE="$ISOWORK/tree"         # ISO 9660 content
 TEST="${CONNECTOS_ISO_TEST:-}"
 if [ -n "$TEST" ]; then ISO="$WORK/iso/$NAME-test.iso"; else ISO="$WORK/iso/$NAME.iso"; fi
 LOG="$LOGDIR/iso-$ED.log"
+LIVE_ONLY="${CONNECTOS_ISO_LIVE_ONLY:-}"
+SYSTEM="$ISOWORK/release-system"   # exists while $BASE and rootfs.sfs belong to a release image
+if [ -n "$LIVE_ONLY" ]; then
+  [ -z "$TEST" ] || die "CONNECTOS_ISO_LIVE_ONLY is for release images"
+  [ -f "$SYSTEM" ] && [ -f "$TREE/LiveOS/rootfs.sfs" ] || die "no compressed system of a release image to keep"
+  [ "$SYSTEM" -nt "$WORK/state/edition-$ED/complete" ] || die "edition $ED was built again: make the whole image"
+else
+  rm -f "$SYSTEM"
+fi
 mkdir -p "$LOGDIR" "$ISOWORK"
 exec > >(tee "$LOG") 2>&1
 
@@ -56,10 +69,17 @@ info "[$NAME] staging live root from $ROOT"
 drop_overlay() { ! mountpoint -q "$STAGE" || umount "$STAGE"; rm -rf "$ISOWORK/upper" "$ISOWORK/ovl"; }
 trap drop_overlay EXIT
 drop_overlay
-rm -rf --one-file-system "$STAGE" "$BASE" "$TREE"
+if [ -n "$LIVE_ONLY" ]; then
+  mv "$TREE/LiveOS/rootfs.sfs" "$ISOWORK/rootfs.sfs"
+  rm -rf --one-file-system "$STAGE" "$TREE"
+else
+  rm -rf --one-file-system "$STAGE" "$BASE" "$TREE"
+fi
 mkdir -p "$STAGE" "$BASE" "$ISOWORK"/{upper,ovl} "$TREE"/{LiveOS,boot/grub,EFI/BOOT}
 SKIP=('boot/initramfs-*.img.tmp')
-if [ -n "$TEST" ]; then
+if [ -n "$LIVE_ONLY" ]; then
+  mv "$ISOWORK/rootfs.sfs" "$TREE/LiveOS/rootfs.sfs"
+elif [ -n "$TEST" ]; then
   BASE="$ROOT"
   SKIP+=(sources connectos-build tools 'tmp/*' root/.cargo root/.cache root/.local root/.viminfo)
 else
@@ -102,8 +122,11 @@ fi
 info "[$NAME] squashfs (zstd)"
 umount "$STAGE"
 LEVEL="$([ -n "$TEST" ] && echo 1 || echo "${CONNECTOS_ISO_LEVEL:-19}")"
-mksquashfs "$BASE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "$LEVEL" -b 1M \
-  -noappend -no-progress -wildcards -e "${SKIP[@]}" >/dev/null
+if [ -z "$LIVE_ONLY" ]; then
+  mksquashfs "$BASE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "$LEVEL" -b 1M \
+    -noappend -no-progress -wildcards -e "${SKIP[@]}" >/dev/null
+  [ -n "$TEST" ] || touch "$SYSTEM"
+fi
 mksquashfs "$ISOWORK/upper" "$TREE/LiveOS/live.sfs" -comp zstd -Xcompression-level "$LEVEL" \
   -noappend -no-progress >/dev/null
 drop_overlay
