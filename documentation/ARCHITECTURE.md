@@ -80,9 +80,12 @@ after the "rather than".
   `scripts/make-iso.sh` uses the chroot's own `grub-mkimage` to make
   `BOOTX64.EFI`, `BOOTIA32.EFI` and the El Torito core. The host contributes
   only `xorriso`, `mtools` and `mksquashfs` to assemble the image file.
-* **Live root:** `LiveOS/rootfs.sfs` (squashfs, zstd). The ConnectOS initramfs
+* **Live root:** two squashfs files (zstd). `LiveOS/rootfs.sfs` is the system as it
+  was built, and what the installer copies. `LiveOS/live.sfs` holds only what the
+  live session changes (its user, automatic login, the installer in the menu), so
+  none of that can reach an installed system. The ConnectOS initramfs
   (`config/common/initramfs/`, built by `connectos-mkinitramfs`) finds the
-  medium by its ISO label, mounts the squashfs read-only, puts a tmpfs-backed
+  medium by its ISO label, mounts both read-only, puts a tmpfs-backed
   overlayfs on top and `switch_root`s into systemd. The same initramfs boots
   installed systems with `root=UUID=…`.
 * **Installed system:** GRUB EFI installed by the installer into the ESP
@@ -109,8 +112,7 @@ after the "rather than".
 * **Fonts:** Inter (UI) and JetBrains Mono (monospace), both SIL OFL, with
   Noto for coverage. See D10.
 * **Installer:** Calamares, a Qt-based framework that runs on both editions,
-  with ConnectOS branding and modules (partition, users, locale, bootloader
-  via GRUB EFI, unpackfs from the live squashfs).
+  with ConnectOS branding and settings. See [INSTALLING.md](INSTALLING.md).
 
 ### D9. Editions share one OS
 * Both editions build on the **same** common root file system: the edition

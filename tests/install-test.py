@@ -33,7 +33,7 @@ KEYS = {" ": ["spc"], "-": ["minus"], "@": ["shift", "2"], "/": ["slash"]}
 # The first choice on the partitions page: "Erase disk" on an empty disk, "Install
 # alongside" next to another system; for that, OLD is its partition in the bar.
 PLACES = {"kde": {"FIRST": (334, 149), "OLD": (900, 578), "NAME": (423, 127), "PASS1": (423, 319), "PASS2": (633, 319)},
-          "gnome": {"FIRST": (334, 149), "OLD": (900, 578), "NAME": (423, 127), "PASS1": (423, 319), "PASS2": (633, 319)}}
+          "gnome": {"FIRST": (334, 133), "OLD": (900, 543), "NAME": (426, 118), "PASS1": (426, 292), "PASS2": (631, 292)}}
 
 CHECKS = [
     ("root is the new partition", "findmnt -no FSTYPE /", r"^ext4$"),
@@ -57,7 +57,7 @@ CHECKS = [
     ("GRUB menu has one ConnectOS", "sudo grep -c \"^menuentry 'ConnectOS\" /boot/grub/grub.cfg", r"^1$"),
     ("package manager works", "sudo cpkg update", r"^\d+ upgrades? available"),
     ("network: DNS resolves", "getent hosts linuxfromscratch.org >/dev/null && echo ok || echo fail", r"^ok$"),
-    ("no program crashed", "sudo journalctl -b --no-pager -q | grep -cE 'dumped core|segfault at'", r"^0$"),
+    ("no program crashed", "sudo journalctl -b --no-pager -q -o cat | grep -E 'dumped core|segfault at' || echo none", r"^none$"),
 ]
 UEFI_CHECKS = [
     ("started through UEFI", "test -d /sys/firmware/efi && echo uefi", r"^uefi$"),

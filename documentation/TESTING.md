@@ -30,6 +30,14 @@ the desktop does, and clicks the dock icons with a mouse. One passes only if a
 window really appears on the screen. `tests/qemu-window.sh` opens an image in a
 window, to try it by hand.
 
+## Installation (install-test.py)
+
+`tests/install-test.py` uses the installer with mouse and keyboard, on an empty
+virtual disk or next to another system. Then it starts the machine without the
+ISO, signs in at the login screen, and checks the installed system: file systems,
+users and rights, language, time zone, boot menu, network, package manager, and
+that nothing of the live session is left. See [INSTALLING.md](INSTALLING.md).
+
 ## What QEMU cannot prove
 
 These need real hardware or manual testing, and must not be claimed from a

@@ -74,6 +74,25 @@ foundation steps as GNOME (`build/kde`, `build/kde-apps`).
 
 The image also leaves out the caches of the build in root's home (700 MB).
 
+## Disk installer, 2026-12-26
+
+Calamares 3.4.3, kpmcore 26.04.3 and what they need, for both editions
+(`build/common/installer`, `config/common/installer`).
+
+| problem | cause | fix |
+|---|---|---|
+| installed systems would have had the live user and its rights | the live session's changes were part of the image | they are in a second file now, which is not copied |
+| the installer did not open | `pkexec` refuses when the program that called it has ended | it runs as a child of the start script |
+| GRUB showed plain text on the installed system | GRUB's text needs 40 columns, and the letters of Inter are too wide for that at 640x480 | JetBrains Mono for text, Inter only in the design; larger screen modes first |
+| other systems on the disk were not found, without a message | os-prober 1.85 reads disks only through `grub-mount`, which GRUB leaves out if FUSE is not there yet | `grub-mount` is built after FUSE |
+| the password was typed on another keyboard than the chosen one (KDE) | KWin did not follow the change | the live session's KWin takes its layout from the system setting |
+| no picture of the keyboard | `ckbcomp` was missing | built from console-setup |
+| black names on dark ground, list of steps stayed English | fixed colour and missing translation in Calamares | patched |
+| GNOME: libraries in `/usr/lib64` | a change that the book makes to KDE's build modules was missing | made here too |
+| GNOME: bright window on a dark desktop, wrong icon | the installer runs as root and does not see the user's settings; it had another name than its menu entry | colours handed over, name corrected |
+| GNOME: windows went behind the dock | GNOME reserves space only for things at the very edge of the screen | an empty strip at the edge reserves it |
+| KDE: switching off took up to a minute, sometimes, right after the first sign-in | not found; seen only while the build computer was very busy | Plasma gets 10 seconds to end instead of 40 |
+
 ## Rebuilding
 
 ```sh

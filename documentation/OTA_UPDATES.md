@@ -18,7 +18,9 @@ updates break. A whole image that was tested as a whole is safer.
 ConnectOS currently uses one ext4 root partition and has no snapshots, so it
 **cannot** roll back a system update today. The planned design adds that:
 
-1. The installer creates two system partitions, A and B. `/home`, `/etc`
+1. The installer creates two system partitions, A and B. (The installer of 0.1.0
+   creates one. Systems installed with it cannot be updated this way without
+   being set up again.) `/home`, `/etc`
    changes and cpkg's packages need a separate, shared place; how is still open
    and has to be solved before 0.1.0.
 2. An update writes the new image to the unused partition and verifies it

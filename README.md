@@ -25,7 +25,7 @@ the LFS book.
 | Kernel | Linux 7.1.8, reproducible config (`defconfig` + ConnectOS fragment) |
 | Boot | GRUB 2.14 (BIOS + UEFI, built by ConnectOS), own initramfs with squashfs + overlayfs live boot |
 | Desktop | KDE Plasma 6.7 or GNOME 50, Wayland, PipeWire, NetworkManager (BLFS 13.1) |
-| Installer | Calamares with ConnectOS branding (planned) |
+| Installer | Calamares with ConnectOS branding and settings ([documentation](documentation/INSTALLING.md)) |
 | Packages | `cpkg`: signed package lists, dependencies, all-or-nothing changes ([documentation](documentation/CPKG.md)) |
 | Design | ConnectOS Glass: Clear, Frosted and Solid modes, adaptive light/dark, wallpaper-aware accents |
 
