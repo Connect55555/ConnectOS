@@ -164,6 +164,8 @@ def main():
                     qmp.key("esc")
                     time.sleep(1)
                 qmp.key("alt", "f4")
+            if "Installer" in app:       # it asks before it closes
+                ser.run("sudo pkill -x calamares")
             for _ in range(10):
                 time.sleep(1)
                 qmp.shot(out / "now.png")
