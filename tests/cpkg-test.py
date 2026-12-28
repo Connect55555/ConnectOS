@@ -224,6 +224,16 @@ def t_search():
     has(run("search", "zzz"), "Nothing found")
 
 
+def t_builtin():
+    """a package that is part of the system is not offered, and not installed"""
+    build("gtk4", "99.0", {"usr/share/gtk4-again": "x"})
+    index()
+    run("update")
+    has(run("search", "gtk4-again"), "Nothing found")
+    expect("gtk4 99.0" not in run("search", "gtk4") + run("list", "--available"), "it is offered")
+    has(run("install", "gtk4", ok=False), "part of the ConnectOS system")
+
+
 def t_remove():
     """remove and autoremove leave nothing behind; needed packages are kept"""
     before = tree()

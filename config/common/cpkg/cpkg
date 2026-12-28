@@ -1178,9 +1178,11 @@ def public(p, inst):
 def cmd_search(sysm, args):
     if not args:
         raise Error("search for what? cpkg search WORD")
-    inst, found = sysm.installed(), 0
+    inst, found, builtin = sysm.installed(), 0, sysm.builtin()
     local = {n: [p] for n, p in inst.items()}
     for n, c in sorted((local | sysm.available()).items()):
+        if n in builtin:            # it came with the system and cannot be installed again
+            continue
         text = " ".join([n, *(c[0].get(k, "") for k in ("title", "description", "category"))]).lower()
         if all(w.lower() in text for w in args):
             found += 1
@@ -1193,7 +1195,8 @@ def cmd_search(sysm, args):
 def cmd_list(sysm, args):
     inst = sysm.installed()
     if args == ["--available"]:
-        items = [c[0] for _, c in sorted(sysm.available().items())]
+        builtin = sysm.builtin()
+        items = [c[0] for n, c in sorted(sysm.available().items()) if n not in builtin]
     elif args == ["--system"]:
         items = [p for _, p in sorted(sysm.builtin().items())]
     elif not args:

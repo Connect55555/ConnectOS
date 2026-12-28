@@ -14,6 +14,9 @@ cpkg in stable/. Scenarios:
   power     power cuts while downloading, unpacking and at the first start
   noinit    a version without an init system: the old one comes back by itself
   nologin   a version without a login screen: the same (takes 12 minutes)
+  release   update to the image of a release ISO (offered as "release") and back
+  online    "window" with what is really published: updater, information and image
+            come from the internet, with the settings and keys the system has
 
 Exit status: 0 only if every check passed."""
 import argparse
@@ -213,14 +216,20 @@ class Test:
         """Beta 4, the test repository and some traces of a user."""
         self.boot()
         self.ready("the installed system")
-        self.put("/tmp/s", SETUP.replace("PORT", str(self.server.server_address[1])))
-        self.root("bash /tmp/s; systemd-run -q --collect /usr/local/bin/test-forward; sleep 1; "
-                  "curl -sf http://127.0.0.1:8099/stable/test.pem -o /etc/cpkg/keys/test.pem || "
-                  "python3 -c 'import urllib.request as u; open(\"/etc/cpkg/keys/test.pem\",\"wb\").write(u.urlopen(\"http://127.0.0.1:8099/stable/test.pem\").read())'")
+        if self.a.scenario == "online":
+            self.root("printf \"#!/bin/sh\\n\" > /usr/local/bin/test-forward; chmod 755 /usr/local/bin/test-forward")
+        else:
+            self.own_repository()
         self.expect("the updater installs from the package repository", "cpkg update; cpkg -y install connectos-updater tree; echo rc=$?", r"rc=0$", 90)
         self.root("echo mine > /etc/my-setting; echo '# mine' >> /etc/vimrc; rm /etc/lsb-release; mkdir -p /opt/mine; echo x > /opt/mine/f; "
                   "sed -i 's/^#is_IS.UTF-8/is_IS.UTF-8/' /etc/locale.gen; locale-gen; useradd -m second; echo second:other-word | chpasswd")
         self.run("echo hello > ~/my-file; sync")
+
+    def own_repository(self):
+        self.put("/tmp/s", SETUP.replace("PORT", str(self.server.server_address[1])))
+        self.root("bash /tmp/s; systemd-run -q --collect /usr/local/bin/test-forward; sleep 1; "
+                  "curl -sf http://127.0.0.1:8099/stable/test.pem -o /etc/cpkg/keys/test.pem || "
+                  "python3 -c 'import urllib.request as u; open(\"/etc/cpkg/keys/test.pem\",\"wb\").write(u.urlopen(\"http://127.0.0.1:8099/stable/test.pem\").read())'")
 
     def installed(self, version, timeout=1500):
         t = time.time()
@@ -238,7 +247,7 @@ class Test:
 
     def is_version(self, version, confirmed=True):
         s = self.status()
-        self.note(f"'{version}' is running", s.get("current", {}).get("name") == self.name(version), s)
+        self.note(f"'{version}' is running", s.get("current", {}).get("name") == (version if self.a.scenario == "online" else self.name(version)), s)
         if confirmed:
             self.root("for i in $(seq 100); do [ -e /.connectos/pending ] || break; sleep 1; done", 120)
             s = self.status()
@@ -461,9 +470,13 @@ class Test:
     def nologin(self):
         self.broken("nologin", 10 * 60 + 25)
 
+    def online(self):
+        self.window()
+        self.kept()
+
     def window(self):
         self.first_start()
-        self.offer("next")
+        self.offer("next")          # with "online", nobody asks this server
         self.desktop("desktop")
         if self.a.edition == "gnome":
             self.m.qmp.key("esc")
@@ -472,7 +485,9 @@ class Test:
         time.sleep(12)
         self.shot("1-available")
         s = self.status()
-        self.note("the window has looked for updates by itself, without a password", (s.get("available") or {}).get("name") == "0.1.0 Test next", s)
+        new = (s.get("available") or {}).get("name")
+        self.note("the window has looked for updates by itself, without a password", new and (new == "0.1.0 Test next" or self.a.scenario == "online"), s)
+        print(f"       found: {new}", flush=True)
         self.put("/tmp/icons.py", ICONS)
         got = self.run("python3 /tmp/icons.py 2>&1 | tail -n1", 30)
         self.note("this desktop has every icon that Updates and Software use", got.startswith("missing: []"), got)
@@ -484,7 +499,7 @@ class Test:
         time.sleep(8)
         self.shot("3-working")
         self.expect("the computer stays awake for it", "systemd-inhibit --list --no-pager", "being updated")
-        for _ in range(120):        # a key now and then: an idle desktop switches its screen off
+        for _ in range(400):        # a key now and then: an idle desktop switches its screen off
             self.m.qmp.key("shift")
             if "gone" in self.root("for i in $(seq 10); do pgrep -f [j]son.*install >/dev/null || { echo gone; break; }; sleep 1; done", 30):
                 break
@@ -492,7 +507,7 @@ class Test:
         self.shot("4-ready")
         s = self.status()
         self.expect("and may sleep again afterwards", "systemd-inhibit --list --no-pager | grep -c 'being updated'", "^0$")
-        self.note("the window has prepared the update", (s.get("pending") or {}).get("name") == "0.1.0 Test next", s)
+        self.note("the window has prepared the update", (s.get("pending") or {}).get("name") == new, s)
         self.m.ser.buf = ""
         self.press("Restart…")
         time.sleep(3)
@@ -502,7 +517,7 @@ class Test:
         while time.time() - t < 200 and not (time.time() - t > 6 and self.m.menu(self.tmp / "menu.png")):
             self.m.ser.read()
         self.ready("restarted from the window")
-        self.is_version("next")
+        self.is_version(new if self.a.scenario == "online" else "next")
         self.desktop("6-new-desktop")
         if self.a.edition == "gnome":
             self.m.qmp.key("esc")
@@ -546,7 +561,7 @@ def main():
     ap.add_argument("images", type=pathlib.Path)
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("firmware", choices=["bios", "uefi"])
-    ap.add_argument("scenario", choices=["life", "release", "window", "refuse", "power", "noinit", "nologin"])
+    ap.add_argument("scenario", choices=["life", "release", "window", "refuse", "power", "noinit", "nologin", "online"])
     ap.add_argument("--edition", choices=["kde", "gnome"], required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
