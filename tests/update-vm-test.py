@@ -231,9 +231,14 @@ class Test:
             raise SystemExit
         return out
 
+    def name(self, version):
+        """What a version calls itself."""
+        info = json.loads((self.a.images / f"system-{self.a.edition}-{version}.json").read_text())
+        return json.loads(base64.b64decode(info["payload"]))["releases"][0]["name"]
+
     def is_version(self, version, confirmed=True):
         s = self.status()
-        self.note(f"'{version}' is running", s.get("current", {}).get("name") == f"0.1.0 Test {version}", s)
+        self.note(f"'{version}' is running", s.get("current", {}).get("name") == self.name(version), s)
         if confirmed:
             self.root("for i in $(seq 100); do [ -e /.connectos/pending ] || break; sleep 1; done", 120)
             s = self.status()
@@ -351,6 +356,22 @@ class Test:
         self.restart("mkconfig")
         self.ready("after grub-mkconfig")
         self.is_version("next")
+
+    def release(self):
+        """From the published version to the image of a release ISO, and back."""
+        self.first_start()
+        self.offer("release")
+        self.installed("release")
+        self.restart("release")
+        self.ready("the released version")
+        self.is_version("release")
+        self.kept()
+        self.desktop("desktop")
+        self.expect("going back is prepared", "connectos-update -y rollback; echo rc=$?", "rc=0")
+        self.restart("back")
+        self.ready("back")
+        self.is_old()
+        self.kept()
 
     def refuse(self):
         self.first_start()
@@ -525,7 +546,7 @@ def main():
     ap.add_argument("images", type=pathlib.Path)
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("firmware", choices=["bios", "uefi"])
-    ap.add_argument("scenario", choices=["life", "window", "refuse", "power", "noinit", "nologin"])
+    ap.add_argument("scenario", choices=["life", "release", "window", "refuse", "power", "noinit", "nologin"])
     ap.add_argument("--edition", choices=["kde", "gnome"], required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
