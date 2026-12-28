@@ -38,6 +38,14 @@ ISO, signs in at the login screen, and checks the installed system: file systems
 users and rights, language, time zone, boot menu, network, package manager, and
 that nothing of the live session is left. See [INSTALLING.md](INSTALLING.md).
 
+## System updates (updater-test.sh, update-vm-test.py)
+
+`tests/updater-test.sh` tests the updater's own decisions on a small made-up system.
+`tests/update-vm-test.py` updates an installed ConnectOS in a virtual machine, with real
+restarts: updating and going back, the Updates window, forged and damaged files, power cuts,
+and versions that cannot start. `tests/make-update-images.sh` makes the test versions. The
+scenario `online` uses what is really published. See [OTA_UPDATES.md](OTA_UPDATES.md).
+
 ## What QEMU cannot prove
 
 These need real hardware or manual testing, and must not be claimed from a

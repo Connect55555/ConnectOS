@@ -151,6 +151,7 @@
     <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>ConnectOS Glass</h3><p>Clear, Frosted and Solid surfaces, light and dark, with text contrast checked against WCAG 4.5:1.</p></article>
     <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>Wallpaper-aware accent</h3><p>A small service that picks an accent colour from the wallpaper, keeping it readable.</p></article>
     <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>Graphical installer</h3><p>Installs ConnectOS on a whole disk or next to another system. Tested in QEMU with both editions, under BIOS and UEFI.</p></article>
+    <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>System updates</h3><p>Signed updates of the whole system. The old version stays beside the new one and comes back if the new one doesn't start. Tested in QEMU, including power cuts.</p></article>
     <article class="feature glass reveal"><span class="tag t-done">Built</span><h3>Networking and audio</h3><p>NetworkManager and PipeWire run in both editions. Networking is tested in QEMU; audible sound isn't tested yet.</p></article>
   </div>
 </section>
@@ -204,7 +205,7 @@
   <div class="section-head reveal">
     <p class="kicker">Gallery</p>
     <h2>Screenshots</h2>
-    <p>Taken from Aurora Beta 2, 3 and 4 running in QEMU.</p>
+    <p>Taken from Aurora Beta 2 to 5 running in QEMU.</p>
   </div>
   <div class="gallery">
     <figure class="shot glass reveal"><img src="assets/b4-desktop-kde.jpg" width="1280" height="800" loading="lazy" alt="The desktop on ConnectOS KDE"><figcaption>The desktop (KDE)</figcaption></figure>
@@ -224,6 +225,9 @@
     <figure class="shot glass reveal"><img src="assets/b4-install-kde.jpg" width="1280" height="800" loading="lazy" alt="The installer (KDE)"><figcaption>The installer (KDE)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/b4-install-gnome.jpg" width="1280" height="800" loading="lazy" alt="Installing (GNOME)"><figcaption>Installing (GNOME)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/b4-dual.jpg" width="1280" height="800" loading="lazy" alt="Boot menu with two systems"><figcaption>Boot menu with two systems</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b5-update-kde.jpg" width="1280" height="800" loading="lazy" alt="An update is available (KDE)"><figcaption>An update is available (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b5-updating-gnome.jpg" width="1280" height="800" loading="lazy" alt="Updating (GNOME)"><figcaption>Updating (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b5-goback-gnome.jpg" width="1280" height="800" loading="lazy" alt="Up to date, with the way back (GNOME)"><figcaption>Up to date, with the way back (GNOME)</figcaption></figure>
   </div>
 </section>
 
@@ -256,33 +260,34 @@
 <section class="section" id="beta">
   <div class="section-head reveal">
     <p class="kicker">Beta</p>
-    <h2>ConnectOS 0.1.0 Aurora Beta 4</h2>
-    <p>The first beta you can install on a disk, with KDE Plasma or GNOME. Without installing, it runs from the ISO and doesn't change your computer.</p>
+    <h2>ConnectOS 0.1.0 Aurora Beta 5</h2>
+    <p>ConnectOS can now update itself, and go back if you don't like the new version. Run it from the ISO without changing your computer, or install it.</p>
+    <p>Is Beta 4 installed? You don't need the ISO: open the Software app, press the refresh button at the top, search for “Updates”, install and open it.</p>
   </div>
   <div class="gallery beta-shots">
-    <figure class="shot glass reveal"><a href="assets/b4-desktop-kde.jpg"><img src="assets/b4-desktop-kde.jpg" width="1280" height="800" loading="lazy" alt="The desktop (KDE)"></a><figcaption>The desktop (KDE)</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b4-install-kde.jpg"><img src="assets/b4-install-kde.jpg" width="1280" height="800" loading="lazy" alt="The installer (KDE)"></a><figcaption>The installer (KDE)</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b4-install-gnome.jpg"><img src="assets/b4-install-gnome.jpg" width="1280" height="800" loading="lazy" alt="Installing (GNOME)"></a><figcaption>Installing (GNOME)</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b4-desktop-gnome.jpg"><img src="assets/b4-desktop-gnome.jpg" width="1280" height="800" loading="lazy" alt="The desktop (GNOME)"></a><figcaption>The desktop (GNOME)</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b4-dual.jpg"><img src="assets/b4-dual.jpg" width="1280" height="800" loading="lazy" alt="Boot menu with two systems"></a><figcaption>Boot menu with two systems</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b4-login-gnome.jpg"><img src="assets/b4-login-gnome.jpg" width="1280" height="800" loading="lazy" alt="Installed, after signing in (GNOME)"></a><figcaption>Installed, after signing in (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b5-desktop-kde.jpg"><img src="assets/b5-desktop-kde.jpg" width="1280" height="800" loading="lazy" alt="The desktop (KDE)"></a><figcaption>The desktop (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b5-update-kde.jpg"><img src="assets/b5-update-kde.jpg" width="1280" height="800" loading="lazy" alt="An update is available (KDE)"></a><figcaption>An update is available (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b5-updating-gnome.jpg"><img src="assets/b5-updating-gnome.jpg" width="1280" height="800" loading="lazy" alt="Updating (GNOME)"></a><figcaption>Updating (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b5-desktop-gnome.jpg"><img src="assets/b5-desktop-gnome.jpg" width="1280" height="800" loading="lazy" alt="The desktop (GNOME)"></a><figcaption>The desktop (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b5-goback-gnome.jpg"><img src="assets/b5-goback-gnome.jpg" width="1280" height="800" loading="lazy" alt="Up to date, with the way back (GNOME)"></a><figcaption>Up to date, with the way back (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b5-menu.jpg"><img src="assets/b5-menu.jpg" width="1280" height="800" loading="lazy" alt="Boot menu after an update"></a><figcaption>Boot menu after an update</figcaption></figure>
   </div>
   <div class="downloads beta-row">
     <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS KDE</h3>
       <span class="file">ConnectOS-KDE.iso · 2.0 GB</span>
-      <span class="file sha">SHA-256 38cdce4cfd3715bf06441c6c24ee124f1ab013a134ff1e65bd846f436d3e7c6a</span>
-      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.4/ConnectOS-KDE.iso">Download Beta 4 (KDE)</a>
-      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.4" rel="noopener">Release notes and checksums</a></article>
+      <span class="file sha">SHA-256 b9aa12c36b04b0c47dbf35d93258f470e826ebdc95ef9d6a34f5ae71b7584d39</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.5/ConnectOS-KDE.iso">Download Beta 5 (KDE)</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.5" rel="noopener">Release notes and checksums</a></article>
     <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS GNOME</h3>
       <span class="file">ConnectOS-GNOME.iso · 1.7 GB</span>
-      <span class="file sha">SHA-256 e8b13f32b3d7010dccd9ce5e85689ea843dbcd0d56d6a04d66c542449c34bf7f</span>
-      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.4/ConnectOS-GNOME.iso">Download Beta 4 (GNOME)</a>
-      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.4" rel="noopener">Release notes and checksums</a></article>
+      <span class="file sha">SHA-256 86d489fb8b5e25d4f2e10416e55242233840485bf69768e32867a731b4dc7056</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.5/ConnectOS-GNOME.iso">Download Beta 5 (GNOME)</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.5" rel="noopener">Release notes and checksums</a></article>
     <article class="dl glass"><h3>Before you try it</h3>
       <ul class="ticks">
         <li>Only tested in a virtual machine (QEMU), not on real computers.</li>
         <li>Installing can delete what is on a disk. Back up first.</li>
-        <li>No disk encryption, and no system updates yet.</li>
+        <li>No disk encryption yet.</li>
         <li>The browser doesn't warn about dangerous sites (no Safe Browsing).</li>
         <li>Secure Boot has to be off.</li>
       </ul></article>

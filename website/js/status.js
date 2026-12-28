@@ -32,19 +32,19 @@ window.CONNECTOS_STATUS = {
     { name: "Branding", state: "progress",
       detail: "Logo, wallpapers and fonts are in use in both editions. The installer and the boot menu use them too. Sounds and boot splash are made but not tested yet." },
     { name: "KDE Plasma edition", state: "done",
-      detail: "Plasma 6.7, KDE Frameworks 6.29 and the KDE programs are built from source on the same core as GNOME, and boot to the desktop in QEMU under BIOS and UEFI. The programs tested open a window. Published in Beta 4." },
+      detail: "Plasma 6.7, KDE Frameworks 6.29 and the KDE programs are built from source on the same core as GNOME, and boot to the desktop in QEMU under BIOS and UEFI. The programs tested open a window. Published in Beta 5." },
     { name: "GNOME edition", state: "done",
-      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. It has ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. The programs tested open a window. Published in Beta 4." },
+      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. It has ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. The programs tested open a window. Published in Beta 5." },
     { name: "Graphical installer", state: "done",
       detail: "Puts ConnectOS on a disk, alone or next to another system, with BIOS and UEFI. Installed, started and checked in QEMU with both editions. Not tried on real computers, and without disk encryption." },
     { name: "Package manager (cpkg)", state: "done",
       detail: "Signed package lists, dependencies, resumable downloads and all-or-nothing changes, tested by stopping it at every step of an upgrade. The signed repository has 13 programs, from GIMP to nmap, and the libraries they need." },
     { name: "Software app", state: "done",
       detail: "Find, install, open and remove programs in a window, on top of cpkg. Tested in QEMU with the published packages. In both editions since Beta 4." },
-    { name: "System updates", state: "planned",
-      detail: "Signed updates of ConnectOS itself from the ConnectOS-Update repository. The design is written, not the program." },
+    { name: "System updates", state: "done",
+      detail: "Updates of ConnectOS itself, signed and over the internet. The new version is installed beside the old one, and if it doesn't reach the login screen, the old one comes back. Tested in QEMU from Beta 4 to Beta 5, with power cuts and damaged files. Not tried on real computers." },
     { name: "Public release", state: "planned",
-      detail: "Aurora Beta 4 is on GitHub Releases, with KDE Plasma or GNOME. A stable release needs system updates and tests on real computers." }
+      detail: "Aurora Beta 5 is on GitHub Releases, with KDE Plasma or GNOME. A stable release needs tests on real computers." }
   ],
 
   /* Set "available: true" and fill in url/size/sha256 only when the ISO

@@ -97,6 +97,20 @@ Calamares 3.4.3, kpmcore 26.04.3 and what they need, for both editions
 | GNOME: Video Player often showed no window for a video | while GStreamer set up its outputs, the desktop's media controls asked the player for its volume; both waited for each other. 1 of 6 starts worked | the player reads the volume once the video is loaded (`config/gnome/patches/showtime-volume-deadlock.patch`); 12 of 12 starts work. The program test now opens videos too |
 | KDE: switching off took up to a minute, sometimes, right after the first sign-in | not found; seen only while the build computer was very busy | Plasma gets 10 seconds to end instead of 40 |
 
+## System updates, 2026-12-28
+
+`connectos-update`, the Updates window and what the tests with an installed Beta 4 found
+(`config/common/updater`).
+
+| problem | cause | fix |
+|---|---|---|
+| a good new version was never confirmed, so the old one came back | `loginctl --output=json` prints a table in this version of systemd | `--json=short` |
+| Enter in "Restart now?" cancelled | the window had no default answer | Restart is the default; for going back it stays Cancel |
+| after a power cut the download started from the beginning | the data had not reached the disk | it is saved every five seconds |
+| KDE: empty places instead of icons in Updates and Software | Breeze does not have some icons that GNOME programs use | both take them from Adwaita |
+| KDE: a black screen instead of the login screen, until the next start | SDDM does nothing when its login screen ends without a login. Seen once, on a busy computer, when the console was switched while it was starting; what ended it is not known | SDDM is patched to start it again (`build/kde/0530-sddm.sh`) |
+| the Software app offers "Updates" in Beta 5, where it is built in | cpkg listed packages that are part of the system | it leaves them out; found after the images were tested, so it is not in Beta 5 |
+
 ## Rebuilding
 
 ```sh

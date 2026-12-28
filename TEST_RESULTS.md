@@ -3,6 +3,135 @@
 2026-12-28. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
 Nothing has been tested on real hardware.
 
+## Aurora Beta 5: KDE Plasma and GNOME, with system updates
+
+### Beta 5: ConnectOS-KDE.iso (2.0 GB)
+
+SHA-256 `b9aa12c36b04b0c47dbf35d93258f470e826ebdc95ef9d6a34f5ae71b7584d39`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 25 of 25 |
+| start and system, UEFI | 26 of 26 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 17 of 17 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation on an empty disk, BIOS (`tests/install-test.py`) | 26 of 26 |
+| installation on an empty disk, UEFI | 30 of 30 |
+| installation next to another ConnectOS, BIOS | 27 of 27 |
+| installation next to another ConnectOS, UEFI | 31 of 31 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.kde.dolphin | window after 2 s |
+| org.kde.konsole | window after 2 s |
+| systemsettings | window after 4 s |
+| org.kde.kate | window after 2 s |
+| org.kde.gwenview | window after 2 s |
+| org.kde.okular | window after 2 s |
+| org.kde.ark | window after 2 s |
+| org.kde.spectacle | window after 5 s |
+| org.kde.plasma-systemmonitor | window after 4 s |
+| org.kde.kinfocenter | window after 4 s |
+| connectos-browser | window after 6 s |
+| vlc | window after 2 s |
+| file:mp4 | window after 6 s |
+| file:webm | window after 5 s |
+| org.connectos.Software | window after 4 s |
+| org.connectos.Installer | window after 4 s |
+| org.connectos.Updater | window after 2 s |
+
+</details>
+
+### Beta 5: ConnectOS-GNOME.iso (1.7 GB)
+
+SHA-256 `86d489fb8b5e25d4f2e10416e55242233840485bf69768e32867a731b4dc7056`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 24 of 24 |
+| start and system, UEFI | 25 of 25 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 36 of 36 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation on an empty disk, BIOS (`tests/install-test.py`) | 26 of 26 |
+| installation on an empty disk, UEFI | 30 of 30 |
+| installation next to another ConnectOS, BIOS | 27 of 27 |
+| installation next to another ConnectOS, UEFI | 31 of 31 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.gnome.Nautilus | window after 2 s |
+| org.gnome.Epiphany | window after 4 s |
+| org.gnome.Terminal | window after 2 s |
+| org.gnome.Settings | window after 2 s |
+| org.gnome.Loupe | window after 2 s |
+| org.gnome.Evince | window after 2 s |
+| org.gnome.FileRoller | window after 2 s |
+| org.gnome.tweaks | window after 3 s |
+| connectos-browser | window after 10 s |
+| vlc | window after 4 s |
+| org.gnome.TextEditor | window after 4 s |
+| org.gnome.SystemMonitor | window after 2 s |
+| org.gnome.Calculator | window after 2 s |
+| org.gnome.clocks | window after 2 s |
+| org.gnome.Weather | window after 2 s |
+| org.gnome.Maps | window after 2 s |
+| org.gnome.Showtime | window after 2 s |
+| org.gnome.baobab | window after 2 s |
+| org.gnome.DiskUtility | window after 2 s |
+| org.gnome.Logs | window after 2 s |
+| org.gnome.seahorse.Application | window after 2 s |
+| org.gnome.SimpleScan | window after 4 s |
+| gucharmap | window after 2 s |
+| file:mp4 | window after 10 s |
+| file:webm | window after 7 s |
+| org.gnome.Snapshot | window after 2 s |
+| dock:Files | window after 3 s |
+| dock:Web | window after 9 s |
+| dock:Terminal | window after 3 s |
+| dock:Settings | window after 5 s |
+| dock:Apps | window after 2 s |
+| org.connectos.Software | window after 2 s |
+| org.connectos.Installer | window after 4 s |
+| org.connectos.Updater | window after 2 s |
+| dock:Installer | window after 3 s |
+| dock:Software | window after 3 s |
+
+</details>
+
+### System updates
+
+`tests/update-vm-test.py`, starting from an installed Beta 4 each time: GNOME with BIOS,
+KDE with UEFI. The other two combinations were not tried.
+
+| what is tried | GNOME, BIOS | KDE, UEFI |
+|---|---|---|
+| **with what is published, over the internet**: Beta 4 to Beta 5 with the Updates window (`online`) | 25 of 25 | 25 of 25 |
+| Beta 4 to the image of the Beta 5 ISO, and back (`release`) | 30 of 30 | 30 of 30 |
+| update, go back, update again, a second update, `grub-mkconfig` (`life`) | 73 of 73 | 73 of 73 |
+| the Updates window with mouse, keyboard and password (`window`) | 16 of 16 | 16 of 16 |
+| forged, old and damaged files, too little space, stopping, cancelling (`refuse`) | 17 of 17 | 17 of 17 |
+| power cuts while downloading, while unpacking and at the first start (`power`) | 31 of 31 | 31 of 31 |
+| a version that cannot start: the old one comes back by itself (`noinit`) | 18 of 18 | not tried |
+| a version without a login screen: the same, after 10 minutes (`nologin`) | not tried | 18 of 18 |
+
+All rows except the first two use test versions, made from Beta 5 before its last changes.
+The user's files, settings, own programs, languages, other users and programs from the
+repository are checked after every update and every way back.
+Getting Updates from Beta 4's Software app, with its buttons, was tried in both editions. It
+is found after pressing the refresh button, because Beta 4 reads the list once a day.
+`tests/updater-test.sh` checks the updater without a virtual machine: 51 of 51.
+
+The login screen of KDE vanished in one of these tests and stayed away. It was made to end
+in four ways on purpose: the old SDDM never brought it back, the one in Beta 5 did each time.
+
 ## Aurora Beta 4: KDE Plasma and GNOME, with the disk installer
 
 ### ConnectOS-KDE.iso (2.0 GB)
@@ -305,4 +434,5 @@ but not opened on a desktop.
   partitioning was only opened
 * Boot splash and system sounds
 * Updating an installed program through the Software app (cpkg's own upgrade is tested)
-* System updates: they do not exist yet
+* System updates of KDE with BIOS and GNOME with UEFI, on other file systems, or on
+  a computer whose boot menu belongs to another Linux

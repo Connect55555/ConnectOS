@@ -19,6 +19,7 @@ _Last updated: 2026-12-28._
 | 7 | ConnectOS Glass | **in use in both editions**: GNOME Shell extension and dock; Plasma themes, colour schemes, window decorations and login screen; wallpapers and fonts |
 | 8 | Branding and utilities | **generated**: logo, 3 wallpapers (4K), 19 sounds, GRUB theme + fonts, Plymouth theme, SDDM theme, KSplash, Calamares branding, `cpkg`, `connectos-appearance`, `connectos-accentd` |
 | 8b | Disk installer | **done**, tested in QEMU: Calamares with ConnectOS settings, both editions, BIOS and UEFI. See `INSTALLING.md` |
+| 8c | System updates | **done**, tested in QEMU: `connectos-update` and the Updates window, a second version beside the running one, and a way back. See `OTA_UPDATES.md` |
 | 9 | ISO generation | **done for the base image**: `ConnectOS-Base.iso` (391 MB, console only) passes all 13 `verify-iso` checks. The GNOME and KDE images: see `TEST_RESULTS.md` |
 | 10 | Testing | **done for the base image**: lint passes; `ConnectOS-Base.iso` passes **16/16 checks under BIOS and 17/17 under UEFI** in QEMU/KVM (boot, systemd, 0 failed units, overlay root, network, DNS, time sync, journal, DRM display 1280x800, graphical console, EFI vars). Harness fixes on the way: command markers no longer depend on the console echo, OSC 3008 shell markers are stripped, and the display check uses DRM instead of the legacy `fb0` sysfs node |
 | 11 | Reports and checksums | **done for the base image**: build reports and `out/checksums.txt` |

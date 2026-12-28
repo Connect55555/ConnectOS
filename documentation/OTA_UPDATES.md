@@ -22,8 +22,9 @@ You can keep working during an update. The new version starts when you restart.
 ConnectOS looks for new versions once a day and tells you about them; it never
 installs one by itself.
 
-**0.1.0 Beta 4** was published without the updater. Install it once, from the
-Software app ("Updates") or with `sudo cpkg update && sudo cpkg install
+**0.1.0 Beta 4** was published without the updater. Install it once: in
+the Software app press the refresh button at the top and search for "Updates" (the tab
+with the same name is something else), or use `sudo cpkg update && sudo cpkg install
 connectos-updater`. Older betas had no installer, so there is nothing to update.
 
 ## What happens
