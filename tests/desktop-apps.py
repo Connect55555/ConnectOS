@@ -77,8 +77,11 @@ class Qmp:
 
     def shot(self, png):
         ppm = str(png) + ".ppm"
-        self.cmd("screendump", filename=ppm)
-        subprocess.run(["convert", ppm, str(png)], check=True)
+        for left in (3, 2, 1, 0):       # a busy host sometimes leaves half a picture
+            self.cmd("screendump", filename=ppm)
+            if subprocess.run(["convert", ppm, str(png)], check=not left).returncode == 0:
+                break
+            time.sleep(0.5)
         os.unlink(ppm)
 
 

@@ -91,6 +91,9 @@ Calamares 3.4.3, kpmcore 26.04.3 and what they need, for both editions
 | GNOME: libraries in `/usr/lib64` | a change that the book makes to KDE's build modules was missing | made here too |
 | GNOME: bright window on a dark desktop, wrong icon | the installer runs as root and does not see the user's settings; it had another name than its menu entry | colours handed over, name corrected |
 | GNOME: windows went behind the dock | GNOME reserves space only for things at the very edge of the screen | an empty strip at the edge reserves it |
+| KDE: the installer was missing in the panel on some live starts | Plasma sometimes loses the widgets' first settings; why was not found (0 of 116 provoked first starts) | the live session looks for it during the first half minute and puts them back |
+| GNOME: VLC showed no video in the image that was to be Beta 4 | the fix for KDE was in the shared recipe, but GNOME's VLC was older than the fix | built again. All other recipes were compared with the time they were built: none was out of date |
+| GNOME: `gsd-media-keys` crashed on a few starts | libgnome-volume-control uses the active profile of a sound card without checking that there is one; PipeWire can announce the card before it has chosen a profile. GNOME Shell and Settings have copies of the same code | patched in all three (`config/gnome/patches/gvc-card-without-profile.patch`). With a sound card forced into that state all three crashed before, and none does now |
 | KDE: switching off took up to a minute, sometimes, right after the first sign-in | not found; seen only while the build computer was very busy | Plasma gets 10 seconds to end instead of 40 |
 
 ## Rebuilding
