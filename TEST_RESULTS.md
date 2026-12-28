@@ -1,7 +1,144 @@
 # ConnectOS test results
 
-2026-12-26. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
+2026-12-28. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
 Nothing has been tested on real hardware.
+
+## Aurora Beta 4: KDE Plasma and GNOME, with the disk installer
+
+### ConnectOS-KDE.iso (2.0 GB)
+
+SHA-256 `38cdce4cfd3715bf06441c6c24ee124f1ab013a134ff1e65bd846f436d3e7c6a`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 25 of 25 |
+| start and system, UEFI | 26 of 26 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 16 of 16 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation on an empty disk, BIOS (`tests/install-test.py`) | 26 of 26 |
+| installation on an empty disk, UEFI | 30 of 30 |
+| installation next to another ConnectOS, BIOS | 27 of 27 |
+| installation next to another ConnectOS, UEFI | 31 of 31 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.kde.dolphin | window after 2 s |
+| org.kde.konsole | window after 2 s |
+| systemsettings | window after 4 s |
+| org.kde.kate | window after 2 s |
+| org.kde.gwenview | window after 2 s |
+| org.kde.okular | window after 2 s |
+| org.kde.ark | window after 2 s |
+| org.kde.spectacle | window after 4 s |
+| org.kde.plasma-systemmonitor | window after 2 s |
+| org.kde.kinfocenter | window after 4 s |
+| connectos-browser | window after 4 s |
+| vlc | window after 2 s |
+| org.connectos.Software | window after 4 s |
+| org.connectos.Installer | window after 4 s |
+| file:mp4 | window after 4 s |
+| file:webm | window after 4 s |
+
+</details>
+
+### ConnectOS-GNOME.iso (1.7 GB)
+
+SHA-256 `e8b13f32b3d7010dccd9ce5e85689ea843dbcd0d56d6a04d66c542449c34bf7f`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 24 of 24 |
+| start and system, UEFI | 25 of 25 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 35 of 35 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation on an empty disk, BIOS (`tests/install-test.py`) | 26 of 26 |
+| installation on an empty disk, UEFI | 30 of 30 |
+| installation next to another ConnectOS, BIOS | 27 of 27 |
+| installation next to another ConnectOS, UEFI | 31 of 31 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.gnome.Nautilus | window after 4 s |
+| org.gnome.Epiphany | window after 6 s |
+| org.gnome.Terminal | window after 2 s |
+| org.gnome.Settings | window after 2 s |
+| org.gnome.Loupe | window after -0 s |
+| org.gnome.Evince | window after 2 s |
+| org.gnome.FileRoller | window after 2 s |
+| org.gnome.tweaks | window after 3 s |
+| connectos-browser | window after 8 s |
+| vlc | window after 1 s |
+| org.gnome.TextEditor | window after 2 s |
+| org.gnome.SystemMonitor | window after 3 s |
+| org.gnome.Calculator | window after 2 s |
+| org.gnome.clocks | window after 2 s |
+| org.gnome.Weather | window after 2 s |
+| org.gnome.Maps | window after 3 s |
+| org.gnome.Showtime | window after 3 s |
+| org.gnome.baobab | window after 2 s |
+| org.gnome.DiskUtility | window after 3 s |
+| org.gnome.Logs | window after 2 s |
+| org.gnome.seahorse.Application | window after 2 s |
+| org.gnome.SimpleScan | window after 2 s |
+| gucharmap | window after 2 s |
+| file:mp4 | window after 8 s |
+| file:webm | window after 7 s |
+| org.gnome.Snapshot | window after -0 s |
+| dock:Files | window after 3 s |
+| dock:Web | window after 7 s |
+| dock:Terminal | window after 3 s |
+| dock:Settings | window after 5 s |
+| dock:Apps | window after 3 s |
+| org.connectos.Software | window after 2 s |
+| org.connectos.Installer | window after 4 s |
+| dock:Installer | window after 5 s |
+| dock:Software | window after 0 s |
+
+</details>
+
+### What an installation test does
+
+It uses the installer with mouse and keyboard, starts the machine again without
+the ISO, logs in and checks the system: file system, swap file, users and rights,
+language, time zone, boot menu, network, `cpkg`, no failed services, no crashes, and
+nothing left of the live session. It also signs in at the login screen and switches
+the computer off. "Next to another ConnectOS" shrinks the first system to half of
+the disk and starts both from the boot menu.
+
+Tried by hand on test images of the same version:
+
+* German, with a German keyboard and automatic login: all pages, the installed
+  desktop and the keys Y and Z are right. In the installer the chosen keyboard
+  counts at once, in both editions.
+* A disk of 10 GB is refused with the reason, and cancelling changes nothing.
+* A password that is too short is refused.
+* All 347 languages that the installer can offer were built once.
+* "Copy to RAM" still works after the disc is taken out.
+* GNOME: an MP4 and a WebM play in the Video Player (which opens them) and in VLC, an
+  MP3 in VLC; text, picture, archive and web page files open in the right program.
+
+Seen and not explained:
+
+* The installer was missing in the panel of KDE's live session in 2 of 16 starts, because
+  Plasma sometimes loses its first settings. The live session now checks for that and
+  puts it back; tried by removing the settings on purpose.
+* KDE took up to a minute to switch off, right after the first sign-in, when the
+  test computer was very busy (3 times). Plasma now gets 10 seconds instead of 40.
+
+Found with these tests and fixed before the release: a GNOME program for the volume keys
+crashed on a few starts, and GNOME Shell and Settings had the same fault. With a sound card
+forced into the state that causes it, all three crashed before the fix and none after it.
+GNOME's Video Player showed no window in 5 of 6 starts with a video, because it waited for
+itself; after the fix 12 of 12 starts played. The program test now opens an MP4 and a WebM
+in both editions and checks that the picture moves.
 
 ## ConnectOS-KDE.iso, Aurora Beta 3 (2.0 GB)
 
@@ -149,8 +286,8 @@ but not opened on a desktop.
 * KDE: one of about 13 starts lost the settings of the panel and showed the
   programs KDE has by default. The trigger was not found, and restarting Plasma
   21 times did not bring it back. The defaults are now the ones of ConnectOS.
-* KDE: VLC played sound without a picture. GNOME in Beta 2 has the same VLC and
-  probably the same fault; it is not checked yet.
+* KDE: VLC played sound without a picture. Beta 2 (GNOME) has the same VLC and
+  the same fault. In Beta 4 it works in both.
 * KDE: the lock screen of the live session could not be opened.
 
 * Password prompts for administrators refused the right password (up to Beta 2).
@@ -164,8 +301,8 @@ but not opened on a desktop.
 ## Not tested
 
 * Real computers, Wi-Fi, Bluetooth, printing, sleep, audible sound
-* GNOME: playing videos and music, opening files of each type
-* The GNOME edition since its settings scripts were reorganised for KDE
+* Installing next to Windows or another Linux, and "Replace a partition". Manual
+  partitioning was only opened
 * Boot splash and system sounds
 * Updating an installed program through the Software app (cpkg's own upgrade is tested)
-* Disk installer, system updates: they do not exist yet
+* System updates: they do not exist yet

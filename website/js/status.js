@@ -9,10 +9,10 @@
  *   "planned"     not started
  */
 window.CONNECTOS_STATUS = {
-  updated: "2026-12-26",
+  updated: "2026-12-28",
   version: "0.1.0",
   codename: "Aurora",
-  phase: "Beta: the KDE Plasma and GNOME editions both boot to their desktop in QEMU",
+  phase: "Beta: both editions run from the ISO or installed on a disk, tested in QEMU",
 
   stages: [
     { name: "Build foundation", state: "done",
@@ -30,21 +30,21 @@ window.CONNECTOS_STATUS = {
     { name: "ConnectOS Glass", state: "done",
       detail: "Runs on both desktops: panel, menus, windows and login screen on KDE Plasma; top bar, dock, overview and menus on GNOME. Clear, Frosted and Solid, light and dark." },
     { name: "Branding", state: "progress",
-      detail: "Logo, wallpapers and fonts are in use in both editions. Sounds, boot splash and installer branding are made but not tested yet." },
+      detail: "Logo, wallpapers and fonts are in use in both editions. The installer and the boot menu use them too. Sounds and boot splash are made but not tested yet." },
     { name: "KDE Plasma edition", state: "done",
-      detail: "Plasma 6.7, KDE Frameworks 6.29 and the KDE programs are built from source on the same core as GNOME, and boot to the desktop in QEMU under BIOS and UEFI. All 13 programs tested open a window. Published as Beta 3." },
+      detail: "Plasma 6.7, KDE Frameworks 6.29 and the KDE programs are built from source on the same core as GNOME, and boot to the desktop in QEMU under BIOS and UEFI. The programs tested open a window. Published in Beta 4." },
     { name: "GNOME edition", state: "done",
-      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. Beta 2 adds ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. All 24 programs tested open a window." },
-    { name: "Graphical installer", state: "planned",
-      detail: "Calamares with ConnectOS branding (branding written, installer not built yet)." },
+      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. It has ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. The programs tested open a window. Published in Beta 4." },
+    { name: "Graphical installer", state: "done",
+      detail: "Puts ConnectOS on a disk, alone or next to another system, with BIOS and UEFI. Installed, started and checked in QEMU with both editions. Not tried on real computers, and without disk encryption." },
     { name: "Package manager (cpkg)", state: "done",
       detail: "Signed package lists, dependencies, resumable downloads and all-or-nothing changes, tested by stopping it at every step of an upgrade. The signed repository has 13 programs, from GIMP to nmap, and the libraries they need." },
     { name: "Software app", state: "done",
-      detail: "Find, install, open and remove programs in a window, on top of cpkg. Tested in QEMU with the published packages. In Beta 3 (KDE), not in Beta 2 (GNOME)." },
+      detail: "Find, install, open and remove programs in a window, on top of cpkg. Tested in QEMU with the published packages. In both editions since Beta 4." },
     { name: "System updates", state: "planned",
       detail: "Signed updates of ConnectOS itself from the ConnectOS-Update repository. The design is written, not the program." },
     { name: "Public release", state: "planned",
-      detail: "Aurora Beta 3 (KDE Plasma) and Beta 2 (GNOME) are on GitHub Releases. A stable release needs a disk installer and tests on real computers." }
+      detail: "Aurora Beta 4 is on GitHub Releases, with KDE Plasma or GNOME. A stable release needs system updates and tests on real computers." }
   ],
 
   /* Set "available: true" and fill in url/size/sha256 only when the ISO

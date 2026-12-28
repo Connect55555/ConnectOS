@@ -31,10 +31,9 @@ the LFS book.
 
 ## Status
 
-Public betas: [Aurora Beta 3](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.3) with KDE Plasma and
-[Aurora Beta 2](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.2) with GNOME. Both
-boot to their desktop in QEMU, with a browser, VLC and the everyday programs. Beta 3 also has the Software app, with
-13 programs to install. The disk installer and system updates do not exist yet.
+Public beta: [Aurora Beta 4](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.4), with KDE Plasma or GNOME. Both editions have a browser, VLC, the everyday
+programs, the Software app with 13 programs to install, and a [disk installer](documentation/INSTALLING.md).
+All of it was tested in QEMU only. System updates do not exist yet.
 **[PROJECT_STATUS.md](PROJECT_STATUS.md) says exactly what works and what does
 not.**
 

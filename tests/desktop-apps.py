@@ -145,18 +145,18 @@ def main():
             pic = out / f"{n:02}-{app.replace(':', '-')}.png"
             ser.run("date +%s >/tmp/t0")
             qmp.shot(base)
-            t0, seen = time.time(), None
+            t0, seen = time.monotonic(), None
             if app.startswith("dock:"):
                 qmp.click(DOCK[app[5:]], DOCK_Y)
             elif app.startswith("file:"):
                 ser.run(start_file(app[5:]), timeout=60)
             else:
                 ser.run(start(app))
-            while time.time() - t0 < 30:
+            while time.monotonic() - t0 < 30:
                 time.sleep(1)
                 qmp.shot(pic)
                 if changed(base, pic) > 0.04:
-                    seen = time.time() - t0
+                    seen = time.monotonic() - t0
                     time.sleep(3)           # let it finish drawing
                     qmp.shot(pic)
                     break

@@ -150,7 +150,7 @@
     <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>cpkg packages</h3><p>The ConnectOS package manager: signed package lists, dependencies, and changes that are applied completely or not at all. The repository has 13 programs to install, such as GIMP and Inkscape.</p></article>
     <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>ConnectOS Glass</h3><p>Clear, Frosted and Solid surfaces, light and dark, with text contrast checked against WCAG 4.5:1.</p></article>
     <article class="feature glass reveal"><span class="tag t-written">Written</span><h3>Wallpaper-aware accent</h3><p>A small service that picks an accent colour from the wallpaper, keeping it readable.</p></article>
-    <article class="feature glass reveal"><span class="tag t-planned">Planned</span><h3>Graphical installer</h3><p>Calamares with ConnectOS branding for partitioning, users and bootloader setup.</p></article>
+    <article class="feature glass reveal"><span class="tag t-done">Tested</span><h3>Graphical installer</h3><p>Installs ConnectOS on a whole disk or next to another system. Tested in QEMU with both editions, under BIOS and UEFI.</p></article>
     <article class="feature glass reveal"><span class="tag t-done">Built</span><h3>Networking and audio</h3><p>NetworkManager and PipeWire run in both editions. Networking is tested in QEMU; audible sound isn't tested yet.</p></article>
   </div>
 </section>
@@ -204,10 +204,10 @@
   <div class="section-head reveal">
     <p class="kicker">Gallery</p>
     <h2>Screenshots</h2>
-    <p>Taken from Aurora Beta 3 (KDE) and Beta 2 (GNOME) running in QEMU. Spaces stay empty until that part of the system exists.</p>
+    <p>Taken from Aurora Beta 2, 3 and 4 running in QEMU.</p>
   </div>
   <div class="gallery">
-    <figure class="shot glass reveal"><img src="assets/b3-desktop.jpg" width="1280" height="800" loading="lazy" alt="The desktop on ConnectOS KDE"><figcaption>The desktop (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b4-desktop-kde.jpg" width="1280" height="800" loading="lazy" alt="The desktop on ConnectOS KDE"><figcaption>The desktop (KDE)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/b3-menu.jpg" width="1280" height="800" loading="lazy" alt="The menu on ConnectOS KDE"><figcaption>The menu (KDE)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/b3-files.jpg" width="1280" height="800" loading="lazy" alt="Files (Dolphin) on ConnectOS KDE"><figcaption>Dolphin files (KDE)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/b3-software.jpg" width="1280" height="800" loading="lazy" alt="The Software app on ConnectOS KDE"><figcaption>The Software app (KDE)</figcaption></figure>
@@ -221,7 +221,9 @@
     <figure class="shot glass reveal"><img src="assets/b2-calendar.jpg" width="731" height="600" loading="lazy" alt="Calendar and notifications on ConnectOS GNOME"><figcaption>Calendar and notifications (GNOME)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/b2-quick.jpg" width="400" height="268" loading="lazy" alt="Quick settings on ConnectOS GNOME"><figcaption>Quick settings (GNOME)</figcaption></figure>
     <figure class="shot glass reveal"><img src="assets/shot-boot.jpg" width="1600" height="897" loading="lazy" alt="Boot menu with three ways to start ConnectOS"><figcaption>Boot menu</figcaption></figure>
-    <figure class="shot glass reveal"><div class="ph ph-4"><span>Screenshot pending</span></div><figcaption>Installer</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b4-install-kde.jpg" width="1280" height="800" loading="lazy" alt="The installer (KDE)"><figcaption>The installer (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b4-install-gnome.jpg" width="1280" height="800" loading="lazy" alt="Installing (GNOME)"><figcaption>Installing (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><img src="assets/b4-dual.jpg" width="1280" height="800" loading="lazy" alt="Boot menu with two systems"><figcaption>Boot menu with two systems</figcaption></figure>
   </div>
 </section>
 
@@ -254,36 +256,34 @@
 <section class="section" id="beta">
   <div class="section-head reveal">
     <p class="kicker">Beta</p>
-    <h2>ConnectOS 0.1.0 Aurora Beta 3</h2>
-    <p>The first beta of the KDE Plasma edition, with the Software app. Prefer GNOME? That's Beta 2, below. Both are live images: they run from the ISO and don't change your computer.</p>
+    <h2>ConnectOS 0.1.0 Aurora Beta 4</h2>
+    <p>The first beta you can install on a disk, with KDE Plasma or GNOME. Without installing, it runs from the ISO and doesn't change your computer.</p>
   </div>
   <div class="gallery beta-shots">
-    <figure class="shot glass reveal"><a href="assets/b3-desktop.jpg"><img src="assets/b3-desktop.jpg" width="1280" height="800" loading="lazy" alt="The desktop on ConnectOS KDE"></a><figcaption>The desktop</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b3-menu.jpg"><img src="assets/b3-menu.jpg" width="1280" height="800" loading="lazy" alt="The menu on ConnectOS KDE"></a><figcaption>The menu</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b3-files.jpg"><img src="assets/b3-files.jpg" width="1280" height="800" loading="lazy" alt="Files (Dolphin) on ConnectOS KDE"></a><figcaption>Files (Dolphin)</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b3-software.jpg"><img src="assets/b3-software.jpg" width="1280" height="800" loading="lazy" alt="The Software app on ConnectOS KDE"></a><figcaption>The Software app</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b3-settings.jpg"><img src="assets/b3-settings.jpg" width="1280" height="800" loading="lazy" alt="System Settings on ConnectOS KDE"></a><figcaption>System Settings</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b3-light.jpg"><img src="assets/b3-light.jpg" width="1280" height="800" loading="lazy" alt="The light theme on ConnectOS KDE"></a><figcaption>The light theme</figcaption></figure>
-    <figure class="shot glass reveal"><a href="assets/b3-login.jpg"><img src="assets/b3-login.jpg" width="1280" height="800" loading="lazy" alt="The login screen on ConnectOS KDE"></a><figcaption>The login screen</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b4-desktop-kde.jpg"><img src="assets/b4-desktop-kde.jpg" width="1280" height="800" loading="lazy" alt="The desktop (KDE)"></a><figcaption>The desktop (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b4-install-kde.jpg"><img src="assets/b4-install-kde.jpg" width="1280" height="800" loading="lazy" alt="The installer (KDE)"></a><figcaption>The installer (KDE)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b4-install-gnome.jpg"><img src="assets/b4-install-gnome.jpg" width="1280" height="800" loading="lazy" alt="Installing (GNOME)"></a><figcaption>Installing (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b4-desktop-gnome.jpg"><img src="assets/b4-desktop-gnome.jpg" width="1280" height="800" loading="lazy" alt="The desktop (GNOME)"></a><figcaption>The desktop (GNOME)</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b4-dual.jpg"><img src="assets/b4-dual.jpg" width="1280" height="800" loading="lazy" alt="Boot menu with two systems"></a><figcaption>Boot menu with two systems</figcaption></figure>
+    <figure class="shot glass reveal"><a href="assets/b4-login-gnome.jpg"><img src="assets/b4-login-gnome.jpg" width="1280" height="800" loading="lazy" alt="Installed, after signing in (GNOME)"></a><figcaption>Installed, after signing in (GNOME)</figcaption></figure>
   </div>
   <div class="downloads beta-row">
     <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS KDE</h3>
       <span class="file">ConnectOS-KDE.iso · 2.0 GB</span>
-      <span class="file sha">SHA-256 ae271357c2a7e661f7f34f38419e9eec6319278f61132f4f4e1805809a447ea6</span>
-      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.3/ConnectOS-KDE.iso">Download Beta 3 (KDE)</a>
-      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.3" rel="noopener">Release notes and checksums</a></article>
+      <span class="file sha">SHA-256 38cdce4cfd3715bf06441c6c24ee124f1ab013a134ff1e65bd846f436d3e7c6a</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.4/ConnectOS-KDE.iso">Download Beta 4 (KDE)</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.4" rel="noopener">Release notes and checksums</a></article>
     <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS GNOME</h3>
-      <span class="file">ConnectOS-GNOME.iso · 2.0 GB</span>
-      <span class="file sha">SHA-256 bad75162191d18d91339fcb806c56c07e64b9de27e1c13d09aa82a0a8e59a55d</span>
-      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.2/ConnectOS-GNOME.iso">Download Beta 2 (GNOME)</a>
-      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.2" rel="noopener">Release notes and checksums</a></article>
+      <span class="file">ConnectOS-GNOME.iso · 1.7 GB</span>
+      <span class="file sha">SHA-256 e8b13f32b3d7010dccd9ce5e85689ea843dbcd0d56d6a04d66c542449c34bf7f</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.4/ConnectOS-GNOME.iso">Download Beta 4 (GNOME)</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.4" rel="noopener">Release notes and checksums</a></article>
     <article class="dl glass"><h3>Before you try it</h3>
       <ul class="ticks">
-        <li>All start-up checks and program tests of both betas passed in QEMU.</li>
         <li>Only tested in a virtual machine (QEMU), not on real computers.</li>
-        <li>It can't be installed on a disk yet, and nothing you save is kept.</li>
+        <li>Installing can delete what is on a disk. Back up first.</li>
+        <li>No disk encryption, and no system updates yet.</li>
         <li>The browser doesn't warn about dangerous sites (no Safe Browsing).</li>
-        <li>The Software app is in Beta 3 only. There are no system updates yet.</li>
         <li>Secure Boot has to be off.</li>
       </ul></article>
   </div>
@@ -305,15 +305,15 @@
   <div class="downloads" id="downloads"></div>
 
   <div class="install glass reveal">
-    <h3>Installing, once a release exists</h3>
+    <h3>Installing</h3>
     <ol class="steps">
       <li><b>Download</b> the ISO for your edition and <code>checksums.txt</code> from the release page.</li>
       <li><b>Verify</b> it: <code>sha256sum -c checksums.txt</code></li>
       <li><b>Write</b> it to a USB drive (any tool that writes raw images, e.g. <code>dd</code>), or boot it in a virtual machine.</li>
       <li><b>Boot</b> the live session. ConnectOS boots with UEFI and legacy BIOS. Secure Boot must be off: images will not be signed at first.</li>
-      <li><b>Install</b> with the ConnectOS installer from the live desktop.</li>
+      <li><b>Install</b> with the ConnectOS installer from the live desktop. <a href="https://github.com/Connect55555/ConnectOS/blob/main/documentation/INSTALLING.md" rel="noopener">Installation guide</a></li>
     </ol>
-    <p class="muted">Planned system requirements: 64-bit x86 (x86_64) CPU, 4 GB RAM, 32 GB disk. Testing will be done in QEMU/KVM first; real hardware hasn't been tested.</p>
+    <p class="muted">Requirements: 64-bit x86 (x86_64) CPU, 4 GB RAM recommended (the installer accepts 2 GB), 16 GB of disk space or more. Tested in QEMU/KVM; real hardware hasn't been tested.</p>
   </div>
 
   <div class="build-src glass reveal">
