@@ -1,0 +1,8 @@
+[Unit]
+Description=Tell the user about a new version of ConnectOS
+ConditionPathExists=!/run/connectos/mode
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/connectos-update notify

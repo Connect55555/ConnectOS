@@ -1,0 +1,11 @@
+[Unit]
+Description=Tell the user about new versions of ConnectOS
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Timer]
+OnActiveSec=2min
+OnUnitInactiveSec=3h
+
+[Install]
+WantedBy=graphical-session.target

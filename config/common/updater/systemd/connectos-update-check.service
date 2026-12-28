@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for a new version of ConnectOS
+Documentation=https://github.com/Connect55555/ConnectOS/blob/main/documentation/OTA_UPDATES.md
+ConditionPathExists=!/run/connectos/mode
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/connectos-update check

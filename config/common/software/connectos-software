@@ -506,9 +506,13 @@ class Window(Adw.ApplicationWindow):
                 group.add(self.package_row(p, f"{p['installed']} → {p['version']}-{p['release']} · {size_text(p.get('size'))}"))
             self.updates.append(group)
         else:
-            self.updates.append(Adw.StatusPage(
-                title="Your programs are up to date", icon_name="object-select-symbolic", vexpand=True,
-                description="This covers programs installed here. ConnectOS itself can’t be updated yet."))
+            page = Adw.StatusPage(title="Your programs are up to date", icon_name="object-select-symbolic", vexpand=True,
+                                  description="This covers programs installed here.")
+            b = Gtk.Button(label="Updates of ConnectOS…", halign=Gtk.Align.CENTER)
+            b.add_css_class("pill")
+            b.connect("clicked", lambda *_: self.launch({"name": "Updates", "launch": "org.connectos.Updater.desktop"}))
+            page.set_child(b)
+            self.updates.append(page)
 
     def show_package(self, name):
         if name not in self.packages:
@@ -604,6 +608,13 @@ class Window(Adw.ApplicationWindow):
         return True
 
 
+def use_icons():
+    """The icons of these programs come from Adwaita. GNOME's own theme is that one;
+    KDE's Breeze lacks some of them."""
+    if not Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon("package-x-generic-symbolic"):
+        Gtk.Settings.get_default().props.gtk_icon_theme_name = "Adwaita"
+
+
 class App(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
@@ -611,6 +622,7 @@ class App(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        use_icons()
         css = Gtk.CssProvider()
         css.load_from_path(STYLE)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)

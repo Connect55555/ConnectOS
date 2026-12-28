@@ -1,0 +1,32 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The part of the ConnectOS Updater that runs as root, through pkexec.
+
+    connectos-updater-helper check|install|rollback|cancel
+
+It only starts connectos-update with one of these words. The line "cancel" on
+standard input stops it, and connectos-update then removes what is unfinished."""
+import os
+import signal
+import subprocess
+import sys
+import threading
+
+if len(sys.argv) != 2 or sys.argv[1] not in ("check", "install", "rollback", "cancel"):
+    sys.exit("connectos-updater-helper: this is started by the ConnectOS Updater")
+os.chdir("/")
+p = subprocess.Popen(["/usr/bin/connectos-update", "--json", "--yes", sys.argv[1]], stdin=subprocess.DEVNULL,
+                     env={"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C.UTF-8", "HOME": "/root"})
+
+
+def listen():
+    for line in sys.stdin:
+        if line.strip() == "cancel" and p.poll() is None:
+            p.send_signal(signal.SIGTERM)
+            return
+
+
+threading.Thread(target=listen, daemon=True).start()
+rc = p.wait()
+sys.stdout.flush()
+os._exit(rc if 0 <= rc < 126 or rc == 130 else 1)

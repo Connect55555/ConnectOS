@@ -69,7 +69,7 @@ crash or power cut, the next `cpkg` command that changes something restores it.
 * **System components.** The base system and desktop are not cpkg packages.
   They count as present for dependencies (`cpkg list --system`), but cpkg will
   not replace or remove them: that is the job of system updates
-  (`OTA_UPDATES.md`). This keeps the two kinds of update from colliding.
+  ([OTA_UPDATES.md](OTA_UPDATES.md)). Installed packages come along to a new version. This keeps the two kinds of update from colliding.
 
 ## Limits
 

@@ -68,6 +68,8 @@ UEFI_CHECKS = [
 
 
 class Machine:
+    cache = "unsafe"      # fast; a machine that is killed loses what was saved last
+
     def __init__(self, tmp, disk, fw, iso=None):
         for s in ("serial", "qmp"):
             (tmp / s).unlink(missing_ok=True)
@@ -76,7 +78,7 @@ class Machine:
                "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
                "-audiodev", "none,id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0",
                "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet",
-               "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap,cache=unsafe",
+               "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap,cache={self.cache}",
                "-serial", f"unix:{tmp}/serial,server=on,wait=off", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if iso:
             cmd += ["-cdrom", iso, "-boot", "d"]
@@ -96,16 +98,18 @@ class Machine:
             time.sleep(0.07)
 
     def menu(self, out):
-        """Wait for the GRUB menu: the blue bar behind the chosen line."""
+        """Wait for the GRUB menu: the blue bar behind the chosen line. Returns that
+        line's number, or 0."""
         end = time.time() + 40
         while time.time() < end:
             self.qmp.shot(out)
-            rgb = subprocess.run(["convert", str(out), "-crop", "1x1+900+360", "-depth", "8", "rgb:-"],
+            rgb = subprocess.run(["convert", str(out), "-crop", "1x230+900+345", "-depth", "8", "rgb:-"],
                                  capture_output=True).stdout
-            if len(rgb) == 3 and rgb[2] > 200 and rgb[0] < 110:
-                return True
+            blue = [y for y in range(len(rgb) // 3) if rgb[3 * y + 2] > 200 and rgb[3 * y] < 110]
+            if len(rgb) == 690 and 40 < len(blue) < 80 and blue[-1] - blue[0] < 80:     # one bar of 66 pixels
+                return 1 + round((blue[0] - 5) / 55)
             time.sleep(0.3)
-        return False
+        return 0
 
     def login(self):
         """Log in on a text console and open the serial one for the checks."""
@@ -224,7 +228,7 @@ def main():
         off("the live system switches off", m, "sudo systemctl poweroff")
         if ok:
             m = Machine(tmp, disk, a.firmware)
-            note("GRUB shows its menu in the ConnectOS design", m.menu(a.out / "9-grub.png"))
+            note("GRUB shows its menu in the ConnectOS design", m.menu(a.out / "9-grub.png") == 1)
             time.sleep(38)
             m.qmp.shot(a.out / "10-login.png")
             shell = m.login()

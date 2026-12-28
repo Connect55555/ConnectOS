@@ -49,6 +49,10 @@ chroot "$ROOT" gtk-update-icon-cache -qtf /usr/share/icons/hicolor
 install -Dm644 "$COMMON/grub-default" "$ROOT/etc/default/grub"
 grub-mkfont -s 16 -o "$ROOT/usr/share/grub/themes/connectos/jetbrains-mono-16.pf2" \
   "$ROOT/usr/share/fonts/jetbrains-mono/JetBrainsMono[wght].ttf" 2>/dev/null
+# GRUB reads its theme from /boot: updated versions keep their /usr elsewhere.
+rm -rf "$ROOT/boot/grub/themes"
+install -d "$ROOT/boot/grub/themes"
+cp -r "$ROOT/usr/share/grub/themes/connectos" "$ROOT/boot/grub/themes/connectos"
 # Every language glibc knows can be chosen; locale-gen builds the chosen ones.
 install -Dm755 "$COMMON/installer/locale-gen" "$ROOT/usr/bin/locale-gen"
 { echo "# Languages for locale-gen. Remove the # of a line to have it built."

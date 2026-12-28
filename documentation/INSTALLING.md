@@ -39,6 +39,7 @@ Then it shows a summary, and asks once more before it changes the disk.
 | Boot | GRUB, for UEFI in the EFI system partition (with a copy at the fallback path) or for BIOS in the disk's boot sector |
 | Administrator | the user made during the installation, through `sudo` and password windows; `root` has no password |
 | Other systems | listed in the GRUB menu (os-prober) |
+| Updates | need ext4 for `/`, and about 9 GB of free space ([OTA_UPDATES.md](OTA_UPDATES.md)). A 16 GB disk is too small for them; 32 GB or more is better |
 
 Nothing of the live session is copied: the live user, its automatic login and its
 right to administer without a password exist only in a separate layer of the image
@@ -47,8 +48,6 @@ right to administer without a password exist only in a separate layer of the ima
 ## Not possible yet
 
 * Disk encryption, LVM and hibernation. The choices are not shown.
-* Two system partitions for updates that can be undone
-  ([OTA_UPDATES.md](OTA_UPDATES.md)).
 * Installing without the graphical program.
 
 ## If something goes wrong

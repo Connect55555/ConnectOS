@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+GenericName=System Updater
+Comment=Keep ConnectOS and its programs up to date
+Exec=connectos-updater
+Icon=org.connectos.Updater
+Categories=System;Settings;GTK;
+Keywords=update;upgrade;version;rollback;system;connectos;
+StartupNotify=true
+DBusActivatable=false

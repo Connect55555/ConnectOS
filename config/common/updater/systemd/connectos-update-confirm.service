@@ -1,0 +1,18 @@
+[Unit]
+Description=Check that an updated ConnectOS starts properly
+Documentation=https://github.com/Connect55555/ConnectOS/blob/main/documentation/OTA_UPDATES.md
+ConditionPathExists=/.connectos/pending
+ConditionPathExists=!/run/connectos/mode
+# Early, and not stopped when the system falls back to emergency mode: this
+# service is what restarts the previous version then.
+DefaultDependencies=no
+IgnoreOnIsolate=yes
+After=systemd-remount-fs.service
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+ExecStart=/usr/bin/connectos-update confirm
+
+[Install]
+WantedBy=sysinit.target

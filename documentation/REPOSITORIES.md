@@ -7,6 +7,7 @@ A repository is a directory on any HTTPS server, one per channel (`stable`,
 ```
 stable/
   index.json      signed package list
+  system.json     signed information about system updates (OTA_UPDATES.md)
   packages/       the .cpkg.tar.zst files (or elsewhere, see base_url)
 ```
 

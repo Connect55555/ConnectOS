@@ -1,0 +1,328 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ConnectOS Updater: updates of the system and of installed programs.
+
+A window for connectos-update and cpkg and nothing more: everything shown comes
+from their --json output, and every change is made by them, started through
+connectos-updater-helper (the system) or connectos-software-helper (programs)
+after the user has been authorised (polkit). GTK 4 and libadwaita."""
+import importlib.machinery
+import importlib.util
+import sys
+import time
+
+sys.dont_write_bytecode = True
+_loader = importlib.machinery.SourceFileLoader("software", "/usr/bin/connectos-software")
+sw = importlib.util.module_from_spec(importlib.util.spec_from_loader("software", _loader))
+_loader.exec_module(sw)
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402  (versions chosen by the Software app)
+
+text, vbox, clear = sw.text, sw.vbox, sw.clear
+UPDATE = "/usr/bin/connectos-update"
+HELPER = "/usr/libexec/connectos-updater-helper"
+
+
+def ago(t):
+    if not t:
+        return "Never checked"
+    s = max(0, time.time() - t)
+    for n, unit in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if s >= n:
+            return f"Last checked {int(s // n)} {unit}{'s' if s // n > 1 else ''} ago"
+    return "Checked just now"
+
+
+class Window(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Updates", default_width=760, default_height=640)
+        self.set_size_request(360, 480)
+        self.job, self.buttons, self.first = None, [], True
+        self.box = vbox(spacing=24, margin_top=18, margin_bottom=36, margin_start=18, margin_end=18)
+        header = Adw.HeaderBar()
+        self.refresh = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text="Look for updates")
+        self.refresh.connect("clicked", lambda *_: self.check())
+        header.pack_end(self.refresh)
+        self.job_text = text("", ellipsize=Pango.EllipsizeMode.END)
+        self.job_bar = Gtk.ProgressBar(hexpand=True, valign=Gtk.Align.CENTER)
+        self.cancel_button = Gtk.Button(label="Cancel")
+        self.cancel_button.connect("clicked", lambda *_: self.cancel())
+        row = Gtk.Box(spacing=18, margin_top=10, margin_bottom=10, margin_start=18, margin_end=18)
+        row.append(vbox(self.job_text, self.job_bar, spacing=6, hexpand=True, valign=Gtk.Align.CENTER))
+        row.append(self.cancel_button)
+        self.revealer = Gtk.Revealer(child=row, transition_type=Gtk.RevealerTransitionType.SLIDE_UP)
+        self.revealer.add_css_class("job-bar")
+        self.toasts = Adw.ToastOverlay(child=sw.scrolled(self.box, 720))
+        view = Adw.ToolbarView(content=self.toasts)
+        view.add_top_bar(header)
+        view.add_bottom_bar(self.revealer)
+        self.set_content(view)
+        self.connect("close-request", self.closing)
+        a = Gio.SimpleAction(name="refresh")
+        a.connect("activate", lambda *_: self.check())
+        self.add_action(a)
+        app.set_accels_for_action("win.refresh", ["<Control>r", "F5"])
+        self.box.append(Adw.Spinner(height_request=48, margin_top=120))
+        self.load()
+
+    # ------------------------------------------------------------ what is shown
+    def load(self):
+        events = []
+
+        def got_status(ok, error):
+            status = next((e for e in events if e["event"] == "status"), None)
+            sw.query(["list", "--available"], lambda ev, _err: self.fill(status, error, ev))
+        sw.Process([UPDATE, "--json", "status"], events.append, got_status)
+
+    def button(self, label, action, *classes):
+        b = Gtk.Button(label=label, halign=Gtk.Align.START, sensitive=self.job is None)
+        for c in classes:
+            b.add_css_class(c)
+        b.connect("clicked", lambda *_: action())
+        self.buttons.append(b)
+        return b
+
+    def fill(self, s, error, packages):
+        clear(self.box)
+        self.buttons = [self.refresh]
+        if s is None:
+            self.box.append(Adw.StatusPage(title="Updates are not available", vexpand=True, icon_name="dialog-warning-symbolic",
+                                           description=GLib.markup_escape_text(error or "connectos-update stopped unexpectedly.")))
+            return
+        self.status = s
+        now, new, ready = s["current"]["name"], s["available"], s["pending"]
+        live = s["live"]
+        if s.get("failed") and not ready:
+            self.note("dialog-warning-symbolic", f"ConnectOS {s['failed']['name']} did not start properly",
+                      "The computer went back to this version by itself. Your files were not affected.")
+
+        # The system
+        if live:
+            head, sub, act = f"ConnectOS {now}", "This is the live session. Install ConnectOS on this computer to receive updates.", None
+        elif s.get("going_back"):
+            head, sub = "Restart to go back", f"ConnectOS {s['previous']['name']} starts at the next restart."
+            act = ("Restart…", self.restart)
+        elif ready:
+            head, sub = f"ConnectOS {ready['name']} is ready", "It starts when you restart. If it does not work, this version comes back by itself."
+            act = ("Restart…", self.restart)
+        elif new:
+            head = f"ConnectOS {new['name']} is available"
+            sub = f"You have {now}. The download is {sw.size_text(new['size'])}. You can keep working while it is prepared."
+            act = ("Update", self.install)
+        else:
+            head, sub, act = "ConnectOS is up to date", f"Version {now}. {ago(s.get('checked'))}.", ("Check Now", self.check)
+        hero = vbox(text(head, "title-1", wrap=True), text(sub, wrap=True), spacing=8)
+        if act:
+            b = self.button(*act, "pill", *(["suggested-action"] if new or ready or s.get("going_back") else []))
+            b.set_margin_top(10)
+            hero.append(b)
+        hero.add_css_class("hero")
+        self.box.append(hero)
+        if ready and not s.get("going_back"):
+            self.box.append(self.button("Do Not Start It", lambda: self.start("cancel", "Cancelling the update"), "flat"))
+        if s.get("problem"):
+            self.note("dialog-warning-symbolic", "The update information cannot be used", s["problem"])
+        if new and not ready and new.get("notes"):
+            group = Adw.PreferencesGroup(title=f"What is new in {new['name']}")
+            for n in new["notes"]:
+                group.add(self.row(n, "", "list-add-symbolic"))
+            self.box.append(group)
+        notes = s.get("notes") or {}
+        about = [(t, d, notes[k]) for k, t, d in (
+            ("lost", "Install these programs again if you need them", "The new version has a file of the same name"),
+            ("broken", "These programs may need an update", "They were made for the version before"),
+            ("settings", "Your settings were kept", "The new version has other ones. They are beside yours, with the ending .connectos-new"))
+            if notes.get(k)]
+        if about:
+            group = Adw.PreferencesGroup(title="About the last update")
+            for t, d, names in about:
+                group.add(self.row(t, f"{d}: {', '.join(names)}", "dialog-information-symbolic"))
+            self.box.append(group)
+
+        # Programs
+        ups = [e for e in packages if e["event"] == "package" and e["upgradable"]]
+        group = Adw.PreferencesGroup(title="Programs")
+        if ups:
+            b = self.button("Update All", self.upgrade, *([] if new and not ready else ["suggested-action"]))
+            b.set_valign(Gtk.Align.CENTER)
+            group.set_header_suffix(b)
+            for p in sorted(ups, key=lambda p: sw.title_of(p).lower()):
+                r = self.row(sw.title_of(p), f"{p['installed']} → {p['version']}-{p['release']} · {sw.size_text(p.get('size'))}")
+                r.add_prefix(sw.icon_image(p, 40))
+                group.add(r)
+        else:
+            group.add(self.row("Programs you installed are up to date", "", "object-select-symbolic"))
+        self.box.append(group)
+
+        # The way back
+        if s["previous"] and not s.get("going_back") and not s.get("trial"):
+            group = Adw.PreferencesGroup(title="Previous version")
+            r = self.row(f"ConnectOS {s['previous']['name']}", "Still on this computer, until the next update")
+            b = self.button("Go Back…", self.ask_rollback)
+            b.set_valign(Gtk.Align.CENTER)
+            r.add_suffix(b)
+            group.add(r)
+            self.box.append(group)
+        self.set_busy(self.job is not None)
+        if self.first:
+            self.first = False
+            if not live and time.time() - (s.get("checked") or 0) > 3600:
+                self.check()                    # needs no password
+
+    def row(self, title, subtitle, icon=None):
+        r = Adw.ActionRow(title=GLib.markup_escape_text(title), subtitle=GLib.markup_escape_text(subtitle))
+        if icon:
+            r.add_prefix(Gtk.Image(icon_name=icon))
+        return r
+
+    def note(self, icon, title, body):
+        group = Adw.PreferencesGroup()
+        group.add(self.row(title, body, icon))
+        self.box.append(group)
+
+    # ------------------------------------------------------------------ changes
+    def set_busy(self, busy):
+        for b in self.buttons:
+            b.set_sensitive(not busy)
+
+    def check(self):
+        if self.job:
+            return
+        live = getattr(self, "status", {}).get("live")
+
+        def programs(ok, error):
+            if not ok:
+                self.ended(False, error)
+            else:
+                self.start("update", "Looking for program updates", helper=sw.HELPER)
+        if live:
+            self.start("update", "Looking for program updates", helper=sw.HELPER)
+        else:
+            self.start("check", "Looking for a new version", then=programs)
+
+    def install(self):
+        self.start("install", "Updating ConnectOS", cancel=True)
+
+    def upgrade(self):
+        self.start("upgrade", "Updating programs", helper=sw.HELPER, cancel=True, done="Your programs are up to date")
+
+    def ask(self, heading, body, label, action, look=Adw.ResponseAppearance.SUGGESTED):
+        d = Adw.AlertDialog(heading=heading, body=body, close_response="no")
+        d.add_response("no", "Cancel")
+        d.add_response("yes", label)
+        d.set_response_appearance("yes", look)
+        d.set_default_response("no" if look == Adw.ResponseAppearance.DESTRUCTIVE else "yes")     # the Enter key
+        d.connect("response", lambda _d, r: r == "yes" and action())
+        d.present(self)
+
+    def ask_rollback(self):
+        self.ask(f"Go back to ConnectOS {self.status['previous']['name']}?",
+                 "Your own files stay as they are. System settings and installed programs return to what they were before the update.",
+                 "Go Back", lambda: self.start("rollback", "Going back"), Adw.ResponseAppearance.DESTRUCTIVE)
+
+    def restart(self):
+        def go():
+            bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+
+            def answered(_bus, res):
+                try:
+                    bus.call_finish(res)
+                except GLib.Error as e:
+                    self.failed(e.message)
+            bus.call("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Reboot",
+                     GLib.Variant("(b)", (True,)), None, 0, -1, None, answered)
+        self.ask("Restart now?", "Save your work first. Finishing the update takes a moment before the computer restarts.", "Restart", go)
+
+    def failed(self, error):
+        d = Adw.AlertDialog(heading="That did not work", body=error or "The program stopped unexpectedly.")
+        d.add_response("ok", "Close")
+        d.present(self)
+
+    def start(self, verb, what, helper=HELPER, cancel=False, done=None, then=None):
+        if self.job:
+            return
+        self.job_text.set_label(what + "…")
+        self.job_bar.set_fraction(0)
+        self.cancel_button.set_visible(cancel)
+        self.cancel_button.set_sensitive(True)
+        self.revealer.set_reveal_child(True)
+        numbers = {}
+
+        def event(ev):
+            kind = ev["event"]
+            if kind == "progress" and ev["total"]:
+                numbers["last"] = time.monotonic()
+                name = "ConnectOS" if ev["name"] == "ConnectOS" else ev["name"]
+                self.job_text.set_label(f"{ev['phase']} {name}: {sw.size_text(ev['done'])} of {sw.size_text(ev['total'])}")
+                self.job_bar.set_fraction(min(1, ev["done"] / ev["total"]))
+            elif kind == "message" and ev["text"].endswith("…"):
+                numbers.clear()
+                self.job_text.set_label(ev["text"])
+
+        def ended(ok, error):
+            GLib.source_remove(pulse)
+            self.job = None
+            if then:
+                then(ok, error)
+            else:
+                if ok and done:
+                    self.toasts.add_toast(Adw.Toast(title=done))
+                self.ended(ok, error)
+
+        def waiting():                          # a moving bar while there is no number
+            if time.monotonic() - numbers.get("last", 0) > 3:
+                self.job_bar.pulse()
+            return True
+        pulse = GLib.timeout_add(150, waiting)
+        self.job = True
+        self.set_busy(True)
+        self.job = sw.Process(["/usr/bin/pkexec", helper, verb], event, ended)
+
+    def ended(self, ok, error):
+        self.revealer.set_reveal_child(False)
+        if not ok and error == "stopped":
+            self.toasts.add_toast(Adw.Toast(title="Cancelled. This version stays as it is."))
+        elif not ok and error != "":            # "": the password window was closed
+            self.failed(error)
+        self.load()
+
+    def cancel(self):
+        self.cancel_button.set_sensitive(False)
+        self.job_text.set_label("Cancelling…")
+        self.job.cancel()
+
+    def closing(self, *_):
+        if not self.job:
+            return False
+        self.toasts.add_toast(Adw.Toast(title="Please wait until this is finished"))
+        return True
+
+
+def use_icons():
+    """The icons of these programs come from Adwaita. GNOME's own theme is that one;
+    KDE's Breeze lacks some of them."""
+    if not Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon("package-x-generic-symbolic"):
+        Gtk.Settings.get_default().props.gtk_icon_theme_name = "Adwaita"
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="org.connectos.Updater")
+        self.win = None
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        use_icons()
+        css = Gtk.CssProvider()
+        css.load_from_path(sw.STYLE)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_activate(self):
+        if self.win is None:
+            self.win = Window(self)
+            self.win.connect("destroy", lambda *_: setattr(self, "win", None))
+        self.win.present()
+
+
+if __name__ == "__main__":
+    GLib.set_application_name("Updates")
+    sys.exit(App().run(sys.argv))

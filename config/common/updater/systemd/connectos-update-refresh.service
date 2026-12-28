@@ -1,0 +1,16 @@
+[Unit]
+Description=Bring settings changed since an update was prepared to the new version
+Documentation=https://github.com/Connect55555/ConnectOS/blob/main/documentation/OTA_UPDATES.md
+ConditionPathExists=!/run/connectos/mode
+RequiresMountsFor=/boot /var/lib/connectos-update
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+# The work is done at shutdown.
+ExecStop=/usr/bin/connectos-update refresh
+TimeoutStopSec=5min
+
+[Install]
+WantedBy=multi-user.target

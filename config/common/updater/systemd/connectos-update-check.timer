@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for a new version of ConnectOS every day
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=2h
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

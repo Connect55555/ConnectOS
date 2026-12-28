@@ -1,0 +1,12 @@
+#!/bin/sh
+# ConnectOS: versions that connectos-update has installed. Their menu entries are
+# in connectos.cfg, which also says which one starts by default.
+set -e
+/usr/bin/connectos-update boot-menu || echo "11_connectos: the entries of updated versions were not renewed" >&2
+cat << "EOF"
+if [ -f ${config_directory}/connectos.cfg ]; then
+  source ${config_directory}/connectos.cfg
+elif [ -z "${config_directory}" -a -f $prefix/connectos.cfg ]; then
+  source $prefix/connectos.cfg
+fi
+EOF

@@ -7,6 +7,8 @@
 # Kernel command line options:
 #   connectos.live=LABEL   live medium volume label
 #   connectos.toram        copy the live squashfs to RAM (medium can be removed)
+#   connectos.system=ID    a version that connectos-update installed beside the first
+#                          one: /.connectos/systems/ID (documentation/OTA_UPDATES.md)
 #   root= rootfstype= rootflags= ro rw init=
 #   rd.break               drop to a shell before switch_root
 #   rd.timeout=N           seconds to wait for the root device (default 30)
@@ -18,6 +20,11 @@ msg()   { [ -n "$QUIET" ] || echo "connectos-init: $*"; }
 fatal() {
   echo
   echo "connectos-init: FATAL: $*"
+  if [ -n "$SYSTEM" ]; then
+    # GRUB starts a new version only once, so a restart brings the previous one.
+    echo "connectos-init: restarting in 30 seconds. Press Enter for an emergency shell instead."
+    read -r -t 30 _ || { echo b > /proc/sysrq-trigger; sleep 60; }
+  fi
   echo "connectos-init: dropping to an emergency shell. Type 'exit' to retry boot."
   echo
   setsid -c /usr/bin/bash -i || /usr/bin/bash -i
@@ -31,7 +38,7 @@ mkdir -p /dev/pts && mount -n -t devpts devpts /dev/pts
 mount -n -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
 
 ROOT= ; ROOTFSTYPE=auto ; ROOTFLAGS= ; RO=ro ; INIT=/usr/lib/systemd/systemd
-LIVE= ; TORAM= ; BREAK= ; QUIET= ; TIMEOUT=30
+LIVE= ; TORAM= ; SYSTEM= ; BREAK= ; QUIET= ; TIMEOUT=30
 for p in $(cat /proc/cmdline); do
   case "$p" in
     root=*)            ROOT="${p#root=}" ;;
@@ -42,6 +49,7 @@ for p in $(cat /proc/cmdline); do
     init=*)            INIT="${p#init=}" ;;
     connectos.live=*)  LIVE="${p#connectos.live=}" ;;
     connectos.toram)   TORAM=1 ;;
+    connectos.system=*) SYSTEM="${p#connectos.system=}" ;;
     rd.break)          BREAK=1 ;;
     rd.timeout=*)      TIMEOUT="${p#rd.timeout=}" ;;
     quiet)             QUIET=1 ;;
@@ -82,6 +90,18 @@ wait_for() {        # wait_for FUNCTION ARG -> device path
   return 1
 }
 
+# Mount an updated version's own directories over those of the first one.
+mount_system() {
+  local s="/.root/.connectos/systems/$1" d
+  case "$1" in *[!a-z0-9-]*) return 1 ;; esac
+  [ -f "$s/slot.json" ] || return 1
+  for d in usr opt etc cpkg:var/lib/cpkg; do
+    mount -n --bind "$s/${d%%:*}" "/.root/${d#*:}" || return 1
+    # It would stay read-only when systemd later makes / writable.
+    mount -n -o remount,bind,rw "/.root/${d#*:}" || return 1
+  done
+}
+
 while :; do
   if [ -n "$LIVE" ]; then
     msg "looking for live medium '$LIVE'"
@@ -119,8 +139,11 @@ while :; do
     dev="$(wait_for resolve_root "$ROOT")" || { fatal "root device $ROOT not found"; continue; }
     mount -n -t "$ROOTFSTYPE" -o "$RO${ROOTFLAGS:+,$ROOTFLAGS}" "$dev" /.root \
       || { fatal "cannot mount $dev on /.root"; continue; }
+    if [ -n "$SYSTEM" ]; then
+      mount_system "$SYSTEM" || { fatal "cannot use the version $SYSTEM"; umount -R /.root; continue; }
+    fi
   fi
-  [ -x "/.root$INIT" ] || [ -L "/.root$INIT" ] || { fatal "$INIT not found in the root file system"; umount /.root; continue; }
+  [ -x "/.root$INIT" ] || [ -L "/.root$INIT" ] || { fatal "$INIT not found in the root file system"; umount -R /.root; continue; }
   break
 done
 

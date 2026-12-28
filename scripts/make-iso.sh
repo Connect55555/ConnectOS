@@ -57,6 +57,10 @@ fi
 mkdir -p "$LOGDIR" "$ISOWORK"
 exec > >(tee "$LOG") 2>&1
 
+if [ "$ED" != base ] && [ -z "$LIVE_ONLY" ]; then
+  info "[$NAME] release name and list of settings"
+  python3 -I "$PROJECT/scripts/write-release-info.py" "$ROOT" "$ED" "$CONNECTOS_RELEASE" "$CONNECTOS_BUILD"
+fi
 KVER="$(cat "$ROOT/boot/connectos-kernel-release")"
 [ -f "$ROOT/boot/vmlinuz-$KVER" ] || die "kernel image missing in $ROOT/boot"
 

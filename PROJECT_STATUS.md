@@ -14,8 +14,8 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | `cpkg` package manager | rewritten and tested ([CPKG.md](documentation/CPKG.md)) |
 | Package repository | signed and published: 13 programs and 17 libraries they need ([ConnectOS-Update](https://github.com/Connect55555/ConnectOS-Update)) |
 | Graphical software installer | **Software** works in both editions ([CPKG.md](documentation/CPKG.md)). |
-| System updates (OTA) | designed ([OTA_UPDATES.md](documentation/OTA_UPDATES.md)), **not implemented** |
-| Software updater window | not started |
+| System updates (OTA) | written and tested in QEMU with test versions ([OTA_UPDATES.md](documentation/OTA_UPDATES.md)). **Not published yet** |
+| Software updater window | **Updates** works in both editions in QEMU. Not published yet |
 | Installing ConnectOS on a disk | works in both editions in QEMU, with BIOS and UEFI, alone or next to another system ([INSTALLING.md](documentation/INSTALLING.md)). Not tried on real computers |
 
 ## Default applications
@@ -32,7 +32,7 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | Archive manager | File Roller | Ark |
 | System monitor | System Monitor | System Monitor (Plasma) |
 | ConnectOS Software Installer | Software | Software |
-| ConnectOS Software Updater | not written | not written |
+| ConnectOS Software Updater | Updates (not published yet) | Updates (not published yet) |
 
 Also in the GNOME edition: Calculator, Clocks, Weather, Maps, Video Player,
 Camera, Document Scanner, Disks, Disk Usage, Logs, Passwords and Keys, and
@@ -65,5 +65,5 @@ and logo without its permission, so the browser has its own.
 
 ## Next
 
-1. System updates and the updater window.
+1. Publish Beta 5 with the updater, and the updater for Beta 4.
 2. Tests on real computers.

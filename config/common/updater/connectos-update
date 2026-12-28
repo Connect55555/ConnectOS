@@ -1,0 +1,1179 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""connectos-update - updates of ConnectOS itself.
+
+  connectos-update status        what is installed, what is new, what happened last
+  connectos-update check         look for a new version
+  connectos-update install       download it and prepare the next start
+  connectos-update rollback      go back to the previous version at the next start
+  connectos-update cancel        do not start the prepared version after all
+
+Options: --json (one JSON event per line, for graphical programs), -y (no question)
+
+Programs installed with cpkg or the Software app are updated by cpkg.
+
+How it works. A new version is unpacked beside the running one, into
+/.connectos/systems/ID/{usr,opt,etc,cpkg}; the running system is not touched. The
+initramfs mounts that directory when the kernel is started with
+connectos.system=ID. GRUB starts a new version once. Only when it has reached the
+login screen does it become the one that starts by default; otherwise the next
+start is the old version again. /home, /var and everything else are shared.
+
+Nothing is used unless a trusted key signed it: documentation/OTA_UPDATES.md.
+"""
+import contextlib
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import threading
+import time
+
+
+def load(path, name):
+    """Import a program that has no .py ending."""
+    loader = importlib.machinery.SourceFileLoader(name, path)
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    sys.dont_write_bytecode = True
+    loader.exec_module(mod)
+    return mod
+
+
+cpkg = load(os.environ.get("CONNECTOS_TEST_CPKG", "/usr/bin/cpkg") if __name__ != "__main__" else "/usr/bin/cpkg", "cpkg")
+Error, out, human = cpkg.Error, cpkg.out, cpkg.human
+
+FORMAT = 1
+STATE = "/var/lib/connectos-update"
+SYSTEMS = "/.connectos/systems"
+PENDING = "/.connectos/pending"         # the version that is started next, or on trial
+KERNELS = "/boot/connectos"
+MENU = "/boot/grub/connectos.cfg"
+GRUBENV = "/boot/grub/grubenv"
+THEME = "/boot/grub/themes/connectos"
+RUN = "/run/connectos-update"
+BASE = "base"                           # the system as it was installed, in / itself
+PARTS = {"usr": "/usr", "opt": "/opt", "etc": "/etc", "cpkg": "/var/lib/cpkg"}
+MAX_MANIFEST = 1 << 20
+NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._+-]{0,79}\Z")
+FILE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,120}\.sfs\Z")
+ID_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,60}\Z")
+TRIAL_SECONDS = 600                     # how long a new version may take to reach the login screen
+ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C.UTF-8", "HOME": "/root"}
+
+
+def run(*cmd, **kw):
+    r = subprocess.run(cmd, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kw)
+    if r.returncode:
+        raise Error(f"{os.path.basename(cmd[0])} failed: {(r.stderr or r.stdout).strip()[-400:]}")
+    return r.stdout.strip()
+
+
+def read_json(path, default=None):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (FileNotFoundError, NotADirectoryError):
+        return default
+    except ValueError:
+        return default
+
+
+def write(path, data, mode=0o644):
+    """Replace a file so that it is either the old or the new one, also after a power cut."""
+    tmp = path + ".new"
+    with open(tmp, "wb") as f:
+        f.write(data if isinstance(data, bytes) else data.encode())
+        os.fchmod(f.fileno(), mode)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    fd = os.open(os.path.dirname(path), os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_json(path, data):
+    write(path, json.dumps(data, indent=1, sort_keys=True) + "\n")
+
+
+# ------------------------------------------------------------ what is installed
+def release_of(root):
+    """{edition, name, version, build} of the system whose /usr is root/usr."""
+    r = read_json(os.path.join(root, "usr/lib/connectos/release.json"))
+    if r is None:       # 0.1.0 Beta 4 and older do not have the file
+        try:
+            with open(os.path.join(root, "usr/lib/os-release")) as f:
+                text = f.read()
+        except FileNotFoundError:
+            raise Error("this is not a ConnectOS system") from None
+        get = lambda k: (re.search(rf'^{k}="?([^"\n]*)', text, re.M) or [0, ""])[1]
+        edition = next((e for e, p in (("kde", "plasmashell"), ("gnome", "gnome-shell"))
+                        if os.path.exists(os.path.join(root, "usr/bin", p))), None)
+        if get("ID") != "connectos" or not edition:
+            raise Error("this is not a ConnectOS system with a desktop")
+        r = {"edition": edition, "name": f"{get('VERSION_ID')} {get('VERSION_CODENAME').capitalize()}",
+             "version": get("VERSION_ID"), "build": int(get("BUILD_ID") or 0) * 100}
+    if type(r.get("build")) is not int or r.get("edition") not in ("kde", "gnome") or not NAME_RE.match(str(r.get("name"))):
+        raise Error("the description of this system is damaged (/usr/lib/connectos/release.json)")
+    return r
+
+
+def mounts():
+    """mount point -> (device number, path inside the file system, type, options)"""
+    res = {}
+    with open("/proc/self/mountinfo") as f:
+        for line in f:
+            a, _, b = line.partition(" - ")
+            a, b = a.split(), b.split()
+            res[a[4].encode().decode("unicode_escape")] = (a[2], a[3], b[0], a[5])
+    return res
+
+
+def current_id():
+    """Which of the installed versions is running."""
+    m = mounts().get("/usr")            # mounted there by the initramfs
+    x = re.match(r"/\.connectos/systems/([^/]+)/usr\Z", m[1]) if m else None
+    return x[1] if x else BASE
+
+
+def slot(sid):
+    return os.path.join(SYSTEMS, sid)
+
+
+def slot_info(sid):
+    return read_json(os.path.join(slot(sid), "slot.json")) if sid != BASE else read_json(f"{STATE}/base.json")
+
+
+def slots():
+    res = {}
+    for sid in sorted(os.listdir(SYSTEMS)) if os.path.isdir(SYSTEMS) else []:
+        if ID_RE.match(sid) and (i := slot_info(sid)):
+            res[sid] = i
+    return res
+
+
+def history():
+    return read_json(f"{STATE}/state.json", {})
+
+
+def remember(**kw):
+    s = history()
+    s.update(kw)
+    write_json(f"{STATE}/state.json", {k: v for k, v in s.items() if v is not None})
+
+
+def pending():
+    with contextlib.suppress(FileNotFoundError):
+        with open(PENDING) as f:
+            sid = f.read().strip()
+        if ID_RE.match(sid) and slot_info(sid):
+            return sid
+    return None
+
+
+def is_live():
+    return os.path.exists("/run/connectos/mode")
+
+
+# ----------------------------------------------------------- the signed manifest
+def check_manifest(raw, keys, channel, now=None):
+    """Return the payload of a manifest that is signed, for us, and not expired."""
+    where = "update information"
+    try:
+        m = json.loads(cpkg.verify_envelope(raw, keys, where))
+    except ValueError:
+        raise Error(f"{where}: unreadable") from None
+    if m.get("type") != "connectos-system" or m.get("format") != FORMAT:
+        raise Error(f"{where}: not supported by this version of the updater")
+    if m.get("channel") != channel or m.get("arch") != cpkg.ARCH:
+        raise Error(f"{where}: made for {m.get('channel')!r}, {m.get('arch')!r}, not for this system")
+    for k in ("serial", "created", "expires"):
+        if type(m.get(k)) is not int:
+            raise Error(f"{where}: incomplete")
+    if m["expires"] < (time.time() if now is None else now):
+        raise Error(f"{where}: expired; the server may have sent an old copy (or the clock of this computer is wrong)")
+    if not isinstance(m.get("releases"), list):
+        raise Error(f"{where}: incomplete")
+    for r in m["releases"]:
+        ok = isinstance(r, dict) and r.get("edition") in ("kde", "gnome") and NAME_RE.match(str(r.get("name"))) \
+            and ID_RE.match(str(r.get("id"))) and r["id"] != BASE and FILE_RE.match(str(r.get("file"))) \
+            and re.fullmatch("[0-9a-f]{64}", str(r.get("sha256"))) and isinstance(r.get("url"), str) \
+            and all(type(r.get(k)) is int and r[k] >= 0 for k in ("build", "min_build", "size", "installed_size")) \
+            and isinstance(r.get("notes", []), list) and all(isinstance(n, str) for n in r.get("notes", []))
+        if not ok:
+            raise Error(f"{where}: invalid entry")
+        cpkg.check_url(r["url"])
+    return m
+
+
+def choose(manifest, have):
+    """The newest version this system can be updated to, or None. Never an older one."""
+    fit = [r for r in manifest["releases"] if r["edition"] == have["edition"] and r["build"] > have["build"]
+           and r["min_build"] <= have["build"]]
+    return max(fit, key=lambda r: r["build"], default=None)
+
+
+def source():
+    """(address, keys, channel): where cpkg's official repository is configured."""
+    for r in cpkg.System("/").repos():
+        if r["name"] == "connectos":
+            return r["url"] + "/system.json", r["keys"], r["channel"]
+    raise Error("the ConnectOS repository is not configured (/etc/cpkg/repos.d/connectos.toml)")
+
+
+def stored_manifest():
+    """The manifest of the last check. It is verified again on every use."""
+    _, keys, channel = source()
+    try:
+        with open(f"{STATE}/system.{channel}.json", "rb") as f:
+            raw = f.read()
+    except FileNotFoundError:
+        return None
+    return check_manifest(raw, keys, channel)
+
+
+def fetch_manifest():
+    url, keys, channel = source()
+    raw = cpkg.fetch_small(url, MAX_MANIFEST)
+    m = check_manifest(raw, keys, channel)
+    serial = f"{STATE}/system.{channel}.serial"
+    seen = 0
+    with contextlib.suppress(FileNotFoundError, ValueError):
+        with open(serial) as f:
+            seen = int(f.read())
+    if m["serial"] < seen:
+        raise Error(f"the server sent older update information ({m['serial']}) than the one already seen ({seen}); refused")
+    write(serial, str(m["serial"]))
+    write(f"{STATE}/system.{channel}.json", raw)
+    return m
+
+
+# -------------------------------------------------------- settings: /etc of the user
+# Users and groups are merged line by line; the others are made again or never compared.
+ACCOUNTS = ("passwd", "group", "shadow", "gshadow")
+GENERATED = {"ld.so.cache", ".updated", "udev/hwdb.bin", "mtab", ".pwd.lock", *(a + "-" for a in ACCOUNTS)}
+CERTIFICATES = ("pki/", "ssl/certs/", "ssl/certdata.txt")
+
+
+def scan(etc):
+    """path -> what it is, for everything below an /etc"""
+    res = {}
+    for d, dirs, files in os.walk(etc):
+        for n in dirs + files:
+            full = os.path.join(d, n)
+            rel = os.path.relpath(full, etc)
+            st = os.lstat(full)
+            own = [stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid]
+            if stat.S_ISLNK(st.st_mode):
+                res[rel] = ["link", os.readlink(full)]
+            elif stat.S_ISDIR(st.st_mode):
+                res[rel] = ["dir", *own]
+            elif stat.S_ISREG(st.st_mode):
+                res[rel] = ["file", cpkg.sha256_file(full), *own]
+    return res
+
+
+def copy_entry(src, dst):
+    """Copy one file, link or (empty) directory with owner, mode and time."""
+    st = os.lstat(src)
+    if stat.S_ISDIR(st.st_mode):
+        os.makedirs(dst, exist_ok=True)
+    else:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(dst)
+        shutil.copy2(src, dst, follow_symlinks=False)
+    os.chown(dst, st.st_uid, st.st_gid, follow_symlinks=False)
+    if not stat.S_ISLNK(st.st_mode):
+        os.chmod(dst, stat.S_IMODE(st.st_mode))
+
+
+def merge_etc(old_dir, defaults, dest):
+    """dest holds the new version's /etc. Carry over what the user changed in old_dir.
+
+    defaults: scan() of the old version's /etc as it was delivered. A file nobody
+    changed becomes the new one; a changed, added or deleted one stays as the user
+    has it. If both sides changed it, the new default goes beside it, ending in
+    ".connectos-new". Returns the paths of those."""
+    old, new, both = scan(old_dir), scan(dest), []
+    keep_certs = bool(os.path.isdir(f"{old_dir}/ssl/local") and os.listdir(f"{old_dir}/ssl/local"))
+
+    def special(p):
+        return p in GENERATED or p in ACCOUNTS or (p.startswith(CERTIFICATES) and not keep_certs)
+    for p in sorted(old):               # sorted: a directory comes before what is in it
+        e, d, n = old[p], defaults.get(p), new.get(p)
+        if special(p) or e == d or e == n:
+            continue
+        src, dst = os.path.join(old_dir, p), os.path.join(dest, p)
+        if n and (n[0] == "dir") != (e[0] == "dir"):
+            raise Error(f"/etc/{p} is a {e[0]} here and a {n[0]} in the new version; please move it away first")
+        if e[0] != "dir" and n and d and n != d:
+            copy_entry(dst, dst + ".connectos-new")
+            both.append(p)
+        if e[0] == "dir" and d and n is None and not any(q.startswith(p + "/") for q in old):
+            continue                    # only its mode differs, and it is gone
+        parent = os.path.dirname(p)
+        todo = []
+        while parent and not os.path.isdir(os.path.join(dest, parent)):
+            todo.append(parent)
+            parent = os.path.dirname(parent)
+        for q in reversed(todo):
+            copy_entry(os.path.join(old_dir, q), os.path.join(dest, q))
+        copy_entry(src, dst)
+    for p, d in defaults.items():       # deleted by the user
+        if p not in old and p in new and d[0] != "dir" and not special(p):
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(os.path.join(dest, p))
+    return both
+
+
+def merge_accounts(old_dir, dest):
+    """Users and groups: the existing ones, and the new version's additional ones."""
+    def lines(path):
+        try:
+            with open(path) as f:
+                return [ln for ln in f.read().split("\n") if ln]
+        except FileNotFoundError:
+            return []
+    for a in ACCOUNTS:
+        mine, theirs = lines(f"{old_dir}/{a}"), lines(f"{dest}/{a}")
+        have = {ln.split(":")[0]: ln.split(":")[2] for ln in mine}
+        ids = {ln.split(":")[2]: ln.split(":")[0] for ln in mine} if a in ("passwd", "group") else {}
+        for ln in theirs:
+            f = ln.split(":")
+            if f[0] in have:
+                if a in ("passwd", "group") and have[f[0]] != f[2]:
+                    raise Error(f"{f[0]!r} has the {a} number {have[f[0]]} here and {f[2]} in the new version")
+                continue
+            if a in ("passwd", "group") and f[2] in ids:
+                raise Error(f"the new version needs the {a} number {f[2]} for {f[0]!r}, but {ids[f[2]]!r} has it here")
+            mine.append(ln)
+        st = os.stat(f"{old_dir}/{a}")
+        write(f"{dest}/{a}", "\n".join(mine) + "\n", stat.S_IMODE(st.st_mode))
+        os.chown(f"{dest}/{a}", st.st_uid, st.st_gid)
+
+
+# ---------------------------------------------------- programs installed with cpkg
+def carry_packages(installed, builtin, new):
+    """Copy the files of installed packages from the running system into the new
+    version. Returns (names that are now part of the system, names that could not
+    be kept, names whose needs are not met any more, copied files)."""
+    included, lost, kept, copied = [], [], {}, []
+    for name, p in installed.items():
+        if name in builtin:
+            included.append(name)
+            continue
+        files = [f for f, e in p["files"].items() if e["type"] != "dir" and f.startswith(("usr/", "opt/"))]
+        if any(os.path.lexists(os.path.join(new, f)) for f in files):
+            lost.append(name)           # the new version has such a file itself
+            continue
+        kept[name] = p
+        for f, e in p["files"].items():
+            if e["type"] == "dir" and f.startswith(("usr/", "opt/")) and not os.path.isdir(os.path.join(new, f)):
+                os.makedirs(os.path.join(new, f))
+        for f in files:
+            if os.path.lexists("/" + f):
+                os.makedirs(os.path.dirname(os.path.join(new, f)), exist_ok=True)
+                copy_entry("/" + f, os.path.join(new, f))
+                copied.append(f)
+    there = [*kept.values(), *builtin.values()]
+    broken = [n for n, p in kept.items() if not all(any(cpkg.satisfies(q, d) for q in there) for d in p.get("depends", []))]
+    return included, lost, broken, copied
+
+
+# ------------------------------------------------------------------ the boot menu
+def boot_facts():
+    """What GRUB needs to know about this disk; raises if it cannot be used."""
+    m = mounts()
+    dev, inner, fstype, _ = m["/"]
+    if fstype != "ext4" or inner != "/":
+        raise Error(f"system updates need / on ext4, and here it is {fstype}. "
+                    "GRUB could not remember there which version to start.")
+    for p in ("/usr", "/opt", "/etc", "/var", "/var/lib", "/var/lib/cpkg"):
+        if p in m and m[p][0] != dev:
+            raise Error(f"{p} is a file system of its own; such systems cannot be updated yet")
+    boot = m.get("/boot")
+    if boot and boot[2] not in ("ext2", "ext3", "ext4"):
+        raise Error(f"system updates need /boot on ext2, ext3 or ext4, and here it is {boot[2]}")
+    if not os.path.isfile("/boot/grub/grub.cfg"):
+        raise Error("this system is not started by the GRUB of ConnectOS")
+    with open("/proc/cmdline") as f:
+        root = next((w for w in f.read().split() if w.startswith("root=")), None)
+    if not root:
+        raise Error("the kernel was started without root=")
+    return {"root": root, "uuid": run("/usr/sbin/grub-probe", "--target=fs_uuid", "/boot"),
+            "path": run("/usr/bin/grub-mkrelpath", "/boot")}
+
+
+def grubenv(**kw):
+    """Set (or, with None, delete) variables GRUB reads at the next start."""
+    if not os.path.exists(GRUBENV):
+        run("/usr/bin/grub-editenv", GRUBENV, "create")
+    if unset := [k for k, v in kw.items() if v is None]:
+        run("/usr/bin/grub-editenv", GRUBENV, "unset", *unset)
+    if put := [f"{k}={v}" for k, v in kw.items() if v is not None]:
+        run("/usr/bin/grub-editenv", GRUBENV, "set", *put)
+    os.sync()
+
+
+def grubenv_get(key):
+    try:
+        with open(GRUBENV, errors="replace") as f:
+            m = re.search(rf"^{key}=(.*)$", f.read(), re.M)
+        return m[1] if m else None
+    except FileNotFoundError:
+        return None
+
+
+def menu_text(entries, facts, args):
+    """connectos.cfg: one entry for every updated version, read by grub.cfg."""
+    lines = ["# Written by connectos-update. It is replaced at every update.", 'if [ -z "${boot_once}" ]; then',
+             '  if [ -n "${connectos_default}" ]; then set default="${connectos_default}"; fi', "fi"]
+    for sid, i in entries:
+        path = f"{facts['path'].rstrip('/')}/connectos/{sid}"
+        lines += [f"menuentry 'ConnectOS {i['name']}' --class connectos --class gnu-linux --class gnu --class os "
+                  f"$menuentry_id_option 'connectos-{sid}' {{",
+                  "\tload_video", "\tset gfxpayload=keep", "\tinsmod gzio", "\tinsmod part_gpt", "\tinsmod part_msdos",
+                  "\tinsmod ext2", f"\tsearch --no-floppy --fs-uuid --set=root {facts['uuid']}",
+                  f"\tlinux\t{path}/vmlinuz {facts['root']} ro {args} panic=20 systemd.crash_action=reboot connectos.system={sid}",
+                  f"\tinitrd\t{path}/initramfs.img", "}"]
+    return "\n".join(lines) + "\n"
+
+
+def write_menu(order=()):
+    """Entries for all complete versions; those in order come first."""
+    have = slots()
+    entries = sorted(have.items(), key=lambda x: (order.index(x[0]) if x[0] in order else 99, -x[1]["build"]))
+    args = run("/usr/bin/bash", "-c", 'f=/etc/default/grub; [ ! -f $f ] || . $f; echo "$GRUB_CMDLINE_LINUX $GRUB_CMDLINE_LINUX_DEFAULT"')
+    if re.search(r"""[^A-Za-z0-9 _.,:=/+@%-]""", args):
+        raise Error("/etc/default/grub contains kernel options that the updater cannot copy")
+    text = menu_text(entries, boot_facts(), " ".join(args.split()))
+    write(MENU, text)
+    if entries:
+        run("/usr/bin/grub-script-check", MENU)
+
+
+def write_grub_cfg():
+    """Run grub-mkconfig, and use its result only if it is complete."""
+    tmp = "/boot/grub/grub.cfg.connectos"
+    run("/usr/sbin/grub-mkconfig", "-o", tmp)
+    run("/usr/bin/grub-script-check", tmp)
+    with open(tmp) as f:
+        text = f.read()
+    if "connectos.cfg" not in text or "next_entry" not in text:
+        raise Error("grub-mkconfig did not include the updated versions (is /etc/grub.d/11_connectos there?)")
+    write("/boot/grub/grub.cfg", text, 0o600)
+    os.unlink(tmp)
+
+
+def prepare_grub():
+    """Make sure that grub.cfg reads connectos.cfg and needs nothing below /usr."""
+    src = "/usr/share/grub/themes/connectos"
+    if os.path.isdir(src):
+        shutil.copytree(src, THEME, dirs_exist_ok=True)
+    conf = "/etc/default/grub"
+    if os.path.exists(conf):
+        with open(conf) as f:
+            text = f.read()
+        moved = text.replace("=/usr/share/grub/themes/connectos/", f"={THEME}/")
+        if moved != text:
+            write(conf, moved)
+    with open("/boot/grub/grub.cfg", errors="replace") as f:
+        text = f.read()
+    if "connectos.cfg" not in text or "/usr/share/grub/themes/connectos" in text:
+        write_grub_cfg()
+
+
+# --------------------------------------------------------------------- old versions
+def remove_tree(path):
+    """Delete a version's directory, but never anything mounted in it."""
+    if any((m[1] + "/").startswith(path + "/") for m in mounts().values()):
+        raise Error(f"{path} is in use")
+    run("/usr/bin/rm", "-rf", "--one-file-system", "--", path)
+
+
+def remove_leftovers():
+    if os.path.isdir(SYSTEMS):
+        for n in os.listdir(SYSTEMS):
+            if n.endswith((".part", ".del")):
+                remove_tree(os.path.join(SYSTEMS, n))
+    if os.path.isdir(KERNELS):
+        for n in os.listdir(KERNELS):
+            if not slot_info(n):
+                shutil.rmtree(os.path.join(KERNELS, n))
+
+
+def other_versions(cur):
+    """(installed versions, is the first one still there), without the running one"""
+    try:
+        with open(f"{STATE}/base-removed") as f:
+            gone = f.read().strip() == "done"
+    except FileNotFoundError:
+        gone = False
+    return [s for s in slots() if s != cur], cur != BASE and not gone
+
+
+def remove_other_versions(cur):
+    """Make room: keep only the running version, which is known to work. Called
+    when the new one is downloaded and verified, before it is unpacked."""
+    others, base = other_versions(cur)
+    if not others and not base:
+        return
+    out.say("Removing the version before this one…")
+    # First GRUB must not offer them any more, then they can go.
+    grubenv(next_entry=None, connectos_default=None if cur == BASE else f"connectos-{cur}")
+    with contextlib.suppress(FileNotFoundError):
+        os.unlink(PENDING)
+    for s in others:
+        os.replace(slot(s), slot(s) + ".del")
+    if base:
+        write(f"{STATE}/base-removed", "")
+        # GRUB's own script would offer these kernels with the files that go now.
+        for n in os.listdir("/boot"):
+            if n.startswith(("vmlinuz", "initramfs-", "System.map-", "config-", "connectos-kernel-release")):
+                os.unlink(os.path.join("/boot", n))
+    write_menu([cur])
+    if base:
+        write_grub_cfg()
+        clear_base()
+        write(f"{STATE}/base-removed", "done")
+    remove_leftovers()
+
+
+BASE_DIRS = ("usr", "opt", "etc", "var/lib/cpkg")
+
+
+@contextlib.contextmanager
+def base_view():
+    """The root file system without what is mounted over it."""
+    view = f"{RUN}/base"
+    os.makedirs(view, exist_ok=True)
+    run("/usr/bin/mount", "--bind", "/", view)
+    try:
+        yield view
+    finally:
+        run("/usr/bin/umount", view)
+
+
+def clear_base():
+    """Delete the first version's files, which lie under the mounted ones."""
+    with base_view() as view:
+        m = mounts()
+        if not all(("/" + d) in m and m["/" + d][1].startswith("/.connectos/") for d in BASE_DIRS):
+            raise Error("the first version is running; it is kept")
+        for d in BASE_DIRS:
+            for n in os.listdir(f"{view}/{d}"):
+                run("/usr/bin/rm", "-rf", "--one-file-system", "--", f"{view}/{d}/{n}")
+
+
+def disk_use(*paths):
+    return sum(int(ln.split()[0]) for ln in run("/usr/bin/du", "-sx", "-B1", "--", *paths).splitlines()) if paths else 0
+
+
+# ----------------------------------------------------------------------- installing
+class Copier:
+    """rsync with a progress report."""
+
+    def __init__(self, total):
+        self.total, self.done = max(total, 1), 0
+
+    def copy(self, src, dst, *options):
+        p = subprocess.Popen(["/usr/bin/ionice", "-c3", "/usr/bin/rsync", "-aHAX", "--numeric-ids", "--info=progress2",
+                              "--no-inc-recursive", *options, src + "/", dst + "/"],
+                             env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            buf, last = b"", 0
+            while chunk := os.read(p.stdout.fileno(), 65536):
+                buf = (buf + chunk)[-400:]
+                found = re.findall(rb"([\d,]+)\s+\d+%", buf)
+                if found and self.total > 1:
+                    last = int(found[-1].replace(b",", b""))
+                    out.progress("Unpacking", "ConnectOS", min(self.done + last, self.total - 1), self.total)
+            if p.wait():
+                raise Error("unpacking failed: " + p.stderr.read().decode(errors="replace").strip()[-400:])
+            self.done += last
+        finally:
+            if p.poll() is None:
+                p.terminate()
+                p.wait()
+
+
+CHROOT = r"""
+mount --make-rprivate /
+v="$1/root"; s="$2"
+mkdir -p "$v"; mount --bind / "$v"
+for d in usr opt etc; do mount --bind "$s/$d" "$v/$d"; done
+mount --bind "$s/cpkg" "$v/var/lib/cpkg"
+mount --rbind /dev "$v/dev"; mount -t proc proc "$v/proc"; mount -t tmpfs tmpfs "$v/run"; mount -t tmpfs tmpfs "$v/tmp"
+exec chroot "$v" /usr/bin/bash -c "$3"
+"""
+TRIGGERS = """/usr/bin/python3 -I -c 'g = {"__name__": "cpkg"}
+exec(open("/usr/bin/cpkg").read(), g)
+g["run_triggers"](g["System"]("/"), None)'"""
+
+
+def in_slot(path, script):
+    """Run something inside the new version, as if it had been started."""
+    return run("/usr/bin/unshare", "--mount", "/usr/bin/bash", "-ec", CHROOT, "x", RUN, path, script)
+
+
+def defaults_of(cur, have):
+    """The running version's /etc and /opt as they were delivered."""
+    if cur != BASE:
+        return scan(f"{slot(cur)}/pristine"), slot_info(cur)["opt"]
+    # Versions without the file get it with the updater's package.
+    for p in ("etc-defaults.json", f"etc-defaults/{have['edition']}-{have['build']}.json"):
+        d = read_json("/usr/lib/connectos/" + p)
+        if d and d["build"] == have["build"] and d["edition"] == have["edition"]:
+            return d["etc"], d["opt"]
+    raise Error("the list of original settings of this version is missing; its settings could not be carried over safely")
+
+
+def unpack(rel, image, part):
+    """Copy the verified image to the new version's directory."""
+    new = release_of(image)
+    if (new["edition"], new["build"]) != (rel["edition"], rel["build"]):
+        raise Error("the image is not the version that the update information describes")
+    with open(f"{image}/boot/connectos-kernel-release") as f:
+        kver = f.read().strip()
+    os.makedirs(SYSTEMS, mode=0o755, exist_ok=True)
+    os.makedirs(part)
+    c = Copier(rel["installed_size"])
+    for a, b in (("usr", "usr"), ("opt", "opt"), ("etc", "pristine")):
+        os.mkdir(f"{part}/{b}")
+        c.copy(f"{image}/{a}", f"{part}/{b}")
+    # Directories and files in /var that the new version expects. What is there stays.
+    skip = ("lib/cpkg", "cache/", "tmp/", "log/")
+    for d, dirs, files in os.walk(f"{image}/var"):
+        for n in dirs + files:
+            src = os.path.join(d, n)
+            p = os.path.relpath(src, f"{image}/var")
+            if not (p + "/").startswith(skip) and not os.path.lexists(f"/var/{p}") and os.path.isdir(os.path.dirname(f"/var/{p}")):
+                copy_entry(src, f"/var/{p}")
+    os.makedirs(f"{KERNELS}/{rel['id']}", exist_ok=True)
+    for a, b in ((f"vmlinuz-{kver}", "vmlinuz"), (f"initramfs-{kver}.img", "initramfs.img")):
+        shutil.copyfile(f"{image}/boot/{a}", f"{KERNELS}/{rel['id']}/{b}")
+    write_json(f"{part}/slot.json", {**new, "id": rel["id"], "opt": sorted(os.listdir(f"{part}/opt")), "carried": []})
+
+
+def carry(part, cur, have):
+    """Bring the settings and programs of the running version to the new one. This
+    can be done again: it starts from the new version as it was delivered."""
+    out.say("Carrying over settings and programs…")
+    info = read_json(f"{part}/slot.json")
+    defaults, old_opt = defaults_of(cur, have)
+    for f in info["carried"]:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(os.path.join(part, f))
+    c = Copier(0)
+    for d in ("cpkg", "etc", "usr/local"):
+        os.makedirs(f"{part}/{d}", exist_ok=True)
+    c.copy("/var/lib/cpkg", f"{part}/cpkg", "--delete", "--exclude=/transaction", "--exclude=/lock")
+    c.copy(f"{part}/pristine", f"{part}/etc", "--delete")
+    if os.path.isdir("/usr/local"):
+        c.copy("/usr/local", f"{part}/usr/local", "--delete")
+
+    sysm = cpkg.System("/")
+    installed, builtin = sysm.installed(), cpkg.System(part).builtin()
+    included, lost, broken, copied = carry_packages(installed, builtin, part)
+    for n in included + lost:
+        os.unlink(f"{part}/cpkg/installed/{n}.json")
+    for n in included:                  # its settings are the system's now
+        for f, e in installed[n]["files"].items():
+            if f.startswith("etc/") and e["type"] == "file":
+                defaults[f[4:]] = ["file", e["sha256"], e["mode"], 0, 0]
+    owned = {f.split("/")[1] for p in installed.values() for f in p["files"] if f.startswith("opt/")}
+    for n in sorted(os.listdir("/opt")) if os.path.isdir("/opt") else []:
+        if n in old_opt or n in owned or n in info["opt"]:
+            continue                    # what the user put there without a package
+        if os.path.isdir(f"/opt/{n}") and not os.path.islink(f"/opt/{n}"):
+            os.makedirs(f"{part}/opt/{n}", exist_ok=True)
+            c.copy(f"/opt/{n}", f"{part}/opt/{n}", "--delete")
+        else:
+            copy_entry(f"/opt/{n}", f"{part}/opt/{n}")
+    both = merge_etc("/etc", defaults, f"{part}/etc")
+    merge_accounts("/etc", f"{part}/etc")
+    in_slot(part, "/usr/sbin/ldconfig; if [ -x /usr/bin/locale-gen ]; then /usr/bin/locale-gen >/dev/null; fi")
+    if copied:
+        in_slot(part, TRIGGERS)         # the caches of the desktop
+    write_json(f"{part}/slot.json", {**info, "carried": copied, "from": cur, "installed": int(time.time())})
+    for text, names in (("These programs are part of ConnectOS now", included),
+                        ("These programs could not be kept; install them again if you need them", lost),
+                        ("These programs may need an update before they work again", broken),
+                        ("You and the new version both changed these settings. Yours are kept, the new ones are beside "
+                         "them (.connectos-new)", ["/etc/" + p for p in both])):
+        if names:
+            out.say(f"{text}: {', '.join(names)}")
+    return {"lost": lost, "broken": broken, "settings": both}
+
+
+def prepare(sid, cur, have, rel=None, image=None):
+    """Unpack (with rel and image) and complete a version. Its directory gets its
+    name only when everything is on the disk; after an interruption, the rest of a
+    ".part" is deleted."""
+    part = slot(sid) + ".part"
+    try:
+        if rel:
+            unpack(rel, image, part)
+        else:
+            forget_pending()
+            os.replace(slot(sid), part)
+        notes = carry(part, cur, have)
+        out.say("Writing everything to the disk…")
+        os.sync()
+        os.replace(part, slot(sid))
+        os.sync()
+        return notes
+    except BaseException:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        out.say("The update was not completed. This version stays as it is.")
+        remove_leftovers()
+        raise
+
+
+def forget_pending():
+    grubenv(next_entry=None)
+    with contextlib.suppress(FileNotFoundError):
+        os.unlink(PENDING)
+
+
+def set_trial(sid):
+    """The next start, and only that one, is this version."""
+    if not os.path.isfile(f"{KERNELS}/{sid}/vmlinuz") or not slot_info(sid):
+        raise Error("that version is not complete")
+    cur = current_id()
+    write_menu([cur])
+    write(PENDING, sid + "\n")
+    grubenv(connectos_default=f"connectos-{cur}" if cur != BASE else base_entry(), next_entry=f"connectos-{sid}")
+
+
+class Lock:
+    """One updater at a time."""
+
+    def __enter__(self):
+        if os.geteuid():
+            raise Error("this needs administrator rights (use sudo)")
+        if is_live():
+            raise Error("this is the live session; ConnectOS has to be installed before it can be updated")
+        os.makedirs(STATE, mode=0o755, exist_ok=True)
+        os.makedirs(RUN, mode=0o700, exist_ok=True)
+        import fcntl
+        self.f = open(f"{RUN}/lock", "w")
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Error("another update is running") from None
+        return self
+
+    def __exit__(self, *_):
+        self.f.close()
+
+
+@contextlib.contextmanager
+def mounted(image):
+    at = f"{RUN}/image"
+    os.makedirs(at, exist_ok=True)
+    if at in mounts():
+        run("/usr/bin/umount", at)
+    run("/usr/bin/mount", "-t", "squashfs", "-o", "ro,loop,nodev,nosuid", image, at)
+    try:
+        yield at
+    finally:
+        run("/usr/bin/umount", at)
+
+
+# ------------------------------------------------------------------------- commands
+def cmd_check():
+    with Lock():
+        m = fetch_manifest()
+        rel = choose(m, release_of("/"))
+        remember(checked=int(time.time()))
+    if rel:
+        out.say(f"ConnectOS {rel['name']} is available ({human(rel['size'])}). Install it with: connectos-update install")
+    else:
+        out.say("ConnectOS is up to date.")
+    out.event("done", available=rel and rel["id"])
+
+
+@contextlib.contextmanager
+def awake():
+    """The computer does not go to sleep by itself in here. "cat" ends, and the
+    lock with it, when this program does, however that happens."""
+    p = None
+    with contextlib.suppress(OSError):
+        p = subprocess.Popen(["/usr/bin/systemd-inhibit", "--what=sleep", "--who=Updates", "--why=ConnectOS is being updated",
+                              "--mode=block", "/usr/bin/cat"], env=ENV, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+    try:
+        yield
+    finally:
+        if p:
+            p.stdin.close()
+            p.wait()
+
+
+def cmd_install():
+    with Lock(), awake():
+        cur, have = current_id(), release_of("/")
+        if pending() == cur:
+            raise Error("this version has only just started for the first time; please wait a few minutes")
+        rel = choose(fetch_manifest(), have)
+        remember(checked=int(time.time()))
+        if not rel:
+            out.say("ConnectOS is up to date.")
+            out.event("done", changed=[])
+            return
+        sid, sysm = rel["id"], cpkg.System("/")
+        boot_facts()
+        defaults_of(cur, have)
+        out.say(f"  ConnectOS {have['name']}  ->  {rel['name']}\nYour files are not touched. "
+                "An older version than the one that is running now is removed.")
+        cpkg.confirm()
+        remove_leftovers()
+        prepare_grub()
+        if cur == BASE:
+            write_json(f"{STATE}/base.json", have)
+        if sid in slots():
+            sysm.lock()                     # also finishes what an interrupted cpkg left
+            notes = prepare(sid, cur, have)
+        else:
+            image = download(rel)
+            make_room(rel, cur, sysm)
+            sysm.lock()
+            with mounted(image) as at:
+                notes = prepare(sid, cur, have, rel, at)
+            os.unlink(image)
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        set_trial(sid)
+        remember(failed=None, declined=None, notes=notes)
+        # What changes until the restart comes along too: cmd_refresh, at shutdown.
+        run("/usr/bin/systemctl", "daemon-reload")
+        run("/usr/bin/systemctl", "start", "connectos-update-refresh.service")
+    out.say(f"ConnectOS {rel['name']} is ready. It starts when you restart the computer.")
+    out.event("done", changed=[sid], restart=True)
+
+
+@contextlib.contextmanager
+def saved_often(path):
+    """After a power cut, a download continues where it was some seconds before."""
+    done = threading.Event()
+
+    def save():
+        while not done.wait(5):
+            with contextlib.suppress(OSError):
+                fd = os.open(path, os.O_RDONLY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+    t = threading.Thread(target=save, daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        done.set()
+        t.join()
+
+
+def download(rel):
+    d = f"{STATE}/download"
+    os.makedirs(d, mode=0o700, exist_ok=True)
+    for n in os.listdir(d):
+        if n not in (rel["file"], rel["file"] + ".part"):
+            os.unlink(f"{d}/{n}")
+    image = f"{d}/{rel['file']}"
+    got = max(os.path.getsize(p) if os.path.exists(p) else 0 for p in (image, image + ".part"))
+    need, free = max(rel["size"] - got, 0) + (256 << 20), shutil.disk_usage(d).free
+    if need > free:
+        raise Error(f"not enough disk space for the download: {human(need)} needed, {human(free)} free")
+    out.say(f"Downloading ConnectOS {rel['name']} ({human(rel['size'])})…")
+    with saved_often(image + ".part"):
+        cpkg.fetch_package(rel["url"].rstrip("/") + "/" + rel["file"], image, rel["size"], rel["sha256"], "ConnectOS")
+    out.event("verified", name=rel["name"])
+    return image
+
+
+def make_room(rel, cur, sysm):
+    """Is there enough space? Only then remove the version before this one."""
+    need = rel["installed_size"] + (512 << 20) + sum(p.get("installed_size", 0) for p in sysm.installed().values())
+    if os.path.isdir("/usr/local"):
+        need += disk_use("/usr/local")
+    free = shutil.disk_usage("/").free
+    others, base = other_versions(cur)
+    if need > free:
+        free += disk_use(*map(slot, others))
+        if base:
+            with base_view() as view:
+                free += disk_use(*(f"{view}/{d}" for d in BASE_DIRS))
+    if need > free:
+        raise Error(f"not enough disk space: the new version needs {human(need)}, and {human(free)} can be used")
+    remove_other_versions(cur)
+
+
+def cmd_refresh():
+    """At shutdown: settings and programs may have changed since the new version was
+    prepared. Bring it up to date, so that nothing is lost."""
+    sid, cur = pending(), current_id()
+    if not sid or sid == cur or is_live():
+        return
+    with Lock():
+        cpkg.System("/").lock()
+        remember(notes=prepare(sid, cur, release_of("/")))
+        set_trial(sid)
+
+
+def cmd_cancel():
+    with Lock():
+        sid = pending()
+        if not sid or sid == current_id():
+            raise Error("no new version is waiting to be started")
+        forget_pending()
+        out.say("The next start is the version that is running now.")
+        out.event("done", changed=[sid])
+
+
+def previous(cur):
+    """The version that a rollback returns to."""
+    i = slot_info(cur) if cur != BASE else None
+    if not i:
+        return None
+    old = i.get("from")
+    if old == BASE:
+        return BASE if slot_info(BASE) and not os.path.exists(f"{STATE}/base-removed") else None
+    return old if old in slots() else None
+
+
+def cmd_rollback():
+    with Lock():
+        cur = current_id()
+        old = previous(cur)
+        if not old:
+            raise Error("there is no earlier version on this computer to go back to")
+        name = slot_info(old)["name"]
+        out.say(f"Going back to ConnectOS {name}. Settings in /etc and programs return to what they were before "
+                "the update; your own files stay as they are.")
+        cpkg.confirm()
+        forget_pending()
+        write_menu([old, cur])
+        grubenv(connectos_default=base_entry() if old == BASE else f"connectos-{old}")
+        remember(declined=slot_info(cur)["build"], notes=None)
+    out.say("Restart the computer to finish.")
+    out.event("done", changed=[old], restart=True)
+
+
+def base_entry():
+    """GRUB's name for the first version. Without one, its first entry is taken."""
+    with open("/boot/grub/grub.cfg", errors="replace") as f:
+        m = re.search(r"\$menuentry_id_option '(gnulinux-simple-[A-Za-z0-9-]+)'", f.read())
+    return m[1] if m else None
+
+
+def public(sid):
+    return {k: v for k, v in slot_info(sid).items() if k in ("id", "name", "build", "edition")}
+
+
+def status():
+    """Everything a window needs, readable by every user."""
+    have = release_of("/")
+    s = {"live": is_live(), "current": have, "id": current_id(), "available": None, "pending": None, "previous": None}
+    h = history()
+    s.update({k: h.get(k) for k in ("checked", "failed", "notes")})
+    if s["live"]:
+        return s
+    try:
+        m = stored_manifest()
+        rel = choose(m, have) if m else None
+        if rel:
+            s["available"] = {k: rel.get(k) for k in ("id", "name", "build", "size", "notes", "date")}
+            s["declined"] = h.get("declined") == rel["build"]
+    except Error as e:
+        s["problem"] = str(e)
+    p = pending()
+    if p and p != s["id"]:
+        s["pending"] = public(p)
+    s["trial"] = p == s["id"]
+    old = previous(s["id"])
+    if old:
+        s["previous"] = public(old)
+        s["going_back"] = not s["trial"] and grubenv_get("connectos_default") not in (None, f"connectos-{s['id']}")
+    return s
+
+
+def cmd_status():
+    s = status()
+    out.event("status", **s)
+    if out.json:
+        return
+    print(f"ConnectOS {s['current']['name']} ({s['current']['edition'].upper()}, build {s['current']['build']})")
+    if s["live"]:
+        print("This is the live session. It cannot be updated.")
+    if s.get("trial"):
+        print("This version is on trial until the login screen has been up for a moment.")
+    if s["pending"]:
+        print(f"Ready: ConnectOS {s['pending']['name']} starts at the next restart.")
+    elif s["available"]:
+        print(f"Available: ConnectOS {s['available']['name']} ({human(s['available']['size'])})")
+    elif not s["live"]:
+        print("No newer version is known." + (" Never checked; run: sudo connectos-update check" if not s["checked"] else ""))
+    if s["previous"]:
+        print(f"Previous version on this computer: ConnectOS {s['previous']['name']}")
+    if s["failed"]:
+        print(f"ConnectOS {s['failed']['name']} did not start properly, so this version was started again.")
+    if s.get("problem"):
+        print("Problem: " + s["problem"])
+
+
+def cmd_boot_menu():
+    """For /etc/grub.d/11_connectos."""
+    if os.path.isdir(SYSTEMS) and slots():
+        cur = current_id()
+        write_menu([cur])
+    elif not os.path.exists(MENU):
+        write(MENU, menu_text([], {}, ""))
+
+
+def seat_sessions(text):
+    """The sessions at this computer's own screen, from loginctl's JSON."""
+    try:
+        return [str(s["session"]) for s in json.loads(text or "[]") if s.get("seat")]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        print(f"loginctl gave an answer that this program does not understand: {text[:200]!r}", file=sys.stderr)
+        return []
+
+
+def login_screen_ready():
+    """Is the login screen (or somebody's desktop) really there?"""
+    def show(unit, *props):
+        r = subprocess.run(["/usr/bin/systemctl", "show", unit, *(f"--property={p}" for p in props)], env=ENV,
+                           stdout=subprocess.PIPE, text=True)
+        return dict(ln.split("=", 1) for ln in r.stdout.splitlines() if "=" in ln)
+    default = subprocess.run(["/usr/bin/systemctl", "get-default"], env=ENV, stdout=subprocess.PIPE, text=True).stdout.strip()
+    if default != "graphical.target":
+        return show("multi-user.target", "ActiveState").get("ActiveState") == "active"
+    dm = show("display-manager.service", "ActiveState", "SubState")
+    if dm.get("SubState") != "running" or show("graphical.target", "ActiveState").get("ActiveState") != "active":
+        return False
+    # A display manager can run and still show nothing: its session has to have a screen.
+    r = subprocess.run(["/usr/bin/loginctl", "list-sessions", "--json=short"], env=ENV, stdout=subprocess.PIPE, text=True)
+    ids = seat_sessions(r.stdout)
+    for i in ids:
+        r = subprocess.run(["/usr/bin/loginctl", "show-session", i, "--property=Type", "--property=State", "--property=Class"],
+                           env=ENV, stdout=subprocess.PIPE, text=True).stdout
+        if re.search(r"^Type=(wayland|x11)$", r, re.M) and re.search(r"^State=(active|online)$", r, re.M):
+            return True
+    return False
+
+
+def cmd_confirm():
+    """At every start: judge a version on trial, or notice that one failed."""
+    if is_live() or not os.path.isdir(SYSTEMS):
+        return
+    os.makedirs(STATE, mode=0o755, exist_ok=True)
+    os.makedirs(RUN, mode=0o700, exist_ok=True)
+    cur, sid = current_id(), pending()
+    if not sid:
+        return
+    if sid != cur:
+        if grubenv_get("next_entry"):
+            print("The new version has not been tried yet.")
+            return
+        i = slot_info(sid)
+        print(f"ConnectOS {i['name']} was tried and did not reach the login screen; this is the version before it.")
+        os.unlink(PENDING)
+        remember(failed={"name": i["name"], "build": i["build"], "time": int(time.time())})
+        return
+    print("First start of this version. Waiting for the login screen.")
+    end, good = time.monotonic() + TRIAL_SECONDS, 0
+    while time.monotonic() < end:
+        good = good + 1 if login_screen_ready() else 0
+        if good >= 5:                   # and it stays: checked for 15 seconds
+            break
+        time.sleep(3)
+    else:
+        print("No login screen. Starting the previous version again.")
+        subprocess.run(["/usr/bin/systemctl", "reboot"], env=ENV)
+        return
+    write_menu([cur])
+    grubenv(connectos_default=f"connectos-{cur}")
+    os.unlink(PENDING)
+    remember(updated={"name": release_of("/")["name"], "time": int(time.time())}, failed=None)
+    print("This version works. It is the default now.")
+
+
+def cmd_notify():
+    """Once a day in the session of a user: say what is new, once per version."""
+    s = status()
+    if s["live"]:
+        return
+    seen = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "connectos-updater")
+    if s["failed"]:
+        key, title = f"failed {s['failed']['build']} {s['failed']['time']}", "The update did not work"
+        text = f"ConnectOS {s['failed']['name']} did not start properly. Your previous version is running."
+    elif s["available"] and not s["pending"] and not s.get("declined"):
+        key, title = f"available {s['available']['build']}", "A new version of ConnectOS is available"
+        text = f"ConnectOS {s['available']['name']}, {human(s['available']['size'])}"
+    else:
+        return
+    with contextlib.suppress(FileNotFoundError):
+        with open(seen) as f:
+            if f.read().strip() == key:
+                return
+    os.makedirs(os.path.dirname(seen), exist_ok=True)
+    with open(seen, "w") as f:
+        f.write(key + "\n")
+    r = subprocess.run(["/usr/bin/notify-send", "--app-name=Updates", "--icon=org.connectos.Updater", "--action=show=Show",
+                        title, text], stdout=subprocess.PIPE, text=True, timeout=3600)
+    if r.stdout.strip() == "show":
+        subprocess.Popen(["/usr/bin/systemd-run", "--user", "--quiet", "/usr/bin/connectos-updater"])
+
+
+COMMANDS = {"status": cmd_status, "check": cmd_check, "install": cmd_install, "rollback": cmd_rollback, "cancel": cmd_cancel,
+            "confirm": cmd_confirm, "refresh": cmd_refresh, "notify": cmd_notify, "boot-menu": cmd_boot_menu}
+
+
+def main(argv):
+    args = []
+    for a in argv:
+        if a in ("-y", "--yes"):
+            cpkg.opts.yes = True
+        elif a == "--json":
+            out.json = True
+        else:
+            args.append(a)
+    if len(args) != 1 or args[0] not in COMMANDS:
+        print(__doc__.strip())
+        return 0 if args and args[0] in ("-h", "--help", "help") else 2
+    os.umask(0o022)
+    COMMANDS[args[0]]()
+    return 0
+
+
+if __name__ == "__main__":
+    def _stop(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, _stop)
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Error as e:
+        out.event("error", text=str(e))
+        print(f"connectos-update: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        out.event("error", text="stopped")
+        print("\nconnectos-update: stopped", file=sys.stderr)
+        sys.exit(130)
+    except subprocess.TimeoutExpired:
+        sys.exit(0)
+    except PermissionError as e:
+        out.event("error", text=f"{e.strerror}: {e.filename}")
+        print(f"connectos-update: {e.strerror}: {e.filename} (use sudo?)", file=sys.stderr)
+        sys.exit(1)

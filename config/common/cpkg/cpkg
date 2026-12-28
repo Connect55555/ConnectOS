@@ -708,7 +708,11 @@ def rollback(sysm):
             b = os.path.join(sysm.txn, op["backup"])
             if os.path.lexists(b):
                 os.makedirs(os.path.dirname(full), exist_ok=True)
-                os.replace(b, full)
+                try:
+                    os.replace(b, full)
+                except OSError:             # /usr and /var are different mounts
+                    backup(b, full + TMP_SUFFIX)
+                    os.replace(full + TMP_SUFFIX, full)
     os.sync()
     os.unlink(os.path.join(sysm.txn, "plan.json"))
     os.sync()

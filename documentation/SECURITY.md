@@ -17,13 +17,25 @@
 
 Results: `TEST_RESULTS.md`.
 
+System updates ([OTA_UPDATES.md](OTA_UPDATES.md)) use the same signatures, keys and
+rules, and some of their own:
+
+| Attack or accident | Protection | Tested |
+|---|---|---|
+| Update information is changed, unsigned, expired, replayed, or for another channel | As for package lists; checked again at every use | yes |
+| A signed package list is passed off as update information | The type is part of what is signed | yes |
+| An update brings back an older version with known holes | Build numbers may only grow | yes |
+| The image is changed or damaged | SHA-256 from the signed information, before it is mounted | yes |
+| Power cut or a new version that does not start | The running version is never touched; a new one gets one try | see TEST_RESULTS.md |
+| A program of the user tries to use the helper that runs as root | Four fixed words, polkit asks for a password | by design |
+
 What it cannot protect against: a stolen private key, a malicious program that
 was signed by mistake, and package files that you install directly
 (`cpkg install ./file.cpkg.tar.zst` warns about this).
 
 ## Keys
 
-* One Ed25519 key pair signs the package lists. The **public** key is in
+* One Ed25519 key pair signs the package lists and the update information. The **public** key is in
   `config/common/cpkg/keys/connectos.pem` and in every ConnectOS image.
 * The **private** key is on the maintainer's computer only, readable by root
   only, outside every Git repository. `.gitignore` blocks key files as a second
