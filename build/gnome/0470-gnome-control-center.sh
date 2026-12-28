@@ -4,8 +4,12 @@
 # TARBALL=gnome-control-center-50.4.tar.xz
 # SOURCE=https://download.gnome.org/sources/gnome-control-center/50/gnome-control-center-50.4.tar.xz
 # MD5=47918b0fd914e9d90b34f1e3ab783962 gnome-control-center-50.4.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/gnome-control-center.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
+
+# As in the book, plus a fix for a crash when a sound card has no profile yet.
+patch -Np1 -d subprojects/gvc -i /connectos-build/config/gnome/patches/gvc-card-without-profile.patch
 
 mkdir build
 cd    build

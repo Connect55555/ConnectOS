@@ -4,8 +4,12 @@
 # TARBALL=gnome-settings-daemon-50.1.tar.xz
 # SOURCE=https://download.gnome.org/sources/gnome-settings-daemon/50/gnome-settings-daemon-50.1.tar.xz
 # MD5=76c9f7b0a9ef25a3ade1afc77b32e04b gnome-settings-daemon-50.1.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/gnome-settings-daemon.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
+
+# As in the book, plus a fix for a crash when a sound card has no profile yet.
+patch -Np1 -d subprojects/gvc -i /connectos-build/config/gnome/patches/gvc-card-without-profile.patch
 
 mkdir build
 cd    build

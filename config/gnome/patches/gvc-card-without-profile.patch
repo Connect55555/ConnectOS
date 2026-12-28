@@ -1,0 +1,18 @@
+ConnectOS: do not crash when a sound card has no active profile yet.
+For the copy of libgnome-volume-control (subprojects/gvc) in gnome-shell,
+gnome-control-center and gnome-settings-daemon.
+
+--- a/gvc-mixer-control.c
++++ b/gvc-mixer-control.c
+@@ -2576,6 +2576,11 @@
+         const char *key;
+         void *state;
+ 
++        /* PipeWire can announce a card before its profile is chosen. It reports the
++         * card again afterwards, so wait for that. */
++        if (info->active_profile == NULL)
++                return;
++
+         g_debug ("Updating card %s (index: %u driver: %s):",
+                  info->name, info->index, info->driver);
+ 
