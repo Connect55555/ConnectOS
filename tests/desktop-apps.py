@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Start applications on a booted ConnectOS live desktop and take pictures.
 
-    tests/desktop-apps.py ISO OUTDIR [APP | dock:NAME ...]
+    tests/desktop-apps.py ISO OUTDIR [APP | dock:NAME | file:mp4 | file:webm ...]
 
 APP is a desktop file name without .desktop; dock:NAME clicks that dock icon with
-the mouse.
+the mouse; file:mp4 opens a video of that type, and its picture must also move.
 
 An application passes if, after it was started from its menu entry, a window
 really appears on the screen and nothing crashed. A window counts when at least
@@ -31,13 +31,13 @@ DEFAULT = ["org.gnome.Nautilus", "org.gnome.Epiphany", "org.gnome.Terminal", "or
            "connectos-browser", "vlc", "org.gnome.TextEditor", "org.gnome.SystemMonitor", "org.gnome.Calculator",
            "org.gnome.clocks", "org.gnome.Weather", "org.gnome.Maps", "org.gnome.Showtime",
            "org.gnome.baobab", "org.gnome.DiskUtility", "org.gnome.Logs", "org.gnome.seahorse.Application",
-           "org.gnome.SimpleScan", "gucharmap",
+           "org.gnome.SimpleScan", "gucharmap", "file:mp4", "file:webm",
            # last of the programs: its permission question stays open and covers the others
            "org.gnome.Snapshot",
            "dock:Files", "dock:Web", "dock:Terminal", "dock:Settings", "dock:Apps"]
 DEFAULT_KDE = ["org.kde.dolphin", "org.kde.konsole", "systemsettings", "org.kde.kate", "org.kde.gwenview",
                "org.kde.okular", "org.kde.ark", "org.kde.spectacle", "org.kde.plasma-systemmonitor",
-               "org.kde.kinfocenter", "connectos-browser", "vlc", "org.connectos.Software"]
+               "org.kde.kinfocenter", "connectos-browser", "vlc", "file:mp4", "file:webm", "org.connectos.Software"]
 # Where the icons of the untouched dock are on a 1280x800 screen.
 DOCK = {"Installer": 504, "Files": 553, "Web": 600, "Software": 649, "Terminal": 696, "Settings": 744, "Apps": 787}
 DOCK_Y = 756
@@ -105,6 +105,13 @@ def start(app):
             f"else (systemd-run --user --scope -q gio launch $f >/tmp/a.log 2>&1 &); fi; true")
 
 
+def start_file(kind):
+    """Make a video whose colours keep changing, and open it with its default program."""
+    codec = {"mp4": "-c:v libx264 -c:a aac", "webm": "-c:v libvpx-vp9 -deadline realtime -cpu-used 8 -c:a libopus"}[kind]
+    return (f"[ -s /tmp/test.{kind} ] || ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=440 "
+            f"-t 40 -vf 'hue=H=t' {codec} /tmp/test.{kind}; (systemd-run --user --scope -q xdg-open /tmp/test.{kind} >/tmp/a.log 2>&1 &); true")
+
+
 def main():
     iso, out = sys.argv[1], pathlib.Path(sys.argv[2])
     apps = sys.argv[3:]
@@ -141,6 +148,8 @@ def main():
             t0, seen = time.time(), None
             if app.startswith("dock:"):
                 qmp.click(DOCK[app[5:]], DOCK_Y)
+            elif app.startswith("file:"):
+                ser.run(start_file(app[5:]), timeout=60)
             else:
                 ser.run(start(app))
             while time.time() - t0 < 30:
@@ -154,6 +163,10 @@ def main():
             errs = ser.run("journalctl -b --no-pager -q --since @$(cat /tmp/t0) | "
                            "grep -E 'dumped core|segfault at|JS ERROR|plasmashell.*Error loading QML|cannot open shared|Traceback|ImportError' | cut -c1-200 | head -n 5")
             ok = seen is not None and changed(base, pic) > 0.04 and not errs
+            if ok and app.startswith("file:"):      # does the picture move?
+                qmp.shot(out / "now.png")
+                if changed(pic, out / "now.png") < 0.04:
+                    ok, errs = False, "the picture stands still"
             bad += not ok
             print(f"[{'PASS' if ok else 'FAIL'}] {app}: " + (f"window after {seen:.0f} s" if seen else "no window in 30 s"), flush=True)
             if errs or not ok:

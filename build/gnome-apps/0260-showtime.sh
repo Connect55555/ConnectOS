@@ -4,8 +4,12 @@
 # TARBALL=showtime-49.1.tar.xz
 # SOURCE=https://download.gnome.org/sources/showtime/49/showtime-49.1.tar.xz
 # MD5=8646fd90b0bbfb9bda6fcb83a637c437 showtime-49.1.tar.xz
+# DEVIATION: command body replaced by build/common/blfs/overrides/showtime.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
+
+# As in the book, plus a fix for a player that often hung before it showed a video.
+patch -Np1 -i /connectos-build/config/gnome/patches/showtime-volume-deadlock.patch
 
 mkdir build
 cd    build
