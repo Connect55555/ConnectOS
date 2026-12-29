@@ -50,6 +50,23 @@ run_layer() {   # run_layer STEP RECIPE-DIR(relative to build/)
   mark "$step"
 }
 
+# The kernel belongs to the common OS. When that got a new one, the edition takes it.
+if ! cmp -s "$LFS/boot/System.map-$(cat "$LFS/boot/connectos-kernel-release")" "$EROOT/boot/System.map-$(cat "$EROOT/boot/connectos-kernel-release")"; then
+  info "[$ED] taking the new kernel of the common OS"
+  rm -f "$EST/complete" "$EST/extras/0040-linux-firmware.done" "$EST/extras.done"   # firmware goes by the drivers
+  rm -rf "$EROOT"/usr/lib/modules "$EROOT"/boot/{vmlinuz,initramfs,System.map,config}-*
+  cp -a "$LFS/usr/lib/modules" "$EROOT/usr/lib/modules"
+  cp -a "$LFS"/boot/{vmlinuz,config}-* "$LFS/boot/connectos-kernel-release" "$EROOT/boot/"
+  install -m 755 "$PROJECT/config/common/initramfs/init" "$PROJECT/config/common/initramfs/connectos-cpio" "$EROOT/usr/lib/connectos/initramfs/"
+  install -m 755 "$PROJECT/config/common/initramfs/connectos-mkinitramfs" "$EROOT/usr/sbin/connectos-mkinitramfs"
+  KVER="$(cat "$EROOT/boot/connectos-kernel-release")"
+  mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT
+  chroot "$EROOT" /usr/sbin/connectos-mkinitramfs --kver "$KVER" -o "/boot/initramfs-$KVER.img"
+  umount_vkfs "$EROOT"; trap - EXIT
+  ln -sfn "initramfs-$KVER.img" "$EROOT/boot/initramfs-connectos.img"
+  cp -a "$LFS/boot/System.map-$KVER" "$EROOT/boot/"      # last: it marks the kernel as taken
+fi
+
 run_layer foundation common/blfs/foundation
 run_layer extras     common/extras
 run_layer desktop    "$ED"
@@ -70,6 +87,7 @@ if ! done_step config; then
   install -Dm644 "$PROJECT/config/common/pam/polkit-1" "$EROOT/etc/pam.d/polkit-1"
   install -Dm644 "$PROJECT/config/common/skel/.bashrc" "$EROOT/etc/skel/.bashrc"
   install -Dm644 "$PROJECT/config/common/skel/.config/vlc/vlcrc" "$EROOT/etc/skel/.config/vlc/vlcrc"
+  install -Dm644 "$PROJECT/config/common/modprobe/connectos-sound.conf" "$EROOT/usr/lib/modprobe.d/connectos-sound.conf"
   chmod 0440 "$EROOT"/etc/sudoers.d/*       # the book leaves them readable by everyone
   chroot "$EROOT" /usr/sbin/visudo -cq || die "sudo rejects its settings"
   mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT

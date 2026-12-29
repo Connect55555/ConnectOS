@@ -213,14 +213,16 @@ class Test:
             return {"unreadable": out}
 
     def first_start(self):
-        """Beta 4, the test repository and some traces of a user."""
+        """The installed version, the test repository and some traces of a user."""
         self.boot()
         self.ready("the installed system")
         if self.a.scenario == "online":
             self.root("printf \"#!/bin/sh\\n\" > /usr/local/bin/test-forward; chmod 755 /usr/local/bin/test-forward")
         else:
             self.own_repository()
-        self.expect("the updater installs from the package repository", "cpkg update; cpkg -y install connectos-updater tree; echo rc=$?", r"rc=0$", 90)
+        # Beta 4 gets the updater as a package, later versions have it.
+        self.expect("the updater is there or installs from the package repository",
+                    "cpkg update; p=connectos-updater; [ ! -x /usr/bin/connectos-update ] || p=; cpkg -y install $p tree; echo rc=$?", r"rc=0$", 90)
         self.root("echo mine > /etc/my-setting; echo '# mine' >> /etc/vimrc; rm /etc/lsb-release; mkdir -p /opt/mine; echo x > /opt/mine/f; "
                   "sed -i 's/^#is_IS.UTF-8/is_IS.UTF-8/' /etc/locale.gen; locale-gen; useradd -m second; echo second:other-word | chpasswd")
         self.run("echo hello > ~/my-file; sync")

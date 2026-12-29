@@ -62,6 +62,18 @@ UEFI_CHECKS = [
 BIOS_CHECKS = [
     ("booted via legacy BIOS", "test -d /sys/firmware/efi && echo uefi || echo bios", r"^bios$"),
 ]
+# QEMU's own devices need no firmware, so only real computers would show that it is missing.
+FIRMWARE_CHECKS = [
+    ("firmware for common graphics, Wi-Fi, Bluetooth and network cards is there",
+     "m=$(cd /usr/lib/firmware; for f in nvidia/tu106/gsp/gsp-570.144.bin amdgpu/navi10_pfp.bin radeon/verde_pfp.bin "
+     "i915/kbl_dmc_ver1_04.bin iwlwifi-cc-a0-*.ucode iwlwifi-so-a0-gf-a0.pnvm ath10k/QCA6174/hw3.0/board-2.bin "
+     "rtw88/rtw8822c_fw.bin mediatek/WIFI_RAM_CODE_MT7961_1.bin rtl_nic/rtl8168h-2.fw intel/ibt-20-1-3.sfi "
+     "rtl_bt/rtl8761bu_fw.bin; do [ -s $f ] || echo $f; done); echo missing: ${m:-none}", r"^missing: none$"),
+    ("firmware: no broken links", "find /usr/lib/firmware -xtype l | wc -l", r"^0$"),
+    ("Wi-Fi: the kernel loads the signed radio rules",
+     "sudo modprobe cfg80211; sleep 2; if [ ! -d /sys/module/cfg80211 ]; then echo no cfg80211; "
+     "elif journalctl -k -b --no-pager | grep -i 'regulatory.db'; then echo problem; else echo loaded; fi", r"^loaded$"),
+]
 DESKTOP_CHECKS = {
     "kde": [
         ("display manager active", "systemctl is-active sddm", r"^active$"),
@@ -229,7 +241,7 @@ def main():
                 return 0
             checks = list(BASE_CHECKS) + (UEFI_CHECKS if a.firmware == "uefi" else BIOS_CHECKS)
             if a.edition in DESKTOP_CHECKS:
-                checks += DESKTOP_CHECKS[a.edition]
+                checks += FIRMWARE_CHECKS + DESKTOP_CHECKS[a.edition]
             for name, c, rx in checks:
                 out = ser.run(c)
                 ok = out is not None and re.search(rx, out.splitlines()[-1] if out else "", re.M) is not None

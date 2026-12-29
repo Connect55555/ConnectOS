@@ -125,7 +125,7 @@ fi
 
 info "[$NAME] squashfs (zstd)"
 umount "$STAGE"
-LEVEL="$([ -n "$TEST" ] && echo 1 || echo "${CONNECTOS_ISO_LEVEL:-19}")"
+LEVEL="$([ -n "$TEST" ] && echo 1 || echo "${CONNECTOS_ISO_LEVEL:-22}")"
 if [ -z "$LIVE_ONLY" ]; then
   mksquashfs "$BASE" "$TREE/LiveOS/rootfs.sfs" -comp zstd -Xcompression-level "$LEVEL" -b 1M \
     -noappend -no-progress -wildcards -e "${SKIP[@]}" >/dev/null
