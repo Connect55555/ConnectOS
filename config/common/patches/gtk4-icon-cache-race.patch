@@ -1,0 +1,62 @@
+ConnectOS: programs crashed now and then while they drew their icons.
+The icon cache keeps plain pointers. When a helper thread that loads an icon drops
+the last reference to it, the main thread can still find that icon in the cache
+before its finalizer has taken it out. g_object_ref then returns NULL and
+icon_cache_lookup reads from it. Seen once with GNOME Settings (segfault at 50 in
+real_choose_icon). Take the reference through a GWeakRef, which knows dying objects.
+
+--- a/gtk/gtkiconpaintableprivate.h
++++ b/gtk/gtkiconpaintableprivate.h
+@@ -19,6 +19,7 @@
+    */
+   IconKey key;
+   GtkIconTheme *in_cache; /* Protected by icon_cache lock */
++  GWeakRef self_ref;      /* How the icon cache takes a reference */
+ 
+   char *icon_name;
+   char *filename;
+--- a/gtk/gtkiconpaintable.c
++++ b/gtk/gtkiconpaintable.c
+@@ -506,6 +506,7 @@
+ gtk_icon_paintable_init (GtkIconPaintable *icon)
+ {
+   g_mutex_init (&icon->texture_lock);
++  g_weak_ref_init (&icon->self_ref, icon);
+ 
+   icon->allow_node = 1;
+   icon->allow_recolor = 1;
+@@ -531,6 +532,7 @@
+   g_clear_pointer (&icon->node, gsk_render_node_unref);
+ 
+   g_mutex_clear (&icon->texture_lock);
++  g_weak_ref_clear (&icon->self_ref);
+ 
+   G_OBJECT_CLASS (gtk_icon_paintable_parent_class)->finalize (object);
+ }
+--- a/gtk/gtkicontheme.c
++++ b/gtk/gtkicontheme.c
+@@ -644,14 +644,22 @@
+   icon = g_hash_table_lookup (theme->icon_cache, key);
+   if (icon != NULL)
+     {
++      /* Another thread may have dropped the last reference already and be
++       * waiting for our lock to take the icon out of the cache. Such an icon
++       * cannot be used any more: forget it, the caller makes a new one. */
++      icon = g_weak_ref_get (&icon->self_ref);
++      if (icon == NULL)
++        g_hash_table_remove (theme->icon_cache, key);
++    }
++
++  if (icon != NULL)
++    {
+       DEBUG_CACHE (("cache hit %p (%s %d 0x%x) (cache size %d)\n",
+                     icon,
+                     g_strjoinv (",", icon->key.icon_names),
+                     icon->key.size, icon->key.flags,
+                     g_hash_table_size (theme->icon_cache)));
+ 
+-      icon = g_object_ref (icon);
+-
+       /* Move item to front in LRU cache */
+       if (_icon_cache_should_lru_cache (icon))
+         old_icon = _icon_cache_add_to_lru_cache (theme, icon);

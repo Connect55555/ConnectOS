@@ -6,8 +6,12 @@
 # MD5=2420b9b289937c1c9f97332470db1889 gtk-4.22.4.tar.xz
 # DEVIATION: left out block 'sed "s@'doc'@& / 'gtk-4.22.4'@" -i ../docs/reference/meson.b': optional documentation build (needs doc tools ConnectOS does not ship)
 # DEVIATION: left out block 'mkdir -pv ~/.config/gtk-4.0': example GTK settings for the user who builds the package
+# DEVIATION: command body replaced by build/common/blfs/overrides/gtk4.sh
 
 source /connectos-build/config/common/blfs/blfs-env.sh
+
+# As in the book, plus a fix for programs that crashed now and then while they drew icons.
+patch -Np1 -i /connectos-build/config/common/patches/gtk4-icon-cache-race.patch
 
 mkdir build
 cd    build
