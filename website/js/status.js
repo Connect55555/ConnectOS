@@ -44,7 +44,7 @@ window.CONNECTOS_STATUS = {
     { name: "System updates", state: "done",
       detail: "Updates of ConnectOS itself, signed and over the internet. The new version is installed beside the old one, and if it doesn't reach the login screen, the old one comes back. Updating from Beta 4 to 5 and from 5 to 6 was tested in QEMU. Power cuts and damaged files were tested there for Beta 5. Not tried on real computers." },
     { name: "Public release", state: "planned",
-      detail: "Aurora Beta 6 is on GitHub Releases, with KDE Plasma or GNOME. A stable release needs tests on real computers." }
+      detail: "Aurora Beta 6 is on GitHub Releases, with KDE Plasma or GNOME. The first try on a real computer found that it doesn't start from a USB drive. A stable release needs tests on real computers." }
   ],
 
   /* Set "available: true" and fill in url/size/sha256 only when the ISO

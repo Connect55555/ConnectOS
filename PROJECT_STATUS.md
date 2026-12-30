@@ -47,7 +47,8 @@ and logo without its permission, so the browser has its own.
 
 ## Known limits
 
-* Only tested in QEMU/KVM. Real hardware is untested.
+* **Beta 1 to 6 do not start from a USB stick**: the screen stays black. Found on 2026-12-30 with the
+  first try on a real computer; the fix comes with Beta 7. Everything else was only tested in QEMU/KVM.
 * Images are not signed, so Secure Boot has to be off.
 * These kernel options were asked for but not applied: Hyper-V and VirtualBox
   guest drivers, nftables NAT.
