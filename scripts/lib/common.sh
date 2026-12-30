@@ -43,6 +43,9 @@ mount_vkfs() {
 umount_vkfs() {
   local r="${1:-$LFS}" m
   for m in dev/shm dev/pts run sys proc dev; do
-    mountpoint -q "$r/$m" && umount "$r/$m" || true
+    for _ in 1 2 3 4 5; do          # something may still be using it for a moment
+      mountpoint -q "$r/$m" || break
+      umount "$r/$m" 2>/dev/null || sleep 1
+    done
   done
 }

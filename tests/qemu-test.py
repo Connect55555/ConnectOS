@@ -3,6 +3,10 @@
 
     tests/qemu-test.py ISO --firmware bios|uefi [--report FILE] [--timeout S]
                            [--screenshot FILE] [--edition base|kde|gnome]
+                           [--usb] [--safe] [--gpu DEVICE]
+
+--usb starts the ISO as a USB stick, as real computers do; without it, it is a DVD.
+--safe chooses "safe graphics" in the boot menu.
 
 The live image autologins user 'live' on ttyS0. The harness waits for the
 shell, runs each check command, and records PASS/FAIL with the output.
@@ -61,6 +65,11 @@ UEFI_CHECKS = [
 ]
 BIOS_CHECKS = [
     ("booted via legacy BIOS", "test -d /sys/firmware/efi && echo uefi || echo bios", r"^bios$"),
+]
+SAFE_CHECKS = [
+    ("safe graphics: chosen, and no driver of a graphics card in use",
+     "grep -c nomodeset /proc/cmdline; for c in /sys/class/drm/card[0-9]; do basename $(readlink -f $c/device/driver); done | sort -u",
+     r"^(simple-framebuffer|simpledrm)$"),
 ]
 # QEMU's own devices need no firmware, so only real computers would show that it is missing.
 FIRMWARE_CHECKS = [
@@ -192,6 +201,9 @@ def main():
     ap.add_argument("--report", default=None)
     ap.add_argument("--screenshot", default=None)
     ap.add_argument("--memory", default="4096")
+    ap.add_argument("--usb", action="store_true", help="the ISO is a USB stick, not a DVD")
+    ap.add_argument("--safe", action="store_true", help="choose 'safe graphics' in the boot menu")
+    ap.add_argument("--gpu", default=None, help="QEMU's graphics card (virtio-vga, with --safe VGA)")
     ap.add_argument("--exec", action="append", default=[], metavar="CMD",
                     help="diagnostic: run CMD in the booted system and print its output "
                          "(repeatable); skips the normal checks")
@@ -202,13 +214,18 @@ def main():
     tmp = tempfile.mkdtemp(prefix="connectos-qemu-")
     sock, qmp = os.path.join(tmp, "serial.sock"), os.path.join(tmp, "qmp.sock")
     serial_log = open(os.path.join(tmp, "serial.log"), "w")
+    gpu = a.gpu or ("VGA" if a.safe else "virtio-vga")
     cmd = ["qemu-system-x86_64", "-m", a.memory, "-smp", "4", "-machine", "q35",
-           "-cdrom", a.iso, "-boot", "d",
            "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
-           "-device", "virtio-vga", "-display", "none",
+           "-vga", "none", "-device", gpu, "-display", "egl-headless" if gpu.startswith("virtio-vga-gl") else "none",
            "-audiodev", "none,id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0",
            "-serial", f"unix:{sock},server=on,wait=off",
            "-qmp", f"unix:{qmp},server=on,wait=off"]
+    if a.usb:
+        cmd += ["-device", "qemu-xhci", "-drive", f"if=none,id=stick,format=raw,readonly=on,file={a.iso}",
+                "-device", "usb-storage,drive=stick,bootindex=0"]
+    else:
+        cmd += ["-cdrom", a.iso, "-boot", "d"]
     kvm = os.access("/dev/kvm", os.R_OK | os.W_OK)
     if kvm:
         cmd[1:1] = ["-enable-kvm", "-cpu", "host"]
@@ -226,6 +243,12 @@ def main():
     q = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     try:
         ser = Serial(sock, serial_log)
+        if a.safe:
+            ser.wait_for("Start ConnectOS", 60)
+            time.sleep(1.5)
+            ser.send("\x0e")      # Ctrl+N: one entry down
+            time.sleep(0.5)
+            ser.send("\r")
         # the coloured prompt puts escape codes around user@host, so match loosely
         booted = ser.wait_for(r"live@connectos-live\S*?:.*?[$#] ?", a.timeout) or \
             ser.wait_for(r"\$ $", 5)
@@ -239,7 +262,7 @@ def main():
                 for c in a.exec:
                     print(f"$ {c}\n{ser.run(c, timeout=60)}\n", flush=True)
                 return 0
-            checks = list(BASE_CHECKS) + (UEFI_CHECKS if a.firmware == "uefi" else BIOS_CHECKS)
+            checks = list(BASE_CHECKS) + (SAFE_CHECKS if a.safe else []) + (UEFI_CHECKS if a.firmware == "uefi" else BIOS_CHECKS)
             if a.edition in DESKTOP_CHECKS:
                 checks += FIRMWARE_CHECKS + DESKTOP_CHECKS[a.edition]
             for name, c, rx in checks:
@@ -269,7 +292,8 @@ def main():
         serial_log.close()
 
     passed = sum(r["ok"] for r in results)
-    lines = [f"ConnectOS QEMU test: {os.path.basename(a.iso)} firmware={a.firmware} edition={a.edition}",
+    lines = [f"ConnectOS QEMU test: {os.path.basename(a.iso)} firmware={a.firmware} edition={a.edition}"
+             + (" from a USB stick" if a.usb else "") + (" safe graphics" if a.safe else "") + (f" gpu={gpu}" if gpu != "virtio-vga" else ""),
              f"date: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}  kvm: {kvm}",
              f"result: {passed}/{len(results)} checks passed", ""]
     for r in results:

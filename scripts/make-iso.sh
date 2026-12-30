@@ -166,7 +166,9 @@ if loadfont /boot/grub/themes/connectos/inter-regular-16.pf2 ; then
   loadfont /boot/grub/themes/connectos/inter-semibold-18.pf2
   loadfont /boot/grub/themes/connectos/inter-semibold-24.pf2
   loadfont /boot/grub/themes/connectos/jetbrains-mono-16.pf2
-  set gfxmode=1280x800,1024x768,auto
+  set gfxmode=1280x800x32,1024x768x32,auto
+  # The kernel keeps this picture: with BIOS, "safe graphics" has no other.
+  set gfxpayload=keep
   terminal_output gfxterm
   set theme=/boot/grub/themes/connectos/theme.txt
 fi
@@ -185,6 +187,10 @@ menuentry "Start ConnectOS (safe graphics)" --class connectos {
 }
 menuentry "Start ConnectOS (copy to RAM)" --class connectos {
   linux /boot/vmlinuz $KARGS connectos.toram console=tty0 console=ttyS0,115200
+  initrd /boot/initrd.img
+}
+menuentry "Start ConnectOS (show details)" --class connectos {
+  linux /boot/vmlinuz ${KARGS% quiet splash} console=ttyS0,115200 console=tty0
   initrd /boot/initrd.img
 }
 if [ "\$grub_platform" = "efi" ]; then

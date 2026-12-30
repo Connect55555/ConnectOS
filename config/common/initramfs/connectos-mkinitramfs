@@ -51,6 +51,21 @@ for b in $BINS; do
   copy_with_libs "$p"
 done
 copy_with_libs /usr/lib/systemd/systemd-udevd
+# systemd opens some libraries only when it needs them, so ldd does not list them.
+# The program names them in its .note.dlopen section. Without libkmod udev loads no
+# driver at all, and a USB stick is never found.
+for lib in $(python3 -I - "$ROOT/usr/lib/systemd/systemd-udevd" <<'EOF'
+import re, sys
+data = open(sys.argv[1], "rb").read()
+for names in sorted(set(re.findall(rb'"soname":\[([^\]]*)\]', data))):
+    print(names.replace(b'"', b"").split(b",")[0].decode())
+EOF
+); do
+  [ -e "$ROOT/usr/lib/$lib" ] && copy_with_libs "/usr/lib/$lib"
+done
+for lib in libkmod.so.2 libblkid.so.1; do
+  [ -e "$W/usr/lib/$lib" ] || { echo "connectos-mkinitramfs: $lib is missing, udev could not load drivers" >&2; exit 1; }
+done
 # udev helpers and the rules that create /dev/disk/by-label and load drivers
 for h in ata_id cdrom_id scsi_id; do
   [ -e "$ROOT/usr/lib/udev/$h" ] && copy_with_libs "/usr/lib/udev/$h"

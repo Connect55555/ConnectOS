@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Install ConnectOS on an empty virtual disk, start from it and check the result.
 
-    tests/install-test.py ISO OUT-DIR bios|uefi [--edition kde|gnome] [--keep] [--beside DISK]
+    tests/install-test.py ISO OUT-DIR bios|uefi [--edition kde|gnome] [--keep] [--beside DISK] [--usb] [--sata]
 
 The installer is used as a person would: with the mouse and the keyboard, on a
 screen of 1280x800. Then the machine starts again without the ISO, somebody signs
 in at the login screen, and the checks run as that user. OUT-DIR gets pictures of
-every page and the installer's log. With --beside, DISK (made by --keep, with
+every page and the installer's log. --usb starts the ISO
+as a USB stick and not as a DVD, --sata installs on a SATA disk: both as on real computers.
+With --beside, DISK (made by --keep, with
 the same firmware) already holds a ConnectOS: the new one is installed next to it (DISK
 itself is not changed), and both are started from the GRUB menu. Exit status: 0 only if every check passed.
 """
@@ -68,6 +70,7 @@ UEFI_CHECKS = [
 
 
 class Machine:
+    usb = sata = False
     cache = "unsafe"      # fast; a machine that is killed loses what was saved last
 
     def __init__(self, tmp, disk, fw, iso=None):
@@ -78,9 +81,13 @@ class Machine:
                "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
                "-audiodev", "none,id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0",
                "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet",
-               "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap,cache={self.cache}",
+               "-drive", f"file={disk},if={'none,id=hd' if self.sata else 'virtio'},format=qcow2,discard=unmap,cache={self.cache}",
                "-serial", f"unix:{tmp}/serial,server=on,wait=off", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
-        if iso:
+        if self.sata:
+            cmd += ["-device", "ide-hd,drive=hd,bus=ide.0,model=TESTDISK"]
+        if iso and self.usb:
+            cmd += ["-drive", f"if=none,id=stick,format=raw,readonly=on,file={iso}", "-device", "usb-storage,drive=stick,bootindex=0"]
+        elif iso:
             cmd += ["-cdrom", iso, "-boot", "d"]
         if fw == "uefi":
             nvram = tmp / "nvram"
@@ -199,7 +206,10 @@ def main():
     ap.add_argument("--edition", choices=["kde", "gnome"], default="kde")
     ap.add_argument("--beside", metavar="DISK", help="install next to the ConnectOS on this disk (it is not changed)")
     ap.add_argument("--keep", action="store_true", help="keep the installed disk in OUT-DIR")
+    ap.add_argument("--usb", action="store_true", help="the ISO is a USB stick, not a DVD")
+    ap.add_argument("--sata", action="store_true", help="the disk is a SATA disk")
     a = ap.parse_args()
+    Machine.usb, Machine.sata = a.usb, a.sata
     a.out.mkdir(parents=True, exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="connectos-install-", dir="/var/tmp"))
     disk = tmp / "disk.qcow2"
@@ -225,6 +235,8 @@ def main():
         m = Machine(tmp, disk, a.firmware, a.iso)
         ok, text = install(m, a.out, a.edition, a.beside)
         note("installation finished", ok, text)
+        disk_errors = m.ser.run("sudo dmesg | grep -iE 'I/O error|ata[0-9.]+: .*(exception|failed|timeout|reset|error)|EXT4-fs.*error' | head -n 25", 30)
+        note("no disk error while installing", disk_errors == "", disk_errors)
         off("the live system switches off", m, "sudo systemctl poweroff")
         if ok:
             m = Machine(tmp, disk, a.firmware)

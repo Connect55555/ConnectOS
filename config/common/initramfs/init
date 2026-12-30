@@ -17,17 +17,35 @@ PATH=/usr/bin:/usr/sbin
 export PATH
 
 msg()   { [ -n "$QUIET" ] || echo "connectos-init: $*"; }
+
+# /dev/console can be a serial port. What goes wrong has to be seen on the screen too.
+SCREEN=
+on_screen() { [ -n "$SCREEN" ] && echo "$*" > /dev/tty1; }
+shells() {          # a shell on the console and one on the screen; the first 'exit' ends both
+  local a b=
+  setsid -c /usr/bin/bash -i & a=$!
+  if [ -n "$SCREEN" ]; then setsid -c /usr/bin/bash -i < /dev/tty1 > /dev/tty1 2>&1 & b=$!; fi
+  wait -n $a $b
+  kill -HUP $a $b 2>/dev/null
+}
 fatal() {
   echo
   echo "connectos-init: FATAL: $*"
+  on_screen ""
+  on_screen "ConnectOS could not start: $*"
+  if [ -n "$LIVE" ]; then
+    on_screen "Please try another USB port, or write the USB stick again."
+  fi
   if [ -n "$SYSTEM" ]; then
     # GRUB starts a new version only once, so a restart brings the previous one.
     echo "connectos-init: restarting in 30 seconds. Press Enter for an emergency shell instead."
+    on_screen "Restarting with the previous version in 30 seconds."
     read -r -t 30 _ || { echo b > /proc/sysrq-trigger; sleep 60; }
   fi
   echo "connectos-init: dropping to an emergency shell. Type 'exit' to retry boot."
   echo
-  setsid -c /usr/bin/bash -i || /usr/bin/bash -i
+  on_screen "This is an emergency shell. Type 'exit' to try again."
+  shells
 }
 
 mkdir -p /proc /sys /dev /run /tmp /.root
@@ -36,6 +54,7 @@ mount -n -t sysfs    sysfs    /sys
 mount -n -t devtmpfs devtmpfs /dev
 mkdir -p /dev/pts && mount -n -t devpts devpts /dev/pts
 mount -n -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+[ -c /dev/tty1 ] && [ "$(cat /sys/class/tty/console/active 2>/dev/null)" != "tty0" ] && SCREEN=1
 
 ROOT= ; ROOTFSTYPE=auto ; ROOTFLAGS= ; RO=ro ; INIT=/usr/lib/systemd/systemd
 LIVE= ; TORAM= ; SYSTEM= ; BREAK= ; QUIET= ; TIMEOUT=30

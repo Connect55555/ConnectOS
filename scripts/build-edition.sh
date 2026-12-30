@@ -50,6 +50,19 @@ run_layer() {   # run_layer STEP RECIPE-DIR(relative to build/)
   mark "$step"
 }
 
+build_initramfs() {
+  local kver; kver="$(cat "$EROOT/boot/connectos-kernel-release")"
+  mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT
+  install -m 755 "$PROJECT/config/common/initramfs/connectos-mkinitramfs" "$EROOT/usr/sbin/connectos-mkinitramfs"
+  install -m 755 "$PROJECT/config/common/initramfs/init" "$PROJECT/config/common/initramfs/connectos-cpio" "$EROOT/usr/lib/connectos/initramfs/"
+  rm -f "$EST/initramfs.sum"
+  chroot "$EROOT" /usr/sbin/connectos-mkinitramfs --kver "$kver" -o "/boot/initramfs-$kver.img"
+  umount_vkfs "$EROOT"; trap - EXIT
+  ln -sfn "initramfs-$kver.img" "$EROOT/boot/initramfs-connectos.img"
+  initramfs_sum > "$EST/initramfs.sum"
+}
+initramfs_sum() { cat "$PROJECT"/config/common/initramfs/* | sha256sum; }
+
 # The kernel belongs to the common OS. When that got a new one, the edition takes it.
 if ! cmp -s "$LFS/boot/System.map-$(cat "$LFS/boot/connectos-kernel-release")" "$EROOT/boot/System.map-$(cat "$EROOT/boot/connectos-kernel-release")"; then
   info "[$ED] taking the new kernel of the common OS"
@@ -57,14 +70,15 @@ if ! cmp -s "$LFS/boot/System.map-$(cat "$LFS/boot/connectos-kernel-release")" "
   rm -rf "$EROOT"/usr/lib/modules "$EROOT"/boot/{vmlinuz,initramfs,System.map,config}-*
   cp -a "$LFS/usr/lib/modules" "$EROOT/usr/lib/modules"
   cp -a "$LFS"/boot/{vmlinuz,config}-* "$LFS/boot/connectos-kernel-release" "$EROOT/boot/"
-  install -m 755 "$PROJECT/config/common/initramfs/init" "$PROJECT/config/common/initramfs/connectos-cpio" "$EROOT/usr/lib/connectos/initramfs/"
-  install -m 755 "$PROJECT/config/common/initramfs/connectos-mkinitramfs" "$EROOT/usr/sbin/connectos-mkinitramfs"
   KVER="$(cat "$EROOT/boot/connectos-kernel-release")"
-  mount_vkfs "$EROOT"; trap 'umount_vkfs "$EROOT"' EXIT
-  chroot "$EROOT" /usr/sbin/connectos-mkinitramfs --kver "$KVER" -o "/boot/initramfs-$KVER.img"
-  umount_vkfs "$EROOT"; trap - EXIT
-  ln -sfn "initramfs-$KVER.img" "$EROOT/boot/initramfs-connectos.img"
+  build_initramfs
   cp -a "$LFS/boot/System.map-$KVER" "$EROOT/boot/"      # last: it marks the kernel as taken
+fi
+
+if [ "$(cat "$EST/initramfs.sum" 2>/dev/null)" != "$(initramfs_sum)" ]; then
+  info "[$ED] building the initramfs again"
+  rm -f "$EST/complete"
+  build_initramfs
 fi
 
 run_layer foundation common/blfs/foundation
