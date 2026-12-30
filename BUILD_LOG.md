@@ -111,6 +111,20 @@ Calamares 3.4.3, kpmcore 26.04.3 and what they need, for both editions
 | KDE: a black screen instead of the login screen, until the next start | SDDM does nothing when its login screen ends without a login. Seen once, on a busy computer, when the console was switched while it was starting; what ended it is not known | SDDM is patched to start it again (`build/kde/0530-sddm.sh`) |
 | the Software app offers "Updates" in Beta 5, where it is built in | cpkg listed packages that are part of the system | it leaves them out; found after the images were tested, so it is not in Beta 5 |
 
+## Firmware and drivers for real computers, 2026-12-29
+
+Found while preparing the first test on a real computer. Virtual machines need none of this, so
+no test had shown it (`config/common/firmware`, `config/common/kernel/connectos.config`).
+
+| problem | cause | fix |
+|---|---|---|
+| no firmware at all in Beta 1 to 5 | linux-firmware was planned, but never became a recipe | `build/common/extras/0040-linux-firmware.sh`; the build stops if a file for common hardware is missing, and the boot test looks for them |
+| all of linux-firmware would make the KDE image too large for GitHub | 2 GiB limit | only the files that our drivers name, without those for servers, access points and small boards: 161 MB compressed |
+| no driver for Realtek and other Wi-Fi chips | `RTW88` and `RTW89` are only the shared part, each chip has its own option | the options of the chips |
+| no driver for webcams, touchpads on I2C, Bluetooth mice, game controllers, Intel VMD | never asked for | asked for |
+| the newest Intel Wi-Fi chips were left out | Linux 7.1 names their files with the text of a macro (`cIWL_BZ_UCODE_CORE_MAX`) | the selection knows that |
+| some newer Intel laptops would have had no sound | with a built-in microphone, the kernel prefers a way that needs more firmware | it uses the other way (`config/common/modprobe/connectos-sound.conf`) |
+
 ## Rebuilding
 
 ```sh

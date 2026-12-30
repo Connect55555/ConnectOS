@@ -24,7 +24,7 @@ window.CONNECTOS_STATUS = {
     { name: "Core system", state: "done",
       detail: "The full base system (glibc 2.44, GCC 16.2, systemd 261 and about 80 other packages) is compiled from source, 1.5 GB." },
     { name: "Kernel and boot", state: "done",
-      detail: "Linux 7.1.8-connectos, the ConnectOS initramfs and GRUB for BIOS and UEFI are built. Nine requested kernel options were not applied yet (Hyper-V, VirtualBox, Thunderbolt drivers)." },
+      detail: "Linux 7.1.8-connectos, the ConnectOS initramfs and GRUB for BIOS and UEFI are built. Since Beta 6 with drivers and firmware for common graphics, Wi-Fi, Bluetooth, webcams and touchpads, not tried on real computers yet. Drivers for Hyper-V and VirtualBox are missing." },
     { name: "Bootable test image", state: "done",
       detail: "A 391 MB console-only test ISO passes all automated tests in QEMU: 16/16 under BIOS and 17/17 under UEFI, including networking and graphics. It's for testing only and isn't published." },
     { name: "ConnectOS Glass", state: "done",
@@ -32,9 +32,9 @@ window.CONNECTOS_STATUS = {
     { name: "Branding", state: "progress",
       detail: "Logo, wallpapers and fonts are in use in both editions. The installer and the boot menu use them too. Sounds and boot splash are made but not tested yet." },
     { name: "KDE Plasma edition", state: "done",
-      detail: "Plasma 6.7, KDE Frameworks 6.29 and the KDE programs are built from source on the same core as GNOME, and boot to the desktop in QEMU under BIOS and UEFI. The programs tested open a window. Published in Beta 5." },
+      detail: "Plasma 6.7, KDE Frameworks 6.29 and the KDE programs are built from source on the same core as GNOME, and boot to the desktop in QEMU under BIOS and UEFI. The programs tested open a window. Published in Beta 6." },
     { name: "GNOME edition", state: "done",
-      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. It has ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. The programs tested open a window. Published in Beta 5." },
+      detail: "All 260 shared foundation steps and all 70 GNOME packages are built from source, and GNOME 50 boots to its desktop in QEMU under BIOS and UEFI. It has ConnectOS Browser (built from Firefox's source), VLC, a text editor, a system monitor and a dozen more programs. The programs tested open a window. Published in Beta 6." },
     { name: "Graphical installer", state: "done",
       detail: "Puts ConnectOS on a disk, alone or next to another system, with BIOS and UEFI. Installed, started and checked in QEMU with both editions. Not tried on real computers, and without disk encryption." },
     { name: "Package manager (cpkg)", state: "done",
@@ -42,9 +42,9 @@ window.CONNECTOS_STATUS = {
     { name: "Software app", state: "done",
       detail: "Find, install, open and remove programs in a window, on top of cpkg. Tested in QEMU with the published packages. In both editions since Beta 4." },
     { name: "System updates", state: "done",
-      detail: "Updates of ConnectOS itself, signed and over the internet. The new version is installed beside the old one, and if it doesn't reach the login screen, the old one comes back. Tested in QEMU from Beta 4 to Beta 5, with power cuts and damaged files. Not tried on real computers." },
+      detail: "Updates of ConnectOS itself, signed and over the internet. The new version is installed beside the old one, and if it doesn't reach the login screen, the old one comes back. Updating from Beta 4 to 5 and from 5 to 6 was tested in QEMU. Power cuts and damaged files were tested there for Beta 5. Not tried on real computers." },
     { name: "Public release", state: "planned",
-      detail: "Aurora Beta 5 is on GitHub Releases, with KDE Plasma or GNOME. A stable release needs tests on real computers." }
+      detail: "Aurora Beta 6 is on GitHub Releases, with KDE Plasma or GNOME. A stable release needs tests on real computers." }
   ],
 
   /* Set "available: true" and fill in url/size/sha256 only when the ISO

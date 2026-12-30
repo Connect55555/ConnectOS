@@ -52,8 +52,8 @@ These need real hardware or manual testing, and must not be claimed from a
 QEMU run:
 * GPU drivers other than virtio-gpu/virgl: Intel, AMD and NVIDIA (nouveau)
   modules are built but not tested
-* Wi-Fi and Bluetooth: drivers are built, and firmware depends on the
-  linux-firmware package (foundation layer)
+* Wi-Fi, Bluetooth, webcams and touchpads: drivers and firmware are in the image. The boot
+  test looks for the files of common hardware, but cannot try them
 * Audio output quality: QEMU's `intel-hda` with a `none` backend proves the
   driver and PipeWire start, not that sound is audible
 * Suspend/resume, battery, backlight, touchpads, HiDPI panels and Secure Boot

@@ -1,7 +1,126 @@
 # ConnectOS test results
 
-2026-12-28. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
+2026-12-30. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
 Nothing has been tested on real hardware.
+
+## Aurora Beta 6: firmware and drivers for real computers
+
+### Beta 6: ConnectOS-KDE.iso (2.1 GB)
+
+SHA-256 `88bdf631816e48b8c4d0e32b0fe2fd62182d8e5e431510447d667b2dac1b09f4`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 28 of 28 |
+| start and system, UEFI | 29 of 29 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 17 of 17 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation on an empty disk, BIOS (`tests/install-test.py`) | 26 of 26 |
+| installation on an empty disk, UEFI | 30 of 30 |
+| installation next to another ConnectOS, BIOS | 27 of 27 |
+| installation next to another ConnectOS, UEFI | 31 of 31 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.kde.dolphin | window after 2 s |
+| org.kde.konsole | window after 2 s |
+| systemsettings | window after 4 s |
+| org.kde.kate | window after 2 s |
+| org.kde.gwenview | window after 2 s |
+| org.kde.okular | window after 2 s |
+| org.kde.ark | window after 2 s |
+| org.kde.spectacle | window after 5 s |
+| org.kde.plasma-systemmonitor | window after 4 s |
+| org.kde.kinfocenter | window after 4 s |
+| connectos-browser | window after 6 s |
+| vlc | window after 2 s |
+| file:mp4 | window after 6 s |
+| file:webm | window after 4 s |
+| org.connectos.Software | window after 4 s |
+| org.connectos.Installer | window after 4 s |
+| org.connectos.Updater | window after 2 s |
+
+</details>
+
+### Beta 6: ConnectOS-GNOME.iso (1.8 GB)
+
+SHA-256 `1b26755f23f3cfe60528c25d010857e854ee8af8f93894a368360f08d3d79baa`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start and system, BIOS (`tests/qemu-test.py`) | 27 of 27 |
+| start and system, UEFI | 28 of 28 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 36 of 36 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation on an empty disk, BIOS (`tests/install-test.py`) | 26 of 26 |
+| installation on an empty disk, UEFI | 30 of 30 |
+| installation next to another ConnectOS, BIOS | 27 of 27 |
+| installation next to another ConnectOS, UEFI | 31 of 31 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.gnome.Nautilus | window after 2 s |
+| org.gnome.Epiphany | window after 4 s |
+| org.gnome.Terminal | window after 2 s |
+| org.gnome.Settings | window after 2 s |
+| org.gnome.Loupe | window after 2 s |
+| org.gnome.Evince | window after 2 s |
+| org.gnome.FileRoller | window after 2 s |
+| org.gnome.tweaks | window after 3 s |
+| connectos-browser | window after 5 s |
+| vlc | window after 3 s |
+| org.gnome.TextEditor | window after 2 s |
+| org.gnome.SystemMonitor | window after 2 s |
+| org.gnome.Calculator | window after 2 s |
+| org.gnome.clocks | window after 2 s |
+| org.gnome.Weather | window after 2 s |
+| org.gnome.Maps | window after 2 s |
+| org.gnome.Showtime | window after 2 s |
+| org.gnome.baobab | window after 2 s |
+| org.gnome.DiskUtility | window after 2 s |
+| org.gnome.Logs | window after 4 s |
+| org.gnome.seahorse.Application | window after 2 s |
+| org.gnome.SimpleScan | window after 2 s |
+| gucharmap | window after 2 s |
+| file:mp4 | window after 10 s |
+| file:webm | window after 7 s |
+| org.gnome.Snapshot | window after 2 s |
+| dock:Files | window after 2 s |
+| dock:Web | window after 5 s |
+| dock:Terminal | window after 3 s |
+| dock:Settings | window after 4 s |
+| dock:Apps | window after 2 s |
+| org.connectos.Software | window after 2 s |
+| org.connectos.Installer | window after 4 s |
+| org.connectos.Updater | window after 2 s |
+| dock:Installer | window after 2 s |
+| dock:Software | window after 2 s |
+
+</details>
+
+### Updating from Beta 5
+
+| what is tried | GNOME, UEFI | KDE, BIOS |
+|---|---|---|
+| **with what is published, over the internet**: Beta 5 to Beta 6 with the Updates window (`online`) | 25 of 25 | 25 of 25 |
+| Beta 5 to the image of the Beta 6 ISO, and back (`release`) | 30 of 30 | 30 of 30 |
+
+These are the two combinations that were not tried with Beta 5.
+
+### What this does not show
+
+Virtual machines need no firmware. The tests check that the files for common hardware are
+in the image, that no link is broken, and that the kernel accepts the signed radio rules
+for Wi-Fi. Whether a graphics card, Wi-Fi card, webcam or touchpad **works** can only be
+seen on a real computer.
 
 ## Aurora Beta 5: KDE Plasma and GNOME, with system updates
 

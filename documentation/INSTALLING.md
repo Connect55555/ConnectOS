@@ -14,6 +14,17 @@ It was tested in virtual machines, not on real computers
   does not continue with less.
 * No internet connection is needed. The installer sends nothing over the network.
 
+## Putting the ISO on a USB stick
+
+The stick needs 4 GB or more, and **everything on it is erased**. Write the ISO as a raw image:
+
+* **Windows:** [Rufus](https://rufus.ie). When it asks, choose **DD image mode**.
+* **Linux:** `sudo dd if=ConnectOS-KDE.iso of=/dev/sdX bs=4M conv=fsync status=progress`, with
+  the name of your stick (see `lsblk`) instead of `sdX`.
+
+Then start the computer from the stick (often F11, F12, F8 or Esc right after switching on).
+If the screen stays black, start again with **Start ConnectOS (safe graphics)**.
+
 ## What it asks
 
 1. **Language**, and with it the language of the installed system.

@@ -37,7 +37,7 @@ _Last updated: 2026-12-28._
 | chroot-tools | passed. Perl failed once ("Makefile rebuilt, rerun make"), then passed unchanged on the retry: a one-off parallel-make race |
 | base-system | passed. Generator fixes: test-summary greps (`grep '^FAIL:'`, `grep -c ^PASS`) now run only with tests; the book's illustrative `ABI=32 ./configure ...` and the interactive `vim -c ':options'` are dropped; the final strip loop tolerates non-ELF files, as the book says to expect |
 | system-config | passed (first run of the ConnectOS stages) |
-| kernel | passed: Linux 7.1.8-connectos. 9 requested options were not applied (`FB_EFI`, `VBOXGUEST`, `HYPERV`, `HYPERV_NET`, `HYPERV_STORAGE`, `DRM_HYPERV`, `THUNDERBOLT`, `SND_HDA_CODEC_GENERIC`, `NFT_NAT`), likely unmet dependencies or renamed in 7.1; to be resolved before real-hardware testing |
+| kernel | passed: Linux 7.1.8-connectos. 9 requested options were not applied (`FB_EFI`, `VBOXGUEST`, `HYPERV`, `HYPERV_NET`, `HYPERV_STORAGE`, `DRM_HYPERV`, `THUNDERBOLT`, `SND_HDA_CODEC_GENERIC`, `NFT_NAT`), likely unmet dependencies or renamed in 7.1; partly resolved for Beta 6 (`USB4` is the new name of `THUNDERBOLT`) |
 | boot | passed: `cpkg` installed, 12 MB initramfs |
 | base ISO | 391 MB, sha256 `31bf4152…0308dd`, all 13 checks pass (after fixing two false failures in the verifier) |
 

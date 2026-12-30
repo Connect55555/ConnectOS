@@ -260,9 +260,9 @@
 <section class="section" id="beta">
   <div class="section-head reveal">
     <p class="kicker">Beta</p>
-    <h2>ConnectOS 0.1.0 Aurora Beta 5</h2>
-    <p>ConnectOS can now update itself, and go back if you don't like the new version. Run it from the ISO without changing your computer, or install it.</p>
-    <p>Is Beta 4 installed? You don't need the ISO: open the Software app, press the refresh button at the top, search for “Updates”, install and open it.</p>
+    <h2>ConnectOS 0.1.0 Aurora Beta 6</h2>
+    <p>Now with drivers and firmware for real computers: AMD, Intel and NVIDIA graphics, Wi-Fi, Bluetooth, webcams and touchpads. They're new and haven't been tried on real computers yet. Run it from the ISO without changing your computer, or install it.</p>
+    <p>Is Beta 5 installed? You don't need the ISO: open Updates and press Update. On Beta 4, open the Software app, press the refresh button at the top, search for “Updates”, install and open it.</p>
   </div>
   <div class="gallery beta-shots">
     <figure class="shot glass reveal"><a href="assets/b5-desktop-kde.jpg"><img src="assets/b5-desktop-kde.jpg" width="1280" height="800" loading="lazy" alt="The desktop (KDE)"></a><figcaption>The desktop (KDE)</figcaption></figure>
@@ -274,18 +274,19 @@
   </div>
   <div class="downloads beta-row">
     <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS KDE</h3>
-      <span class="file">ConnectOS-KDE.iso · 2.0 GB</span>
-      <span class="file sha">SHA-256 b9aa12c36b04b0c47dbf35d93258f470e826ebdc95ef9d6a34f5ae71b7584d39</span>
-      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.5/ConnectOS-KDE.iso">Download Beta 5 (KDE)</a>
-      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.5" rel="noopener">Release notes and checksums</a></article>
+      <span class="file">ConnectOS-KDE.iso · 2.1 GB</span>
+      <span class="file sha">SHA-256 88bdf631816e48b8c4d0e32b0fe2fd62182d8e5e431510447d667b2dac1b09f4</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.6/ConnectOS-KDE.iso">Download Beta 6 (KDE)</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.6" rel="noopener">Release notes and checksums</a></article>
     <article class="dl glass"><span class="tag t-progress">Beta</span><h3>ConnectOS GNOME</h3>
-      <span class="file">ConnectOS-GNOME.iso · 1.7 GB</span>
-      <span class="file sha">SHA-256 86d489fb8b5e25d4f2e10416e55242233840485bf69768e32867a731b4dc7056</span>
-      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.5/ConnectOS-GNOME.iso">Download Beta 5 (GNOME)</a>
-      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.5" rel="noopener">Release notes and checksums</a></article>
+      <span class="file">ConnectOS-GNOME.iso · 1.8 GB</span>
+      <span class="file sha">SHA-256 1b26755f23f3cfe60528c25d010857e854ee8af8f93894a368360f08d3d79baa</span>
+      <a class="btn btn-primary" href="https://github.com/Connect55555/ConnectOS/releases/download/v0.1.0-beta.6/ConnectOS-GNOME.iso">Download Beta 6 (GNOME)</a>
+      <a href="https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.6" rel="noopener">Release notes and checksums</a></article>
     <article class="dl glass"><h3>Before you try it</h3>
       <ul class="ticks">
         <li>Only tested in a virtual machine (QEMU), not on real computers.</li>
+        <li>Black screen? Start again with “safe graphics” in the boot menu.</li>
         <li>Installing can delete what is on a disk. Back up first.</li>
         <li>No disk encryption yet.</li>
         <li>The browser doesn't warn about dangerous sites (no Safe Browsing).</li>
@@ -314,7 +315,7 @@
     <ol class="steps">
       <li><b>Download</b> the ISO for your edition and <code>checksums.txt</code> from the release page.</li>
       <li><b>Verify</b> it: <code>sha256sum -c checksums.txt</code></li>
-      <li><b>Write</b> it to a USB drive (any tool that writes raw images, e.g. <code>dd</code>), or boot it in a virtual machine.</li>
+      <li><b>Write</b> it to a USB drive (with Rufus on Windows, in “DD image mode”, or with <code>dd</code>). Everything on the drive is erased. Or boot it in a virtual machine.</li>
       <li><b>Boot</b> the live session. ConnectOS boots with UEFI and legacy BIOS. Secure Boot must be off: images will not be signed at first.</li>
       <li><b>Install</b> with the ConnectOS installer from the live desktop. <a href="https://github.com/Connect55555/ConnectOS/blob/main/documentation/INSTALLING.md" rel="noopener">Installation guide</a></li>
     </ol>

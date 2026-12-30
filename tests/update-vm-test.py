@@ -478,7 +478,8 @@ class Test:
 
     def window(self):
         self.first_start()
-        self.offer("next")          # with "online", nobody asks this server
+        if self.a.scenario != "online":      # that one asks the real server
+            self.offer("next")
         self.desktop("desktop")
         if self.a.edition == "gnome":
             self.m.qmp.key("esc")
