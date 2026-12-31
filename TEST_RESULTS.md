@@ -1,9 +1,152 @@
 # ConnectOS test results
 
-2026-12-30. Everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
-Nothing has been tested on real hardware.
+2026-12-31. Unless it says otherwise, everything here ran in QEMU/KVM (q35, 4 CPUs, 4 GB of memory).
+The first test on a real computer is under Beta 7.
+
+## Aurora Beta 7: starts from a USB stick
+
+### On a real computer
+
+The KDE edition was written to a USB stick and tried on one desktop computer with UEFI, on
+2026-12-31. **It starts from the stick, and the installer works.** Beta 6 showed only a black screen
+on the same computer. The person who tried it reports:
+
+| what | result |
+|---|---|
+| starts from the USB stick, and the installer works | yes |
+| the installed system starts from its own disk, without the stick | yes |
+| sharp and smooth picture at the full resolution of the screen | yes |
+| restarting and switching off | works |
+| anything that looks wrong, or crashes | nothing seen |
+| internet and sound | not checked yet |
+
+Wi-Fi, Bluetooth and sleep were not asked about. The GNOME edition was not tried.
+
+### Beta 7: ConnectOS-KDE.iso (2.1 GB)
+
+SHA-256 `fcba2f250ba334f505f45a7a6465d49997cbbc7b0352aaecde9d439d45d33e59`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start from a **USB stick**, BIOS / UEFI (`tests/qemu-test.py --usb`) | 28 of 28 / 29 of 29 |
+| the same with safe graphics | 29 of 29 / 30 of 30 |
+| start from a DVD, BIOS / UEFI | 28 of 28 / 29 of 29 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 17 of 17 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation from a USB stick on a SATA disk, BIOS / UEFI (`tests/install-test.py --usb --sata`) | 27 of 27 / 31 of 31 |
+| installation from a DVD on an empty disk, BIOS / UEFI | 27 of 27 / 31 of 31 |
+| installation next to another ConnectOS, BIOS / UEFI | 28 of 28 / 32 of 32 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.kde.dolphin | window after 4 s |
+| org.kde.konsole | window after 2 s |
+| systemsettings | window after 4 s |
+| org.kde.kate | window after 2 s |
+| org.kde.gwenview | window after 2 s |
+| org.kde.okular | window after 2 s |
+| org.kde.ark | window after 2 s |
+| org.kde.spectacle | window after 5 s |
+| org.kde.plasma-systemmonitor | window after 4 s |
+| org.kde.kinfocenter | window after 4 s |
+| connectos-browser | window after 6 s |
+| vlc | window after 2 s |
+| file:mp4 | window after 7 s |
+| file:webm | window after 5 s |
+| org.connectos.Software | window after 4 s |
+| org.connectos.Installer | window after 4 s |
+| org.connectos.Updater | window after 2 s |
+
+</details>
+
+### Beta 7: ConnectOS-GNOME.iso (1.9 GB)
+
+SHA-256 `1e2fc4cd0369e19ccae168eb396fb59d1f85e30c027f3ce46c6055271b2dcdbb`
+
+| test | result |
+|---|---|
+| structure of the image (`tests/verify-iso.sh`) | passed |
+| start from a **USB stick**, BIOS / UEFI (`tests/qemu-test.py --usb`) | 27 of 27 / 28 of 28 |
+| the same with safe graphics | 28 of 28 / 29 of 29 |
+| start from a DVD, BIOS / UEFI | 27 of 27 / 28 of 28 |
+| programs open a window, videos play (`tests/desktop-apps.py`) | 36 of 36 |
+| Software app: GParted, over the internet (`tests/software-test.py`) | 17 of 17 |
+| Software app: Inkscape, over the internet | 19 of 19 |
+| installation from a USB stick on a SATA disk, BIOS / UEFI (`tests/install-test.py --usb --sata`) | 27 of 27 / 31 of 31 |
+| installation from a DVD on an empty disk, BIOS / UEFI | 27 of 27 / 31 of 31 |
+| installation next to another ConnectOS, BIOS / UEFI | 28 of 28 / 32 of 32 |
+
+<details><summary>Programs</summary>
+
+| program | result |
+|---|---|
+| org.gnome.Nautilus | window after 2 s |
+| org.gnome.Epiphany | window after 5 s |
+| org.gnome.Terminal | window after 2 s |
+| org.gnome.Settings | window after 2 s |
+| org.gnome.Loupe | window after 2 s |
+| org.gnome.Evince | window after 2 s |
+| org.gnome.FileRoller | window after 2 s |
+| org.gnome.tweaks | window after 3 s |
+| connectos-browser | window after 6 s |
+| vlc | window after 4 s |
+| org.gnome.TextEditor | window after 2 s |
+| org.gnome.SystemMonitor | window after 2 s |
+| org.gnome.Calculator | window after 2 s |
+| org.gnome.clocks | window after 2 s |
+| org.gnome.Weather | window after 2 s |
+| org.gnome.Maps | window after 2 s |
+| org.gnome.Showtime | window after 2 s |
+| org.gnome.baobab | window after 2 s |
+| org.gnome.DiskUtility | window after 2 s |
+| org.gnome.Logs | window after 2 s |
+| org.gnome.seahorse.Application | window after 2 s |
+| org.gnome.SimpleScan | window after 4 s |
+| gucharmap | window after 2 s |
+| file:mp4 | window after 10 s |
+| file:webm | window after 7 s |
+| org.gnome.Snapshot | window after 2 s |
+| dock:Files | window after 2 s |
+| dock:Web | window after 7 s |
+| dock:Terminal | window after 3 s |
+| dock:Settings | window after 5 s |
+| dock:Apps | window after 3 s |
+| org.connectos.Software | window after 2 s |
+| org.connectos.Installer | window after 4 s |
+| org.connectos.Updater | window after 2 s |
+| dock:Installer | window after 2 s |
+| dock:Software | window after 2 s |
+
+</details>
+
+### Updating from Beta 6
+
+| what is tried | GNOME, BIOS | KDE, UEFI |
+|---|---|---|
+| **with what is published, over the internet**: Beta 6 to Beta 7 with the Updates window (`online`) | 25 of 25 | 25 of 25 |
+| Beta 6 to the image of the Beta 7 ISO, and back (`release`) | 30 of 30 | 30 of 30 |
+
+The first GNOME run of `release` passed 29 of 30: the updated system started and showed its login
+screen, but three automatic sign-ins in a row did not get through. The cause was not found, because
+that run kept no log of it. It did not happen again: three complete runs passed, and
+the updated system was started 30 more times and signed in at the first try each time.
+The table shows the last run.
+
+### Crash in GTK 4
+
+GNOME Settings crashed once in the first round. The cause is in GTK 4 and was reproduced with a test
+that looks icons up while another thread gives them back: the old library crashed in 4 of 4 runs, the
+patched one in none of more than 11 million rounds in each edition. Everything above was
+tested again with the patched library.
 
 ## Aurora Beta 6: firmware and drivers for real computers
+
+**This version does not start from a USB stick** (black screen). The tests below started it from a DVD,
+so they did not show it.
 
 ### Beta 6: ConnectOS-KDE.iso (2.1 GB)
 

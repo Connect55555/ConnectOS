@@ -139,7 +139,7 @@ updated directly.
 The image is `rootfs.sfs` from the ISO, the same file the installer copies.
 
 ```
-CONNECTOS_RELEASE="0.1.0 Aurora Beta 6" scripts/make-iso.sh gnome     # and kde
+CONNECTOS_RELEASE="0.1.0 Aurora Beta 7" scripts/make-iso.sh gnome     # and kde
 tests/make-update-images.sh gnome DIR                                 # test versions
 tests/update-vm-test.py DISK DIR OUT bios life --edition gnome        # and the other scenarios
 scripts/publish-system.sh stable "What is new" ...

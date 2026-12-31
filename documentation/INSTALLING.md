@@ -4,7 +4,7 @@ The live image contains **ConnectOS Installer** (Calamares 3.4.3 with ConnectOS
 settings). It is in the dock and in the menu of the live session only, not on an
 installed system.
 
-It was tested in virtual machines, not on real computers
+It was tested in virtual machines, and the KDE edition on one real computer
 ([TEST_RESULTS.md](../TEST_RESULTS.md)). **Back up everything on the disk first.**
 
 ## Requirements
@@ -15,6 +15,8 @@ It was tested in virtual machines, not on real computers
 * No internet connection is needed. The installer sends nothing over the network.
 
 ## Putting the ISO on a USB stick
+
+This needs Beta 7 or newer. Beta 1 to 6 show only a black screen when started from a stick.
 
 The stick needs 4 GB or more, and **everything on it is erased**. Write the ISO as a raw image:
 

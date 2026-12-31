@@ -52,5 +52,5 @@ in [TEST_RESULTS.md](../TEST_RESULTS.md), and the desktop build log is in
 * Secure Boot: images are unsigned. Disable Secure Boot to boot ConnectOS.
 * libadwaita apps get no translucent window backgrounds (no supported API).
   GNOME Glass covers the shell surfaces.
-* Real hardware is untested: only QEMU/KVM results are reported (see
+* Real hardware: only one computer was tried so far (Beta 7, KDE). All other results are from QEMU/KVM (see
   `TESTING.md`).

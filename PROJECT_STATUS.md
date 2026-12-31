@@ -1,6 +1,6 @@
 # ConnectOS project status
 
-Version 0.1.0 "Aurora", in development. Last updated 2026-12-30.
+Version 0.1.0 "Aurora", in development. Last updated 2026-12-31.
 
 What was tested, and how, is in [TEST_RESULTS.md](TEST_RESULTS.md). What went
 wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
@@ -8,16 +8,16 @@ wrong while building, and how it was fixed, is in [BUILD_LOG.md](BUILD_LOG.md).
 | part | state |
 |---|---|
 | Core system (LFS 13.1, systemd) | built and tested in QEMU |
-| GNOME edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta 6](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.6) |
-| KDE Plasma edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta 6](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.6) |
+| GNOME edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta 7](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.7) |
+| KDE Plasma edition | built, boots to the desktop in QEMU, published as [0.1.0 Aurora Beta 7](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.7) |
 | ConnectOS Glass and branding | in use in both editions |
 | `cpkg` package manager | rewritten and tested ([CPKG.md](documentation/CPKG.md)) |
 | Package repository | signed and published: 13 programs and 17 libraries they need ([ConnectOS-Update](https://github.com/Connect55555/ConnectOS-Update)) |
 | Graphical software installer | **Software** works in both editions ([CPKG.md](documentation/CPKG.md)). |
-| System updates (OTA) | work and are published: an installed Beta 5 becomes Beta 6 over the internet, and can go back. Tested in QEMU ([OTA_UPDATES.md](documentation/OTA_UPDATES.md)) |
+| System updates (OTA) | work and are published: an installed Beta 6 becomes Beta 7 over the internet, and can go back. Tested in QEMU ([OTA_UPDATES.md](documentation/OTA_UPDATES.md)) |
 | Software updater window | **Updates** works in both editions in QEMU. Part of ConnectOS since Beta 5; Beta 4 gets it from the Software app |
-| Drivers and firmware for real computers | in the images since Beta 6: AMD, Intel and NVIDIA graphics, Wi-Fi, Bluetooth, webcams, touchpads. Not tried on real computers yet |
-| Installing ConnectOS on a disk | works in both editions in QEMU, with BIOS and UEFI, alone or next to another system ([INSTALLING.md](documentation/INSTALLING.md)). Not tried on real computers |
+| Drivers and firmware for real computers | in the images since Beta 6: AMD, Intel and NVIDIA graphics, Wi-Fi, Bluetooth, webcams, touchpads. One desktop computer starts and installs the KDE edition; most hardware is untried |
+| Installing ConnectOS on a disk | works in both editions in QEMU, with BIOS and UEFI, alone or next to another system ([INSTALLING.md](documentation/INSTALLING.md)). The KDE installer also works on one real computer |
 
 ## Default applications
 
@@ -47,8 +47,8 @@ and logo without its permission, so the browser has its own.
 
 ## Known limits
 
-* **Beta 1 to 6 do not start from a USB stick**: the screen stays black. Found on 2026-12-30 with the
-  first try on a real computer; the fix comes with Beta 7. Everything else was only tested in QEMU/KVM.
+* Tried on one real computer so far (KDE, UEFI). Everything else was tested in QEMU/KVM.
+* Beta 1 to 6 do not start from a USB stick: the screen stays black. Fixed in Beta 7.
 * Images are not signed, so Secure Boot has to be off.
 * These kernel options were asked for but not applied: Hyper-V and VirtualBox
   guest drivers, nftables NAT.
@@ -72,5 +72,5 @@ and logo without its permission, so the browser has its own.
 
 ## Next
 
-1. Tests on real computers.
+1. Tests on more real computers, and of the GNOME edition on one.
 2. Disk encryption in the installer.

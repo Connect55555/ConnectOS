@@ -125,6 +125,20 @@ no test had shown it (`config/common/firmware`, `config/common/kernel/connectos.
 | the newest Intel Wi-Fi chips were left out | Linux 7.1 names their files with the text of a macro (`cIWL_BZ_UCODE_CORE_MAX`) | the selection knows that |
 | some newer Intel laptops would have had no sound | with a built-in microphone, the kernel prefers a way that needs more firmware | it uses the other way (`config/common/modprobe/connectos-sound.conf`) |
 
+## First try on a real computer, 2026-12-30
+
+Beta 6 showed a black screen on it, in all three entries of the boot menu. Until then the tests
+had started the image only as a DVD.
+
+| problem | cause | fix |
+|---|---|---|
+| no start from a USB stick (Beta 1 to 6) | systemd 261 loads some libraries only when it needs them. The initramfs lacked libkmod, so udev loaded no drivers and the stick was never found | the libraries are in the initramfs; the tests start the image as a USB stick too (`--usb`) |
+| nothing on the screen said so | messages went only where the boot screen hides them | errors of the initramfs are shown on the screen |
+| safe graphics stayed in text mode with BIOS | the menu entry did not pass the graphics mode on | it does |
+| GNOME Settings crashed once in the tests | GTK 4 looks up an icon in its cache while another thread destroys it. GTK's main branch had the same code | `config/common/patches/gtk4-icon-cache-race.patch` |
+
+Beta 7, with these changes, starts and installs on the same computer.
+
 ## Rebuilding
 
 ```sh

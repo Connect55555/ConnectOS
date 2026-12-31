@@ -31,9 +31,9 @@ the LFS book.
 
 ## Status
 
-Public beta: [Aurora Beta 6](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.6), with KDE Plasma or GNOME. Both editions have a browser, VLC, the everyday
+Public beta: [Aurora Beta 7](https://github.com/Connect55555/ConnectOS/releases/tag/v0.1.0-beta.7), with KDE Plasma or GNOME. Both editions have a browser, VLC, the everyday
 programs, the Software app with 13 programs to install, a [disk installer](documentation/INSTALLING.md) and
-[system updates](documentation/OTA_UPDATES.md) that can be undone. All of it was tested in QEMU only.
+[system updates](documentation/OTA_UPDATES.md) that can be undone. It was tested in QEMU, and the KDE edition on one real computer.
 **[PROJECT_STATUS.md](PROJECT_STATUS.md) says exactly what works and what does
 not.**
 
